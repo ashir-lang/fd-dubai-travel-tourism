@@ -19,7 +19,7 @@ export const Route = createFileRoute("/contact")({
 function Contact() {
   return (
     <section className="relative min-h-screen overflow-hidden">
-      <img src={cars[2].image} alt="" className="animate-kenburns absolute inset-0 h-full w-full object-cover opacity-30" />
+      <img src={cars[2]!.image} alt="" className="animate-kenburns absolute inset-0 h-full w-full object-cover opacity-30" />
       <div className="bg-veil absolute inset-0" />
       <div className="relative mx-auto max-w-7xl px-6 pb-24 pt-40">
         <div className="eyebrow animate-reveal">Get in touch</div>

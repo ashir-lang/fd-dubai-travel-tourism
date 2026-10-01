@@ -42,7 +42,7 @@ function CarPage() {
   const [p, setP] = useState(0);
   useReveal();
   const others = cars.filter((c) => c.slug !== car.slug).slice(0, 3);
-  const price = car.price * periods[p].m;
+  const price = car.price * periods[p]!.m;
   const full = `${car.brand} ${car.name}`;
   return (
     <>
@@ -97,8 +97,8 @@ function CarPage() {
           <div className="mt-8 flex items-baseline gap-2">
             <span className="font-display text-6xl text-gold-gradient">AED {price.toLocaleString()}</span>
           </div>
-          <div className="mt-1 text-xs text-muted-foreground">per {periods[p].k.replace("ly", "").replace("Dai", "day").toLowerCase()} · + 5% VAT</div>
-          <a href={wa(`I would like to book the ${full} (${periods[p].k}).`)} target="_blank" rel="noreferrer" className="mt-8 block bg-gold-gradient py-4 text-center text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground transition-transform hover:-translate-y-0.5">Book on WhatsApp</a>
+          <div className="mt-1 text-xs text-muted-foreground">per {periods[p]!.k.replace("ly", "").replace("Dai", "day").toLowerCase()} · + 5% VAT</div>
+          <a href={wa(`I would like to book the ${full} (${periods[p]!.k}).`)} target="_blank" rel="noreferrer" className="mt-8 block bg-gold-gradient py-4 text-center text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground transition-transform hover:-translate-y-0.5">Book on WhatsApp</a>
           <a href={TEL} className="mt-3 block border py-4 text-center text-xs uppercase tracking-[0.3em] hover:border-gold hover:text-gold">Call now</a>
         </aside>
       </section>

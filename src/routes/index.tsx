@@ -26,7 +26,7 @@ const services = [
 
 function Index() {
   useReveal();
-  const heroes = [cars[0], cars[1], cars[3]];
+  const heroes = [cars[0], cars[1], cars[3]].filter(Boolean) as typeof cars;
   return (
     <>
       <section className="relative h-screen min-h-[640px] overflow-hidden">
@@ -82,7 +82,7 @@ function Index() {
       </section>
 
       <section className="relative my-20 h-[70vh] overflow-hidden">
-        <img src={cars[6].image} alt="VIP chauffeur at Dubai private terminal" loading="lazy" className="animate-kenburns absolute inset-0 h-full w-full object-cover" />
+        <img src={cars[6]!.image} alt="VIP chauffeur at Dubai private terminal" loading="lazy" className="animate-kenburns absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-background/60" />
         <div className="reveal relative mx-auto flex h-full max-w-7xl flex-col justify-center px-6">
           <div className="eyebrow">Private Terminal Service</div>
