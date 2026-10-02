@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Phone, MessageCircle, Menu, X } from "lucide-react";
-import { PHONE, TEL, wa } from "@/lib/cars";
+import { PHONE, TEL, wa, SOCIAL } from "@/lib/cars";
 
 const nav = [
   { to: "/", label: "Home" },
   { to: "/fleet", label: "Fleet" },
+  { to: "/experiences", label: "Experiences" },
   { to: "/contact", label: "Contact" },
 ] as const;
 
@@ -19,7 +20,7 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", f);
   }, []);
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? "bg-background/90 border-b py-3" : "py-6"}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? "bg-background/95 border-b py-3 shadow-sm" : "bg-background/70 py-5"}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
         <Link to="/" className="flex flex-col leading-none">
           <span className="font-display text-2xl tracking-[0.2em] text-gold-gradient">FD DUBAI</span>
@@ -31,9 +32,7 @@ export function SiteHeader() {
               {n.label}
             </Link>
           ))}
-          <a href={wa()} target="_blank" rel="noreferrer" className="border border-gold px-5 py-2.5 text-xs uppercase tracking-[0.3em] text-gold transition-all hover:bg-gold hover:text-primary-foreground">
-            Book VIP
-          </a>
+          <a href={wa()} target="_blank" rel="noreferrer" className="rounded-full bg-gold-gradient px-5 py-2.5 text-xs uppercase tracking-[0.3em] text-primary-foreground shadow-gold">Book VIP</a>
         </nav>
         <button className="md:hidden text-gold" onClick={() => setOpen(!open)} aria-label="Menu">
           {open ? <X /> : <Menu />}
@@ -67,9 +66,7 @@ export function SiteFooter() {
         </div>
         <div className="text-sm">
           <div className="eyebrow mb-4">Follow</div>
-          <a href="https://www.facebook.com/profile.php?id=61594229963160" target="_blank" rel="noreferrer" className="block py-1 hover:text-gold">Facebook</a>
-          <a href="https://www.instagram.com/prime_ride_in_dubai/reels/" target="_blank" rel="noreferrer" className="block py-1 hover:text-gold">Instagram</a>
-          <span className="block py-1 text-muted-foreground">TikTok — coming soon</span>
+          <SocialIcons />
         </div>
       </div>
       <div className="border-t py-6 text-center text-xs tracking-widest text-muted-foreground">© {new Date().getFullYear()} FD DUBAI TRAVEL & TOURISM</div>
@@ -114,12 +111,35 @@ export function CarCard({ car }: { car: import("@/lib/cars").Car }) {
         <h3 className="mt-2 text-3xl">{car.name}</h3>
         <div className="mt-5 flex items-end justify-between border-t pt-5">
           <div>
-            <div className="text-xs text-muted-foreground">From / day</div>
-            <div className="font-display text-2xl text-gold">AED {car.price.toLocaleString()}</div>
+            <div className="text-xs text-muted-foreground">{car.seats} seats · {car.hp} HP</div>
+            <div className="font-display text-xl text-gold">Book on request</div>
           </div>
           <span className="text-xs uppercase tracking-[0.3em] text-muted-foreground transition-colors group-hover:text-gold">Details →</span>
         </div>
       </div>
     </Link>
+  );
+}
+
+function Fb() { return <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8z"/></svg>; }
+function Ig() { return <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>; }
+function Tt() { return <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M16 3c.3 2.2 1.8 3.8 4 4v3.2c-1.5 0-2.9-.4-4-1.2V15a6 6 0 1 1-6-6v3.3a2.7 2.7 0 1 0 2.7 2.7V3H16z"/></svg>; }
+function Wa() { return <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7a11.6 11.6 0 0 1-4.6-4.1c-.4-.5-1.1-1.6-1.1-3s.8-2.1 1-2.4c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.2.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.4.1.1.1.6-.1 1.2z"/></svg>; }
+
+export function SocialIcons() {
+  const items = [
+    { href: SOCIAL.facebook, label: "Facebook", Icon: Fb, cls: "" },
+    { href: SOCIAL.instagram, label: "Instagram", Icon: Ig, cls: "" },
+    { href: SOCIAL.tiktok, label: "TikTok", Icon: Tt, cls: "" },
+    { href: wa(), label: "WhatsApp", Icon: Wa, cls: "" },
+  ];
+  return (
+    <div className="flex gap-3">
+      {items.map(({ href, label, Icon }) => (
+        <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="grid h-11 w-11 place-items-center rounded-full border border-gold/40 bg-card text-gold transition-all hover:-translate-y-1 hover:bg-gold hover:text-primary-foreground hover:shadow-gold">
+          <Icon />
+        </a>
+      ))}
+    </div>
   );
 }

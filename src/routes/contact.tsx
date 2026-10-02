@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MessageCircle, Phone } from "lucide-react";
 import { PHONE, TEL, wa, cars } from "@/lib/cars";
+import { SocialIcons } from "@/components/site";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -19,8 +20,8 @@ export const Route = createFileRoute("/contact")({
 function Contact() {
   return (
     <section className="relative min-h-screen overflow-hidden">
-      <img src={cars[2]!.image} alt="" className="animate-kenburns absolute inset-0 h-full w-full object-cover opacity-30" />
-      <div className="bg-veil absolute inset-0" />
+      <img src={cars[2]!.image} alt="" className="animate-kenburns absolute inset-0 h-full w-full object-cover opacity-15" />
+      <div className="bg-sky absolute inset-0 opacity-80" />
       <div className="relative mx-auto max-w-7xl px-6 pb-24 pt-40">
         <div className="eyebrow animate-reveal">Get in touch</div>
         <h1 className="animate-reveal mt-4 max-w-3xl text-6xl md:text-8xl">Ready when you are.</h1>
@@ -39,6 +40,7 @@ function Contact() {
             <div className="mt-6 text-xs uppercase tracking-[0.3em] text-muted-foreground group-hover:text-gold">Available 24/7 →</div>
           </a>
         </div>
+        <div className="mt-14"><div className="eyebrow mb-4">Follow us</div><SocialIcons /></div>
       </div>
     </section>
   );

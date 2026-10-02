@@ -5,6 +5,14 @@ import ferrari from "@/assets/car-ferrari.jpg";
 import range from "@/assets/car-range.jpg";
 import bentley from "@/assets/car-bentley.jpg";
 import escalade from "@/assets/car-escalade.jpg";
+import yukon from "@/assets/car-yukon.jpg";
+import lexus from "@/assets/car-lexus.jpg";
+import coaster from "@/assets/car-coaster.jpg";
+import safari from "@/assets/exp-safari.jpg";
+import yacht from "@/assets/exp-yacht.jpg";
+import balloon from "@/assets/exp-balloon.jpg";
+import dhow from "@/assets/exp-dhow.jpg";
+import city from "@/assets/exp-city.jpg";
 
 export const PHONE = "+971 54 524 3668";
 export const TEL = "tel:+971545243668";
@@ -13,13 +21,18 @@ export const wa = (msg = "I would like to book a ride.") =>
     `Hello FD Dubai Travel & Tourism, ${msg}`,
   )}`;
 
+export const SOCIAL = {
+  facebook: "https://www.facebook.com/profile.php?id=61594229963160",
+  instagram: "https://www.instagram.com/prime_ride_in_dubai/reels/",
+  tiktok: "#",
+};
+
 export type Car = {
   slug: string;
   brand: string;
   name: string;
   category: string;
   image: string;
-  price: number;
   seats: number;
   hp: number;
   speed: string;
@@ -28,11 +41,26 @@ export type Car = {
 };
 
 export const cars: Car[] = [
-  { slug: "rolls-royce-ghost-black-badge", brand: "Rolls-Royce", name: "Ghost Black Badge 2024", category: "Ultra Luxury", image: rolls, price: 2999, seats: 4, hp: 591, speed: "4.6s", engine: "6.75L V12", tagline: "The darker side of perfection." },
-  { slug: "mercedes-maybach-s680", brand: "Mercedes-Maybach", name: "S 680 2024", category: "VIP Chauffeur", image: maybach, price: 2499, seats: 4, hp: 612, speed: "4.5s", engine: "6.0L V12", tagline: "First class, on four wheels." },
-  { slug: "lamborghini-urus", brand: "Lamborghini", name: "Urus S 2024", category: "Super SUV", image: urus, price: 2799, seats: 5, hp: 657, speed: "3.5s", engine: "4.0L V8 Twin-Turbo", tagline: "Raw power, everyday luxury." },
-  { slug: "ferrari-sf90", brand: "Ferrari", name: "SF90 Stradale", category: "Supercar", image: ferrari, price: 4999, seats: 2, hp: 986, speed: "2.5s", engine: "4.0L V8 Hybrid", tagline: "Formula One soul for the street." },
-  { slug: "bentley-bentayga", brand: "Bentley", name: "Bentayga EWB 2024", category: "Ultra Luxury SUV", image: bentley, price: 2299, seats: 5, hp: 542, speed: "4.5s", engine: "4.0L V8", tagline: "Handcrafted British grandeur." },
-  { slug: "range-rover-autobiography", brand: "Range Rover", name: "Autobiography 2025", category: "Luxury SUV", image: range, price: 1499, seats: 5, hp: 523, speed: "4.4s", engine: "4.4L V8", tagline: "Quiet authority, anywhere." },
-  { slug: "cadillac-escalade", brand: "Cadillac", name: "Escalade 2025", category: "VIP Airport SUV", image: escalade, price: 1199, seats: 7, hp: 420, speed: "5.9s", engine: "6.2L V8", tagline: "Arrive like a head of state." },
+  { slug: "rolls-royce-ghost-black-badge", brand: "Rolls-Royce", name: "Ghost Black Badge 2024", category: "Ultra Luxury", image: rolls, seats: 4, hp: 591, speed: "4.6s", engine: "6.75L V12", tagline: "The darker side of perfection." },
+  { slug: "mercedes-maybach-s680", brand: "Mercedes-Maybach", name: "S 680 2024", category: "VIP Chauffeur", image: maybach, seats: 4, hp: 612, speed: "4.5s", engine: "6.0L V12", tagline: "First class, on four wheels." },
+  { slug: "lamborghini-urus", brand: "Lamborghini", name: "Urus S 2024", category: "Super SUV", image: urus, seats: 5, hp: 657, speed: "3.5s", engine: "4.0L V8 Twin-Turbo", tagline: "Raw power, everyday luxury." },
+  { slug: "ferrari-sf90", brand: "Ferrari", name: "SF90 Stradale", category: "Supercar", image: ferrari, seats: 2, hp: 986, speed: "2.5s", engine: "4.0L V8 Hybrid", tagline: "Formula One soul for the street." },
+  { slug: "bentley-bentayga", brand: "Bentley", name: "Bentayga EWB 2024", category: "Ultra Luxury SUV", image: bentley, seats: 5, hp: 542, speed: "4.5s", engine: "4.0L V8", tagline: "Handcrafted British grandeur." },
+  { slug: "range-rover-autobiography", brand: "Range Rover", name: "Autobiography 2025", category: "Luxury SUV", image: range, seats: 5, hp: 523, speed: "4.4s", engine: "4.4L V8", tagline: "Quiet authority, anywhere." },
+  { slug: "cadillac-escalade", brand: "Cadillac", name: "Escalade 2025", category: "VIP Airport SUV", image: escalade, seats: 7, hp: 420, speed: "5.9s", engine: "6.2L V8", tagline: "Arrive like a head of state." },
+  { slug: "gmc-yukon-denali", brand: "GMC", name: "Yukon Denali 2025", category: "Family SUV", image: yukon, seats: 7, hp: 420, speed: "6.0s", engine: "6.2L V8", tagline: "Space and comfort for the whole family." },
+  { slug: "lexus-lx600", brand: "Lexus", name: "LX 600 2025", category: "Luxury SUV", image: lexus, seats: 7, hp: 409, speed: "6.9s", engine: "3.5L V6 Twin-Turbo", tagline: "Refined, quiet, unstoppable." },
+  { slug: "toyota-hiace", brand: "Toyota", name: "Hiace High Roof", category: "Group Van", image: coaster, seats: 13, hp: 201, speed: "—", engine: "3.5L V6", tagline: "Perfect for groups and airport runs." },
+  { slug: "toyota-coaster", brand: "Toyota", name: "Coaster Luxury Bus", category: "Tour Bus", image: coaster, seats: 23, hp: 148, speed: "—", engine: "4.0L Diesel", tagline: "Comfortable group tours across the UAE." },
+];
+
+export type Experience = { slug: string; title: string; image: string; desc: string; tags: string[] };
+
+export const experiences: Experience[] = [
+  { slug: "desert-safari", title: "Desert Safari", image: safari, desc: "Dune bashing, camel rides, sandboarding and a BBQ dinner with live shows under the stars.", tags: ["Evening", "Morning", "Overnight"] },
+  { slug: "yacht-cruise", title: "Luxury Yacht Cruise", image: yacht, desc: "Private yacht charters around Dubai Marina, Palm Jumeirah and Burj Al Arab.", tags: ["Private", "Parties", "Sunset"] },
+  { slug: "dhow-cruise", title: "Dhow Dinner Cruise", image: dhow, desc: "Traditional dhow cruise with buffet dinner and entertainment on Dubai Creek or Marina.", tags: ["Dinner", "Family", "Live show"] },
+  { slug: "hot-air-balloon", title: "Hot Air Balloon", image: balloon, desc: "Float over the desert at sunrise with breathtaking views and a falconry show.", tags: ["Sunrise", "Couples"] },
+  { slug: "city-tour", title: "Dubai City Tour", image: city, desc: "Burj Khalifa, Dubai Frame, Old Dubai souks, Palm Jumeirah and more with a private driver.", tags: ["Half day", "Full day"] },
+  { slug: "abu-dhabi-tour", title: "Abu Dhabi Tour", image: urus, desc: "Sheikh Zayed Grand Mosque, Louvre, Ferrari World and Yas Island — a full day in the capital.", tags: ["Full day", "Theme parks"] },
 ];
