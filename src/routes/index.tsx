@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plane, Crown, MapPin, Car as CarIcon, ShieldCheck, Clock, Star } from "lucide-react";
-import { cars, wa, TEL, PHONE } from "@/lib/cars";
+import { cars, experiences, wa, TEL, PHONE } from "@/lib/cars";
 import { CarCard, useReveal } from "@/components/site";
 
 export const Route = createFileRoute("/")({
@@ -38,15 +38,15 @@ function Index() {
         <div className="bg-veil absolute inset-0" />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-6 pb-24">
           <div className="eyebrow animate-reveal">Premium UAE Travel & Tourism</div>
-          <h1 className="animate-reveal mt-6 max-w-4xl text-6xl leading-[0.95] md:text-8xl" style={{ animationDelay: "0.15s" }}>
+          <h1 className="animate-reveal mt-6 max-w-4xl text-6xl leading-[0.95] text-on-image md:text-8xl" style={{ animationDelay: "0.15s" }}>
             Arrive in <em className="text-gold-gradient">absolute</em> luxury.
           </h1>
-          <p className="animate-reveal mt-6 max-w-xl text-muted-foreground" style={{ animationDelay: "0.3s" }}>
+          <p className="animate-reveal mt-6 max-w-xl text-on-image/85" style={{ animationDelay: "0.3s" }}>
             Rolls-Royce, Maybach, Lamborghini and Bentley — with professional chauffeurs across all seven Emirates, 24/7.
           </p>
           <div className="animate-reveal mt-10 flex flex-wrap gap-4" style={{ animationDelay: "0.45s" }}>
-            <Link to="/fleet" className="bg-gold-gradient px-8 py-4 text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground shadow-gold transition-transform hover:-translate-y-0.5">Explore the Fleet</Link>
-            <a href={TEL} className="border border-foreground/30 px-8 py-4 text-xs uppercase tracking-[0.3em] transition-colors hover:border-gold hover:text-gold">Call {PHONE}</a>
+            <Link to="/fleet" className="rounded-full bg-gold-gradient px-8 py-4 text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground shadow-gold transition-transform hover:-translate-y-0.5">Explore the Fleet</Link>
+            <a href={TEL} className="rounded-full border border-on-image/60 px-8 py-4 text-xs uppercase tracking-[0.3em] text-on-image transition-colors hover:border-gold hover:text-gold">Call {PHONE}</a>
           </div>
         </div>
       </section>
@@ -77,16 +77,41 @@ function Index() {
           <Link to="/fleet" className="text-xs uppercase tracking-[0.3em] text-gold hover:underline">View all cars →</Link>
         </div>
         <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {cars.slice(0, 6).map((c) => <CarCard key={c.slug} car={c} />)}
+          {cars.slice(0, 9).map((c) => <CarCard key={c.slug} car={c} />)}
         </div>
       </section>
 
+
+      <section className="bg-sky py-24">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="reveal flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <div className="eyebrow">Tours & Entertainment</div>
+              <h2 className="mt-4 text-5xl md:text-6xl">Unforgettable Experiences</h2>
+              <p className="mt-4 max-w-xl text-muted-foreground">Desert safaris, yacht and dhow cruises, hot air balloons and city tours — all with private pickup.</p>
+            </div>
+            <Link to="/experiences" className="text-xs uppercase tracking-[0.3em] text-gold hover:underline">All experiences →</Link>
+          </div>
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {experiences.map((e) => (
+              <a key={e.slug} href={wa(`I would like to book the ${e.title}.`)} target="_blank" rel="noreferrer" className="reveal group overflow-hidden rounded-2xl bg-card shadow-sm transition-all hover:-translate-y-1 hover:shadow-gold">
+                <div className="aspect-[16/10] overflow-hidden"><img src={e.image} alt={e.title} loading="lazy" width={1600} height={1008} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" /></div>
+                <div className="p-6">
+                  <h3 className="text-2xl">{e.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{e.desc}</p>
+                  <div className="mt-4 text-xs uppercase tracking-[0.3em] text-gold">Book now →</div>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
       <section className="relative my-20 h-[70vh] overflow-hidden">
         <img src={cars[6]!.image} alt="VIP chauffeur at Dubai private terminal" loading="lazy" className="animate-kenburns absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-background/60" />
+        <div className="bg-veil absolute inset-0" />
         <div className="reveal relative mx-auto flex h-full max-w-7xl flex-col justify-center px-6">
           <div className="eyebrow">Private Terminal Service</div>
-          <h2 className="mt-4 max-w-2xl text-5xl md:text-7xl">Your chauffeur is already waiting.</h2>
+          <h2 className="mt-4 max-w-2xl text-5xl text-on-image md:text-7xl">Your chauffeur is already waiting.</h2>
           <a href={wa("I would like a VIP airport transfer.")} target="_blank" rel="noreferrer" className="mt-10 w-fit border border-gold px-8 py-4 text-xs uppercase tracking-[0.3em] text-gold transition-all hover:bg-gold hover:text-primary-foreground">Reserve airport pickup</a>
         </div>
       </section>

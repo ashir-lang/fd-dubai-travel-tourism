@@ -1,5 +1,4 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
 import { Users, Gauge, Zap, Cog, Check } from "lucide-react";
 import { cars, wa, TEL } from "@/lib/cars";
 import { CarCard, useReveal } from "@/components/site";
@@ -12,7 +11,7 @@ export const Route = createFileRoute("/fleet/$slug")({
   },
   head: ({ loaderData }) => {
     const n = loaderData ? `${loaderData.car.brand} ${loaderData.car.name}` : "Luxury car";
-    const d = loaderData ? `Rent the ${n} in Dubai from AED ${loaderData.car.price}/day with optional VIP chauffeur.` : "";
+    const d = loaderData ? `Rent the ${n} in Dubai with optional VIP chauffeur.` : "";
     return {
       meta: [
         { title: `${n} Rental Dubai | FD Dubai` },
@@ -30,19 +29,12 @@ export const Route = createFileRoute("/fleet/$slug")({
   component: CarPage,
 });
 
-const periods = [
-  { k: "Daily", m: 1 },
-  { k: "Weekly", m: 6 },
-  { k: "Monthly", m: 22 },
-];
 const locations = ["Dubai Downtown", "Dubai Marina", "Palm Jumeirah", "Business Bay", "DIFC", "JBR", "Al Barsha", "DXB Airport", "Abu Dhabi"];
 
 function CarPage() {
   const { car } = Route.useLoaderData();
-  const [p, setP] = useState(0);
   useReveal();
   const others = cars.filter((c) => c.slug !== car.slug).slice(0, 3);
-  const price = car.price * periods[p]!.m;
   const full = `${car.brand} ${car.name}`;
   return (
     <>
@@ -50,9 +42,9 @@ function CarPage() {
         <img key={car.slug} src={car.image} alt={full} width={1600} height={1008} className="animate-kenburns absolute inset-0 h-full w-full object-cover" />
         <div className="bg-veil absolute inset-0" />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-6 pb-16">
-          <Link to="/fleet" className="mb-6 text-xs uppercase tracking-[0.3em] text-muted-foreground hover:text-gold">← Fleet</Link>
+          <Link to="/fleet" className="mb-6 text-xs uppercase tracking-[0.3em] text-on-image/80 hover:text-gold">← Fleet</Link>
           <div className="eyebrow animate-reveal">{car.brand} · {car.category}</div>
-          <h1 className="animate-reveal mt-4 text-5xl uppercase md:text-8xl">{car.name}</h1>
+          <h1 className="animate-reveal mt-4 text-5xl uppercase text-on-image md:text-8xl">{car.name}</h1>
           <p className="animate-reveal mt-4 font-display text-2xl italic text-gold-soft">{car.tagline}</p>
         </div>
       </section>
@@ -88,17 +80,10 @@ function CarPage() {
         </div>
 
         <aside className="reveal h-fit border bg-card p-8 shadow-gold lg:sticky lg:top-28">
-          <div className="eyebrow">Rental pricing</div>
-          <div className="mt-6 grid grid-cols-3 border">
-            {periods.map((x, i) => (
-              <button key={x.k} onClick={() => setP(i)} className={`py-3 text-xs uppercase tracking-[0.2em] transition-colors ${p === i ? "bg-gold text-primary-foreground" : "text-muted-foreground hover:text-gold"}`}>{x.k}</button>
-            ))}
-          </div>
-          <div className="mt-8 flex items-baseline gap-2">
-            <span className="font-display text-6xl text-gold-gradient">AED {price.toLocaleString()}</span>
-          </div>
-          <div className="mt-1 text-xs text-muted-foreground">per {periods[p]!.k.replace("ly", "").replace("Dai", "day").toLowerCase()} · + 5% VAT</div>
-          <a href={wa(`I would like to book the ${full} (${periods[p]!.k}).`)} target="_blank" rel="noreferrer" className="mt-8 block bg-gold-gradient py-4 text-center text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground transition-transform hover:-translate-y-0.5">Book on WhatsApp</a>
+          <div className="eyebrow">Book this vehicle</div>
+          <div className="mt-4 font-display text-4xl">Price on request</div>
+          <p className="mt-2 text-sm text-muted-foreground">Daily, weekly and monthly options. With or without chauffeur — message us for the best offer.</p>
+          <a href={wa(`I would like to book the ${full}.`)} target="_blank" rel="noreferrer" className="mt-8 block bg-gold-gradient py-4 text-center text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground transition-transform hover:-translate-y-0.5">Book on WhatsApp</a>
           <a href={TEL} className="mt-3 block border py-4 text-center text-xs uppercase tracking-[0.3em] hover:border-gold hover:text-gold">Call now</a>
         </aside>
       </section>

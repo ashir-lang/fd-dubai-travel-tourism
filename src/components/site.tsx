@@ -33,9 +33,6 @@ export function SiteHeader() {
             </Link>
           ))}
           <a href={wa()} target="_blank" rel="noreferrer" className="rounded-full bg-gold-gradient px-5 py-2.5 text-xs uppercase tracking-[0.3em] text-primary-foreground shadow-gold">Book VIP</a>
-          <a hidden href={wa()} className="border border-gold px-5 py-2.5 text-xs uppercase tracking-[0.3em] text-gold transition-all hover:bg-gold hover:text-primary-foreground">
-            Book VIP
-          </a>
         </nav>
         <button className="md:hidden text-gold" onClick={() => setOpen(!open)} aria-label="Menu">
           {open ? <X /> : <Menu />}
