@@ -77,7 +77,7 @@ function Index() {
           <Link to="/fleet" className="text-xs uppercase tracking-[0.3em] text-gold hover:underline">View all cars →</Link>
         </div>
         <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {cars.slice(0, 9).map((c) => <CarCard key={c.slug} car={c} />)}
+          {cars.slice(0, 12).map((c) => <CarCard key={c.slug} car={c} />)}
         </div>
       </section>
 
