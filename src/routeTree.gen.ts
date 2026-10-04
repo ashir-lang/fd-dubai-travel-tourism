@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ExperiencesRouteImport } from './routes/experiences'
+import { Route as TicketsRouteImport } from './routes/tickets'
 import { Route as FleetIndexRouteImport } from './routes/fleet.index'
 import { Route as FleetSlugRouteImport } from './routes/fleet.$slug'
 
@@ -30,6 +31,11 @@ const ExperiencesRoute = ExperiencesRouteImport.update({
   path: '/experiences',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TicketsRoute = TicketsRouteImport.update({
+  id: '/tickets',
+  path: '/tickets',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FleetIndexRoute = FleetIndexRouteImport.update({
   id: '/fleet/',
   path: '/fleet/',
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
   '/experiences': typeof ExperiencesRoute
+  '/tickets': typeof TicketsRoute
   '/fleet/$slug': typeof FleetSlugRoute
   '/fleet/': typeof FleetIndexRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
   '/experiences': typeof ExperiencesRoute
+  '/tickets': typeof TicketsRoute
   '/fleet/$slug': typeof FleetSlugRoute
   '/fleet': typeof FleetIndexRoute
 }
@@ -60,22 +68,31 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
   '/experiences': typeof ExperiencesRoute
+  '/tickets': typeof TicketsRoute
   '/fleet/$slug': typeof FleetSlugRoute
   '/fleet/': typeof FleetIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/contact' | '/experiences' | '/fleet/$slug' | '/fleet/'
+  fullPaths:
+    '/' | '/contact' | '/experiences' | '/tickets' | '/fleet/$slug' | '/fleet/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/contact' | '/experiences' | '/fleet/$slug' | '/fleet'
+  to: '/' | '/contact' | '/experiences' | '/tickets' | '/fleet/$slug' | '/fleet'
   id:
-    '__root__' | '/' | '/contact' | '/experiences' | '/fleet/$slug' | '/fleet/'
+    | '__root__'
+    | '/'
+    | '/contact'
+    | '/experiences'
+    | '/tickets'
+    | '/fleet/$slug'
+    | '/fleet/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ContactRoute: typeof ContactRoute
   ExperiencesRoute: typeof ExperiencesRoute
+  TicketsRoute: typeof TicketsRoute
   FleetSlugRoute: typeof FleetSlugRoute
   FleetIndexRoute: typeof FleetIndexRoute
 }
@@ -103,6 +120,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExperiencesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tickets': {
+      id: '/tickets'
+      path: '/tickets'
+      fullPath: '/tickets'
+      preLoaderRoute: typeof TicketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fleet/': {
       id: '/fleet/'
       path: '/fleet'
@@ -124,6 +148,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ContactRoute: ContactRoute,
   ExperiencesRoute: ExperiencesRoute,
+  TicketsRoute: TicketsRoute,
   FleetSlugRoute: FleetSlugRoute,
   FleetIndexRoute: FleetIndexRoute,
 }
