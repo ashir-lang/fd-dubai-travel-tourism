@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plane, Crown, MapPin, Car as CarIcon, ShieldCheck, Clock, Star } from "lucide-react";
-import { cars, experiences, wa, TEL, PHONE } from "@/lib/cars";
+import { cars, experiences, wa, waExperience, TEL, PHONE } from "@/lib/cars";
 import { CarCard, useReveal } from "@/components/site";
 
 export const Route = createFileRoute("/")({
@@ -94,7 +94,7 @@ function Index() {
           </div>
           <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {experiences.map((e) => (
-              <a key={e.slug} href={wa(`I would like to book the ${e.title}.`)} target="_blank" rel="noreferrer" className="reveal group overflow-hidden rounded-2xl bg-card shadow-sm transition-all hover:-translate-y-1 hover:shadow-gold">
+              <a key={e.slug} href={waExperience(e.title)} target="_blank" rel="noreferrer" className="reveal group overflow-hidden rounded-2xl bg-card shadow-sm transition-all hover:-translate-y-1 hover:shadow-gold">
                 <div className="aspect-[16/10] overflow-hidden"><img src={e.image} alt={e.title} loading="lazy" width={1600} height={1008} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" /></div>
                 <div className="p-6">
                   <h3 className="text-2xl">{e.title}</h3>

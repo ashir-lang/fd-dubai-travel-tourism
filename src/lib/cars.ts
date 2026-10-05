@@ -59,6 +59,49 @@ export const wa = (msg = "I would like to book a ride.") =>
     `Hello FD Dubai Travel & Tourism, ${msg}`,
   )}`;
 
+const raw = (text: string) =>
+  `https://api.whatsapp.com/send/?phone=971545243668&text=${encodeURIComponent(text)}`;
+
+export const waTicket = (name: string, city: string, location: string) =>
+  raw(`Hello FD Dubai Travel & Tourism 👋
+
+🎟️ *Ticket Booking Request*
+Attraction: ${name}
+Location: ${location}, ${city}
+
+📅 Date of visit:
+👥 Number of adults:
+🧒 Number of children:
+🚗 Need hotel pickup? (Yes/No):
+
+Please share availability and the best rate. Thank you!`);
+
+export const waCar = (car: string, category: string) =>
+  raw(`Hello FD Dubai Travel & Tourism 👋
+
+🚘 *Car Booking Request*
+Car: ${car}
+Type: ${category}
+
+📅 Pickup date & time:
+📍 Pickup location:
+⏱️ Duration (hours/days):
+👤 With chauffeur? (Yes/No):
+
+Please confirm availability and the price. Thank you!`);
+
+export const waExperience = (title: string) =>
+  raw(`Hello FD Dubai Travel & Tourism 👋
+
+🌴 *Experience Booking Request*
+Experience: ${title}
+
+📅 Preferred date:
+👥 Number of guests:
+🏨 Hotel / pickup location:
+
+Please share availability and the price. Thank you!`);
+
 export const SOCIAL = {
   facebook: "https://www.facebook.com/profile.php?id=61594229963160",
   instagram: "https://www.instagram.com/prime_ride_in_dubai/reels/",

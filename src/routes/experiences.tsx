@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { experiences, wa } from "@/lib/cars";
+import { experiences, waExperience } from "@/lib/cars";
 import { useReveal } from "@/components/site";
 
 export const Route = createFileRoute("/experiences")({
@@ -37,7 +37,7 @@ function Experiences() {
                 <div className="mt-6 flex flex-wrap gap-2">
                   {e.tags.map((t) => <span key={t} className="rounded-full bg-card px-4 py-1.5 text-xs text-accent">{t}</span>)}
                 </div>
-                <a href={wa(`I would like to book the ${e.title}.`)} target="_blank" rel="noreferrer" className="mt-8 inline-block rounded-full bg-gold-gradient px-8 py-4 text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground shadow-gold transition-transform hover:-translate-y-0.5">Book on WhatsApp</a>
+                <a href={waExperience(e.title)} target="_blank" rel="noreferrer" className="mt-8 inline-block rounded-full bg-gold-gradient px-8 py-4 text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground shadow-gold transition-transform hover:-translate-y-0.5">Book on WhatsApp</a>
               </div>
             </div>
           ))}
