@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Ticket as TicketIcon, Check, MapPin } from "lucide-react";
-import { tickets, wa } from "@/lib/cars";
+import { tickets, waTicket } from "@/lib/cars";
 import { useReveal } from "@/components/site";
 
 export const Route = createFileRoute("/tickets")({
@@ -51,7 +51,7 @@ function Tickets() {
                 <p className="mt-1 flex-1 text-sm text-muted-foreground">{t.desc}</p>
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <span className="flex items-center gap-1 text-xs uppercase tracking-[0.2em] text-gold"><TicketIcon className="h-4 w-4" />Best rates</span>
-                  <a href={wa(`I would like to book tickets for ${t.name} (${city}).`)} target="_blank" rel="noreferrer" className="rounded-full bg-gold-gradient px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground transition-transform hover:-translate-y-0.5">Book</a>
+                  <a href={waTicket(t.name, city, t.location)} target="_blank" rel="noreferrer" className="rounded-full bg-gold-gradient px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground transition-transform hover:-translate-y-0.5">Book</a>
                 </div>
               </div>
             </div>

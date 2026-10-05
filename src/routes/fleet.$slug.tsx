@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Users, Gauge, Zap, Cog, Check } from "lucide-react";
-import { cars, wa, TEL } from "@/lib/cars";
+import { cars, waCar, TEL } from "@/lib/cars";
 import { CarCard, useReveal } from "@/components/site";
 
 export const Route = createFileRoute("/fleet/$slug")({
@@ -83,7 +83,7 @@ function CarPage() {
           <div className="eyebrow">Book this vehicle</div>
           <div className="mt-4 font-display text-4xl">Price on request</div>
           <p className="mt-2 text-sm text-muted-foreground">Daily, weekly and monthly options. With or without chauffeur — message us for the best offer.</p>
-          <a href={wa(`I would like to book the ${full}.`)} target="_blank" rel="noreferrer" className="mt-8 block bg-gold-gradient py-4 text-center text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground transition-transform hover:-translate-y-0.5">Book on WhatsApp</a>
+          <a href={waCar(full, car.category)} target="_blank" rel="noreferrer" className="mt-8 block bg-gold-gradient py-4 text-center text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground transition-transform hover:-translate-y-0.5">Book on WhatsApp</a>
           <a href={TEL} className="mt-3 block border py-4 text-center text-xs uppercase tracking-[0.3em] hover:border-gold hover:text-gold">Call now</a>
         </aside>
       </section>
