@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Ticket as TicketIcon, Check } from "lucide-react";
+import { Ticket as TicketIcon, Check, MapPin } from "lucide-react";
 import { tickets, wa } from "@/lib/cars";
 import { useReveal } from "@/components/site";
 
@@ -38,16 +38,22 @@ function Tickets() {
             <button key={t.city} onClick={() => setCity(t.city)} className={`rounded-full px-8 py-3 text-xs uppercase tracking-[0.25em] transition-all ${city === t.city ? "bg-gold-gradient text-primary-foreground shadow-gold" : "text-muted-foreground hover:text-gold"}`}>{t.city}</button>
           ))}
         </div>
-        <div key={city} className="mt-10 grid gap-5 md:grid-cols-2">
+        <div key={city} className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((t) => (
-            <div key={t.name} className="animate-reveal group flex items-center gap-5 rounded-2xl border bg-card p-6 transition-all hover:-translate-y-1 hover:border-gold hover:shadow-gold">
-              <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gold-soft text-gold"><TicketIcon className="h-6 w-6" strokeWidth={1.5} /></div>
-              <div className="min-w-0 flex-1">
-                <h3 className="text-2xl leading-tight">{t.name}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{t.desc}</p>
-                {t.note && <span className="mt-2 inline-block rounded-full bg-secondary px-3 py-0.5 text-xs text-secondary-foreground">{t.note}</span>}
+            <div key={t.name} className="animate-reveal group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-1 hover:border-gold hover:shadow-gold">
+              <div className="relative aspect-[4/3] overflow-hidden">
+                <img src={t.image} alt={t.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-card/90 px-3 py-1 text-xs backdrop-blur"><MapPin className="h-3 w-3 text-gold" />{t.location}</span>
+                {t.note && <span className="absolute right-3 top-3 rounded-full bg-gold-gradient px-3 py-1 text-xs text-primary-foreground">{t.note}</span>}
               </div>
-              <a href={wa(`I would like to book tickets for ${t.name} (${city}).`)} target="_blank" rel="noreferrer" className="shrink-0 rounded-full bg-gold-gradient px-5 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground transition-transform hover:-translate-y-0.5">Book</a>
+              <div className="flex flex-1 flex-col p-5">
+                <h3 className="text-2xl leading-tight">{t.name}</h3>
+                <p className="mt-1 flex-1 text-sm text-muted-foreground">{t.desc}</p>
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-1 text-xs uppercase tracking-[0.2em] text-gold"><TicketIcon className="h-4 w-4" />Best rates</span>
+                  <a href={wa(`I would like to book tickets for ${t.name} (${city}).`)} target="_blank" rel="noreferrer" className="rounded-full bg-gold-gradient px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground transition-transform hover:-translate-y-0.5">Book</a>
+                </div>
+              </div>
             </div>
           ))}
         </div>
