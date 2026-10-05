@@ -105,7 +105,7 @@ Please share availability and the price. Thank you!`);
 export const SOCIAL = {
   facebook: "https://www.facebook.com/profile.php?id=61594229963160",
   instagram: "https://www.instagram.com/prime_ride_in_dubai/reels/",
-  tiktok: "#",
+  tiktok: "https://www.tiktok.com/@fddubaitraveltourism",
 };
 
 export type Car = {
