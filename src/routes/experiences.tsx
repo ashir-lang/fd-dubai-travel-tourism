@@ -11,7 +11,9 @@ export const Route = createFileRoute("/experiences")({
       { property: "og:description", content: "Desert safaris, yacht cruises, balloons and city tours across the UAE." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/experiences" },
     ],
+    links: [{ rel: "canonical", href: "https://vip-dream-car-showcase.lovable.app/experiences" }],
   }),
   component: Experiences,
 });

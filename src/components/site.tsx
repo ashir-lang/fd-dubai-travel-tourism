@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Phone, MessageCircle, Menu, X } from "lucide-react";
 import { PHONE, TEL, wa, SOCIAL } from "@/lib/cars";
+import { SearchButton } from "./site-search";
 
 const nav = [
   { to: "/", label: "Home" },
@@ -33,11 +34,15 @@ export function SiteHeader() {
               {n.label}
             </Link>
           ))}
+          <SearchButton />
           <a href={wa()} target="_blank" rel="noreferrer" className="rounded-full bg-gold-gradient px-5 py-2.5 text-xs uppercase tracking-[0.3em] text-primary-foreground shadow-gold">Book VIP</a>
         </nav>
-        <button className="md:hidden text-gold" onClick={() => setOpen(!open)} aria-label="Menu">
-          {open ? <X /> : <Menu />}
-        </button>
+        <div className="flex items-center gap-3 md:hidden">
+          <SearchButton />
+          <button className="text-gold" onClick={() => setOpen(!open)} aria-label="Menu">
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
       </div>
       {open && (
         <div className="animate-fade-in border-t bg-background px-6 py-6 md:hidden">

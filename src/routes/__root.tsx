@@ -83,6 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "FD Dubai Travel & Tourism" },
       { name: "description", content: "VIP luxury cars and chauffeur service across the UAE." },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "FD Dubai Travel & Tourism" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
@@ -94,6 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Manrope:wght@300;400;500;600&display=swap" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify({"@context":"https://schema.org","@type":"TravelAgency","name":"FD Dubai Travel & Tourism","url":"https://vip-dream-car-showcase.lovable.app","telephone":"+971545243668","address":{"@type":"PostalAddress","addressLocality":"Dubai","addressCountry":"AE"},"areaServed":"United Arab Emirates","openingHours":"Mo-Su 00:00-23:59","sameAs":["https://www.facebook.com/profile.php?id=61594229963160","https://www.instagram.com/prime_ride_in_dubai/","https://www.tiktok.com/@fddubaitraveltourism"]}) }],
   }),
   shellComponent: RootShell,
   component: RootComponent,

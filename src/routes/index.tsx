@@ -2,17 +2,20 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plane, Crown, MapPin, Car as CarIcon, ShieldCheck, Clock, Star } from "lucide-react";
 import { cars, experiences, wa, waExperience, TEL, PHONE } from "@/lib/cars";
 import { CarCard, useReveal } from "@/components/site";
+import { SearchBox } from "@/components/site-search";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "FD Dubai — VIP Luxury Car & Chauffeur Service UAE" },
-      { name: "description", content: "Rolls-Royce, Maybach, Lamborghini and more. VIP chauffeur, airport transfers and luxury car lift across all UAE Emirates, 24/7." },
+      { title: "Luxury Car Rental with Driver Dubai | VIP Chauffeur, Tours & Tickets — FD Dubai" },
+      { name: "description", content: "Rent V-Class, Cadillac Escalade, BMW 7 Series, GMC & Rolls-Royce with driver in Dubai. Airport transfers, desert safari, city tours & attraction tickets 24/7." },
       { property: "og:title", content: "FD Dubai — VIP Luxury Car & Chauffeur Service" },
       { property: "og:description", content: "Rolls-Royce, Maybach, Lamborghini and more across all seven Emirates, 24/7." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/" },
     ],
+    links: [{ rel: "canonical", href: "https://vip-dream-car-showcase.lovable.app/" }],
   }),
   component: Index,
 });
@@ -26,7 +29,7 @@ const services = [
 
 function Index() {
   useReveal();
-  const heroes = [cars[0], cars[1], cars[3]].filter(Boolean) as typeof cars;
+  const heroes = ["rolls-royce-cullinan", "mercedes-g63", "rolls-royce-phantom"].map((s) => cars.find((c) => c.slug === s)!);
   return (
     <>
       <section className="relative h-screen min-h-[640px] overflow-hidden">
@@ -51,7 +54,11 @@ function Index() {
         </div>
       </section>
 
-      <div className="overflow-hidden border-y bg-card py-5">
+      <section className="relative z-10 mx-auto -mt-10 max-w-3xl px-6">
+        <SearchBox />
+      </section>
+
+      <div className="mt-12 overflow-hidden border-y bg-card py-5">
         <div className="animate-marquee flex w-max gap-16 whitespace-nowrap font-display text-2xl text-muted-foreground">
           {[...cars, ...cars].map((c, i) => (
             <span key={i}>{c.brand} <span className="text-gold">✦</span></span>

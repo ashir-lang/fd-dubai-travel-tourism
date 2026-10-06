@@ -12,7 +12,9 @@ export const Route = createFileRoute("/contact")({
       { property: "og:description", content: "Book on WhatsApp or call — we respond within minutes, 24/7." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/contact" },
     ],
+    links: [{ rel: "canonical", href: "https://vip-dream-car-showcase.lovable.app/contact" }],
   }),
   component: Contact,
 });
