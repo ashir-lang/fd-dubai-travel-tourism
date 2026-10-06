@@ -51,7 +51,11 @@ function Index() {
         </div>
       </section>
 
-      <div className="overflow-hidden border-y bg-card py-5">
+      <section className="relative z-10 mx-auto -mt-10 max-w-3xl px-6">
+        <SearchBox />
+      </section>
+
+      <div className="mt-12 overflow-hidden border-y bg-card py-5">
         <div className="animate-marquee flex w-max gap-16 whitespace-nowrap font-display text-2xl text-muted-foreground">
           {[...cars, ...cars].map((c, i) => (
             <span key={i}>{c.brand} <span className="text-gold">✦</span></span>
