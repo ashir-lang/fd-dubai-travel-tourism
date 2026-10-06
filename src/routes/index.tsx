@@ -2,17 +2,20 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plane, Crown, MapPin, Car as CarIcon, ShieldCheck, Clock, Star } from "lucide-react";
 import { cars, experiences, wa, waExperience, TEL, PHONE } from "@/lib/cars";
 import { CarCard, useReveal } from "@/components/site";
+import { SearchBox } from "@/components/site-search";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "FD Dubai — VIP Luxury Car & Chauffeur Service UAE" },
-      { name: "description", content: "Rolls-Royce, Maybach, Lamborghini and more. VIP chauffeur, airport transfers and luxury car lift across all UAE Emirates, 24/7." },
+      { title: "Luxury Car Rental with Driver Dubai | VIP Chauffeur, Tours & Tickets — FD Dubai" },
+      { name: "description", content: "Rent V-Class, Cadillac Escalade, BMW 7 Series, GMC & Rolls-Royce with driver in Dubai. Airport transfers, desert safari, city tours & attraction tickets 24/7." },
       { property: "og:title", content: "FD Dubai — VIP Luxury Car & Chauffeur Service" },
       { property: "og:description", content: "Rolls-Royce, Maybach, Lamborghini and more across all seven Emirates, 24/7." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/" },
     ],
+    links: [{ rel: "canonical", href: "https://vip-dream-car-showcase.lovable.app/" }],
   }),
   component: Index,
 });

@@ -13,7 +13,9 @@ export const Route = createFileRoute("/tickets")({
       { property: "og:description", content: "Burj Khalifa, Ferrari World, Global Village and more — book on WhatsApp." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/tickets" },
     ],
+    links: [{ rel: "canonical", href: "https://vip-dream-car-showcase.lovable.app/tickets" }],
   }),
   component: Tickets,
 });

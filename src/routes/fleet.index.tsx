@@ -12,7 +12,9 @@ export const Route = createFileRoute("/fleet/")({
       { property: "og:description", content: "Rolls-Royce, Maybach, Ferrari, Lamborghini, Bentley and more in Dubai." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/fleet" },
     ],
+    links: [{ rel: "canonical", href: "https://vip-dream-car-showcase.lovable.app/fleet" }],
   }),
   component: Fleet,
 });
