@@ -26,7 +26,7 @@ const services = [
 
 function Index() {
   useReveal();
-  const heroes = [cars[0], cars[1], cars[3]].filter(Boolean) as typeof cars;
+  const heroes = ["rolls-royce-cullinan", "mercedes-g63", "rolls-royce-phantom"].map((s) => cars.find((c) => c.slug === s)!);
   return (
     <>
       <section className="relative h-screen min-h-[640px] overflow-hidden">

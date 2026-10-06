@@ -1,3 +1,4 @@
+import bmw7 from "@/assets/car-bmw7.jpg";
 import g63 from "@/assets/car-g63.jpg";
 import cullinan from "@/assets/car-cullinan.jpg";
 import huracan from "@/assets/car-huracan.jpg";
@@ -122,6 +123,10 @@ export type Car = {
 };
 
 export const cars: Car[] = [
+  { slug: "mercedes-v-class", brand: "Mercedes-Benz", name: "V-Class / Viano", category: "VIP Van", image: a_vclass.url, seats: 7, hp: 211, speed: "—", engine: "2.0L Turbo Diesel", tagline: "Business-class lounge on wheels." },
+  { slug: "cadillac-escalade", brand: "Cadillac", name: "Escalade", category: "VIP Airport SUV", image: a_cadillac.url, seats: 7, hp: 420, speed: "5.9s", engine: "6.2L V8", tagline: "Arrive like a head of state." },
+  { slug: "bmw-7-series", brand: "BMW", name: "7 Series", category: "VIP Chauffeur", image: bmw7, seats: 4, hp: 375, speed: "5.3s", engine: "3.0L Turbo", tagline: "Executive comfort for every journey." },
+  { slug: "gmc-yukon-xl", brand: "GMC", name: "Yukon XL", category: "Family SUV", image: a_gmc.url, seats: 7, hp: 420, speed: "6.1s", engine: "6.2L V8", tagline: "Our own GMC — big, bold, ready for the family." },
   { slug: "rolls-royce-cullinan", brand: "Rolls-Royce", name: "Cullinan", category: "Ultra Luxury SUV", image: cullinan, seats: 5, hp: 563, speed: "5.2s", engine: "6.75L V12", tagline: "The ultimate VIP arrival." },
   { slug: "rolls-royce-phantom", brand: "Rolls-Royce", name: "Phantom", category: "Ultra Luxury", image: phantom, seats: 4, hp: 563, speed: "5.3s", engine: "6.75L V12", tagline: "The pinnacle of chauffeured luxury." },
   { slug: "mercedes-g63", brand: "Mercedes-AMG", name: "G 63", category: "Luxury SUV", image: g63, seats: 5, hp: 577, speed: "4.5s", engine: "4.0L V8 Biturbo", tagline: "Dubai's most iconic SUV." },
@@ -140,11 +145,8 @@ export const cars: Car[] = [
   { slug: "ferrari-sf90", brand: "Ferrari", name: "SF90 Stradale", category: "Supercar", image: ferrari, seats: 2, hp: 986, speed: "2.5s", engine: "4.0L V8 Hybrid", tagline: "Formula One soul for the street." },
   { slug: "bentley-bentayga", brand: "Bentley", name: "Bentayga EWB", category: "Ultra Luxury SUV", image: bentley, seats: 5, hp: 542, speed: "4.5s", engine: "4.0L V8", tagline: "Handcrafted British grandeur." },
   { slug: "range-rover-autobiography", brand: "Range Rover", name: "Autobiography", category: "Luxury SUV", image: range, seats: 5, hp: 523, speed: "4.4s", engine: "4.4L V8", tagline: "Quiet authority, anywhere." },
-  { slug: "cadillac-escalade", brand: "Cadillac", name: "Escalade", category: "VIP Airport SUV", image: a_cadillac.url, seats: 7, hp: 420, speed: "5.9s", engine: "6.2L V8", tagline: "Arrive like a head of state." },
   { slug: "gmc-yukon-denali", brand: "GMC", name: "Yukon Denali", category: "Family SUV", image: yukon, seats: 7, hp: 420, speed: "6.0s", engine: "6.2L V8", tagline: "Space and comfort for the whole family." },
   { slug: "lexus-lx600", brand: "Lexus", name: "LX 600", category: "Luxury SUV", image: lexus, seats: 7, hp: 409, speed: "6.9s", engine: "3.5L V6 Twin-Turbo", tagline: "Refined, quiet, unstoppable." },
-  { slug: "mercedes-v-class", brand: "Mercedes-Benz", name: "V-Class / Viano", category: "VIP Van", image: a_vclass.url, seats: 7, hp: 211, speed: "—", engine: "2.0L Turbo Diesel", tagline: "Business-class lounge on wheels." },
-  { slug: "gmc-yukon-xl", brand: "GMC", name: "Yukon XL", category: "Family SUV", image: a_gmc.url, seats: 7, hp: 420, speed: "6.1s", engine: "6.2L V8", tagline: "Our own GMC — big, bold, ready for the family." },
   { slug: "mercedes-eqs", brand: "Mercedes-Benz", name: "EQS 580", category: "Electric Luxury", image: a_eqs.url, seats: 4, hp: 516, speed: "4.1s", engine: "Dual-motor electric", tagline: "Silent, electric first class." },
   { slug: "bmw-x7", brand: "BMW", name: "X7 M Sport", category: "Luxury SUV", image: a_bmw_x7.url, seats: 7, hp: 375, speed: "5.8s", engine: "3.0L Turbo", tagline: "Seven seats of pure comfort." },
   { slug: "nissan-patrol", brand: "Nissan", name: "Patrol", category: "Desert-ready SUV", image: a_patrol.url, seats: 7, hp: 425, speed: "6.6s", engine: "3.5L V6 Twin-Turbo", tagline: "The king of the UAE desert." },
