@@ -3,10 +3,12 @@ import { Plane, Crown, MapPin, Car as CarIcon, ShieldCheck, Clock, Star } from "
 import { cars, experiences, wa, waExperience, TEL, PHONE } from "@/lib/cars";
 import { CarCard, useReveal } from "@/components/site";
 import { SearchBox } from "@/components/site-search";
+import { ReviewsSection } from "@/components/reviews";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
+      { name: "google-site-verification", content: "9ZGQ_u_pKrjDvzFWFLjhKRaQMNUzW3vsVbwhOVE7nGg" },
       { title: "Luxury Car Rental with Driver Dubai | VIP Chauffeur, Tours & Tickets — FD Dubai" },
       { name: "description", content: "Rent V-Class, Cadillac Escalade, BMW 7 Series, GMC & Rolls-Royce with driver in Dubai. Airport transfers, desert safari, city tours & attraction tickets 24/7." },
       { property: "og:title", content: "FD Dubai — VIP Luxury Car & Chauffeur Service" },
@@ -149,6 +151,7 @@ function Index() {
           );
         })}
       </section>
+      <ReviewsSection />
     </>
   );
 }
