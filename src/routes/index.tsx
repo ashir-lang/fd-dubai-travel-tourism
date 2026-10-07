@@ -3,6 +3,7 @@ import { Plane, Crown, MapPin, Car as CarIcon, ShieldCheck, Clock, Star } from "
 import { cars, experiences, wa, waExperience, TEL, PHONE } from "@/lib/cars";
 import { CarCard, useReveal } from "@/components/site";
 import { SearchBox } from "@/components/site-search";
+import { ReviewsSection } from "@/components/reviews";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -150,6 +151,7 @@ function Index() {
           );
         })}
       </section>
+      <ReviewsSection />
     </>
   );
 }
