@@ -22,11 +22,11 @@ export const Route = createFileRoute("/contact")({
 function Contact() {
   return (
     <section className="relative min-h-screen overflow-hidden">
-      <img src={cars[2]!.image} alt="" className="animate-kenburns absolute inset-0 h-full w-full object-cover opacity-15" />
+      <img src={cars[2]!.image} alt="BMW 7 Series chauffeur car in Dubai" className="animate-kenburns absolute inset-0 h-full w-full object-cover opacity-15" />
       <div className="bg-sky absolute inset-0 opacity-80" />
       <div className="relative mx-auto max-w-7xl px-6 pb-24 pt-40">
         <div className="eyebrow animate-reveal">Get in touch</div>
-        <h1 className="animate-reveal mt-4 max-w-3xl text-6xl md:text-8xl">Ready when you are.</h1>
+        <h1 className="animate-reveal mt-4 max-w-3xl text-6xl md:text-8xl">Contact FD Dubai VIP Travel</h1>
         <p className="animate-reveal mt-6 max-w-xl text-muted-foreground">Message us on WhatsApp or call directly — we respond within minutes, 24/7.</p>
         <div className="mt-14 grid gap-6 md:grid-cols-2">
           <a href={wa()} target="_blank" rel="noreferrer" className="animate-reveal group border bg-card/80 p-10 transition-all hover:border-gold hover:shadow-gold">

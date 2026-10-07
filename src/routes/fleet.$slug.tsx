@@ -23,6 +23,13 @@ export const Route = createFileRoute("/fleet/$slug")({
         { name: "twitter:card", content: "summary_large_image" },
       ],
       links: loaderData ? [{ rel: "canonical", href: `https://fd-dubai-travel-tourism.lovable.app/fleet/${loaderData.car.slug}` }] : [],
+      scripts: loaderData ? [{ type: "application/ld+json", children: JSON.stringify({
+        "@context": "https://schema.org", "@type": "Product", name: n,
+        brand: { "@type": "Brand", name: loaderData.car.brand },
+        category: loaderData.car.category, description: `${loaderData.car.tagline} ${d}`,
+        image: loaderData.car.image.startsWith("http") ? loaderData.car.image : `https://fd-dubai-travel-tourism.lovable.app${loaderData.car.image}`,
+        url: `https://fd-dubai-travel-tourism.lovable.app/fleet/${loaderData.car.slug}`,
+      }) }] : [],
     };
   },
   notFoundComponent: () => (

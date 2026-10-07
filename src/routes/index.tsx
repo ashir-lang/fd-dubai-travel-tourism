@@ -43,8 +43,8 @@ function Index() {
         <div className="bg-veil absolute inset-0" />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-6 pb-24">
           <div className="eyebrow animate-reveal">Premium UAE Travel & Tourism</div>
-          <h1 className="animate-reveal mt-6 max-w-4xl text-6xl leading-[0.95] text-on-image md:text-8xl" style={{ animationDelay: "0.15s" }}>
-            Arrive in <em className="text-gold-gradient">absolute</em> luxury.
+          <h1 className="animate-reveal mt-6 max-w-4xl text-5xl leading-[0.95] text-on-image md:text-7xl" style={{ animationDelay: "0.15s" }}>
+            Luxury Car Rental & <em className="text-gold-gradient">Chauffeur Service</em> in Dubai
           </h1>
           <p className="animate-reveal mt-6 max-w-xl text-on-image/85" style={{ animationDelay: "0.3s" }}>
             Rolls-Royce, Maybach, Lamborghini and Bentley — with professional chauffeurs across all seven Emirates, 24/7.
