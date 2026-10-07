@@ -13,9 +13,9 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "Rolls-Royce, Maybach, Lamborghini and more across all seven Emirates, 24/7." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/" },
+      { property: "og:url", content: "https://fd-dubai-travel-tourism.lovable.app/" },
     ],
-    links: [{ rel: "canonical", href: "https://vip-dream-car-showcase.lovable.app/" }],
+    links: [{ rel: "canonical", href: "https://fd-dubai-travel-tourism.lovable.app/" }],
   }),
   component: Index,
 });

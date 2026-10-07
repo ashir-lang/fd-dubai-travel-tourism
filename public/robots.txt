@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://vip-dream-car-showcase.lovable.app/sitemap.xml
+Sitemap: https://fd-dubai-travel-tourism.lovable.app/sitemap.xml

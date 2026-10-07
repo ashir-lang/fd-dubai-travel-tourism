@@ -19,10 +19,10 @@ export const Route = createFileRoute("/fleet/$slug")({
         { property: "og:title", content: `${n} | FD Dubai` },
         { property: "og:description", content: d },
         { property: "og:type", content: "product" },
-        ...(loaderData ? [{ property: "og:url", content: `https://vip-dream-car-showcase.lovable.app/fleet/${loaderData.car.slug}` }] : []),
+        ...(loaderData ? [{ property: "og:url", content: `https://fd-dubai-travel-tourism.lovable.app/fleet/${loaderData.car.slug}` }] : []),
         { name: "twitter:card", content: "summary_large_image" },
       ],
-      links: loaderData ? [{ rel: "canonical", href: `https://vip-dream-car-showcase.lovable.app/fleet/${loaderData.car.slug}` }] : [],
+      links: loaderData ? [{ rel: "canonical", href: `https://fd-dubai-travel-tourism.lovable.app/fleet/${loaderData.car.slug}` }] : [],
     };
   },
   notFoundComponent: () => (
