@@ -25,9 +25,6 @@ import s_qasr from "@/assets/spot-qasr.jpg";
 import s_ferrari from "@/assets/spot-ferrari.jpg";
 import s_national from "@/assets/spot-national.jpg";
 import s_yaswater from "@/assets/spot-yaswater.jpg";
-import s_aya from "@/assets/spot-aya.jpg.asset.json";
-import s_wb from "@/assets/spot-wb.jpg.asset.json";
-import s_seaworld from "@/assets/spot-seaworld.jpg.asset.json";
 import rolls from "@/assets/car-rolls.jpg";
 import urus from "@/assets/car-urus.jpg";
 import maybach from "@/assets/car-maybach.jpg";
@@ -39,14 +36,6 @@ export { escaladeImg };
 import yukon from "@/assets/car-yukon.jpg";
 import lexus from "@/assets/car-lexus.jpg";
 import coaster from "@/assets/car-coaster.jpg";
-import a_cadillac from "@/assets/fleet-cadillac.jpg.asset.json";
-import a_bmw_x7 from "@/assets/fleet-bmw-x7.jpg.asset.json";
-import a_vclass from "@/assets/fleet-vclass.jpg.asset.json";
-import a_gmc from "@/assets/fleet-gmc.jpg.asset.json";
-import a_exeed from "@/assets/fleet-exeed.jpg.asset.json";
-import a_patrol from "@/assets/fleet-patrol.jpg.asset.json";
-import a_kia from "@/assets/fleet-kia.jpg.asset.json";
-import a_eqs from "@/assets/fleet-eqs.jpg.asset.json";
 import safari from "@/assets/exp-safari.jpg";
 import yacht from "@/assets/exp-yacht.jpg";
 import balloon from "@/assets/exp-balloon.jpg";
@@ -123,10 +112,10 @@ export type Car = {
 };
 
 export const cars: Car[] = [
-  { slug: "mercedes-v-class", brand: "Mercedes-Benz", name: "V-Class / Viano", category: "VIP Van", image: a_vclass.url, seats: 7, hp: 211, speed: "—", engine: "2.0L Turbo Diesel", tagline: "Business-class lounge on wheels." },
-  { slug: "cadillac-escalade", brand: "Cadillac", name: "Escalade", category: "VIP Airport SUV", image: a_cadillac.url, seats: 7, hp: 420, speed: "5.9s", engine: "6.2L V8", tagline: "Arrive like a head of state." },
+  { slug: "mercedes-v-class", brand: "Mercedes-Benz", name: "V-Class / Viano", category: "VIP Van", image: "/vclass.jfif", seats: 7, hp: 211, speed: "—", engine: "2.0L Turbo Diesel", tagline: "Business-class lounge on wheels." },
+  { slug: "cadillac-escalade", brand: "Cadillac", name: "Escalade", category: "VIP Airport SUV", image: "/fleet-cadillac.jpg", seats: 7, hp: 420, speed: "5.9s", engine: "6.2L V8", tagline: "Arrive like a head of state." },
   { slug: "bmw-7-series", brand: "BMW", name: "7 Series", category: "VIP Chauffeur", image: bmw7, seats: 4, hp: 375, speed: "5.3s", engine: "3.0L Turbo", tagline: "Executive comfort for every journey." },
-  { slug: "gmc-yukon-xl", brand: "GMC", name: "Yukon XL", category: "Family SUV", image: a_gmc.url, seats: 7, hp: 420, speed: "6.1s", engine: "6.2L V8", tagline: "Our own GMC — big, bold, ready for the family." },
+  { slug: "gmc-yukon-xl", brand: "GMC", name: "Yukon XL", category: "Family SUV", image: "/fleet-gmc.jpg", seats: 7, hp: 420, speed: "6.1s", engine: "6.2L V8", tagline: "Our own GMC — big, bold, ready for the family." },
   { slug: "rolls-royce-cullinan", brand: "Rolls-Royce", name: "Cullinan", category: "Ultra Luxury SUV", image: cullinan, seats: 5, hp: 563, speed: "5.2s", engine: "6.75L V12", tagline: "The ultimate VIP arrival." },
   { slug: "rolls-royce-phantom", brand: "Rolls-Royce", name: "Phantom", category: "Ultra Luxury", image: phantom, seats: 4, hp: 563, speed: "5.3s", engine: "6.75L V12", tagline: "The pinnacle of chauffeured luxury." },
   { slug: "mercedes-g63", brand: "Mercedes-AMG", name: "G 63", category: "Luxury SUV", image: g63, seats: 5, hp: 577, speed: "4.5s", engine: "4.0L V8 Biturbo", tagline: "Dubai's most iconic SUV." },
@@ -147,11 +136,11 @@ export const cars: Car[] = [
   { slug: "range-rover-autobiography", brand: "Range Rover", name: "Autobiography", category: "Luxury SUV", image: range, seats: 5, hp: 523, speed: "4.4s", engine: "4.4L V8", tagline: "Quiet authority, anywhere." },
   { slug: "gmc-yukon-denali", brand: "GMC", name: "Yukon Denali", category: "Family SUV", image: yukon, seats: 7, hp: 420, speed: "6.0s", engine: "6.2L V8", tagline: "Space and comfort for the whole family." },
   { slug: "lexus-lx600", brand: "Lexus", name: "LX 600", category: "Luxury SUV", image: lexus, seats: 7, hp: 409, speed: "6.9s", engine: "3.5L V6 Twin-Turbo", tagline: "Refined, quiet, unstoppable." },
-  { slug: "mercedes-eqs", brand: "Mercedes-Benz", name: "EQS 580", category: "Electric Luxury", image: a_eqs.url, seats: 4, hp: 516, speed: "4.1s", engine: "Dual-motor electric", tagline: "Silent, electric first class." },
-  { slug: "bmw-x7", brand: "BMW", name: "X7 M Sport", category: "Luxury SUV", image: a_bmw_x7.url, seats: 7, hp: 375, speed: "5.8s", engine: "3.0L Turbo", tagline: "Seven seats of pure comfort." },
-  { slug: "nissan-patrol", brand: "Nissan", name: "Patrol", category: "Desert-ready SUV", image: a_patrol.url, seats: 7, hp: 425, speed: "6.6s", engine: "3.5L V6 Twin-Turbo", tagline: "The king of the UAE desert." },
-  { slug: "exeed-vx", brand: "Exeed", name: "VX 7 Seater", category: "Family SUV", image: a_exeed.url, seats: 7, hp: 261, speed: "7.0s", engine: "2.0L Turbo", tagline: "Modern comfort for every trip." },
-  { slug: "kia-7-seater", brand: "Kia", name: "7 Seater", category: "Economy", image: a_kia.url, seats: 7, hp: 145, speed: "—", engine: "1.6L Turbo", tagline: "Smart, comfortable and affordable." },
+  { slug: "mercedes-eqs", brand: "Mercedes-Benz", name: "EQS 580", category: "Electric Luxury", image: "/fleet-eqs.jpg", seats: 4, hp: 516, speed: "4.1s", engine: "Dual-motor electric", tagline: "Silent, electric first class." },
+  { slug: "bmw-x7", brand: "BMW", name: "X7 M Sport", category: "Luxury SUV", image: "/fleet-bmw-x7.jpg", seats: 7, hp: 375, speed: "5.8s", engine: "3.0L Turbo", tagline: "Seven seats of pure comfort." },
+  { slug: "nissan-patrol", brand: "Nissan", name: "Patrol", category: "Desert-ready SUV", image: "/fleet-patrol.jpg", seats: 7, hp: 425, speed: "6.6s", engine: "3.5L V6 Twin-Turbo", tagline: "The king of the UAE desert." },
+  { slug: "exeed-vx", brand: "Exeed", name: "VX 7 Seater", category: "Family SUV", image: "/fleet-exeed.jpg", seats: 7, hp: 261, speed: "7.0s", engine: "2.0L Turbo", tagline: "Modern comfort for every trip." },
+  { slug: "kia-7-seater", brand: "Kia", name: "7 Seater", category: "Economy", image: "/fleet-kia.jpg", seats: 7, hp: 145, speed: "—", engine: "1.6L Turbo", tagline: "Smart, comfortable and affordable." },
   { slug: "toyota-hiace", brand: "Toyota", name: "Hiace High Roof", category: "Group Van", image: coaster, seats: 13, hp: 201, speed: "—", engine: "3.5L V6", tagline: "Perfect for groups and airport runs." },
   { slug: "toyota-coaster", brand: "Toyota", name: "Coaster Luxury Bus", category: "Tour Bus", image: coaster, seats: 23, hp: 148, speed: "—", engine: "4.0L Diesel", tagline: "Comfortable group tours across the UAE." },
 ];
@@ -173,7 +162,7 @@ export const tickets: { city: string; items: Ticket[] }[] = [
     { name: "Burj Khalifa (At the Top)", image: s_burj, location: "Downtown Dubai", desc: "World's tallest building with panoramic views" },
     { name: "Dubai Frame", image: s_frame, location: "Zabeel Park", desc: "Giant landmark framing old and new Dubai" },
     { name: "Museum of the Future", image: s_museum, location: "Sheikh Zayed Road", desc: "Interactive museum exploring future innovation" },
-    { name: "AYA Universe", image: s_aya.url, location: "Wafi City Mall", desc: "Immersive light-and-sound experiential park" },
+    { name: "AYA Universe", image: "/spot-aya.jpg", location: "Wafi City Mall", desc: "Immersive light-and-sound experiential park" },
     { name: "Dubai Aquarium & Underwater Zoo", image: s_aquarium, location: "The Dubai Mall", desc: "Inside Dubai Mall with thousands of marine animals" },
     { name: "The View at The Palm", image: s_palm, location: "Palm Jumeirah", desc: "360° observation deck over Palm Jumeirah" },
     { name: "Atlantis Aquaventure Waterpark", image: s_aquaventure, location: "Atlantis, The Palm", desc: "One of the world's largest waterparks" },
@@ -186,8 +175,8 @@ export const tickets: { city: string; items: Ticket[] }[] = [
     { name: "Louvre Abu Dhabi", image: s_louvre, location: "Saadiyat Island", desc: "World-class art and civilization museum" },
     { name: "Qasr Al Watan", image: s_qasr, location: "Ras Al Akhdar", desc: "Presidential palace with ornate architecture" },
     { name: "Ferrari World Abu Dhabi", image: s_ferrari, location: "Yas Island", desc: "Home to the world's fastest roller coaster" },
-    { name: "Warner Bros. World Abu Dhabi", image: s_wb.url, location: "Yas Island", desc: "Indoor theme park with cartoon and DC characters" },
-    { name: "SeaWorld Abu Dhabi", image: s_seaworld.url, location: "Yas Island", desc: "Next-generation marine life theme park" },
+    { name: "Warner Bros. World Abu Dhabi", image: "/warnerbros.jpg", location: "Yas Island", desc: "Indoor theme park with cartoon and DC characters" },
+    { name: "SeaWorld Abu Dhabi", image: "/sea world.jpg", location: "Yas Island", desc: "Next-generation marine life theme park" },
     { name: "The National Aquarium", image: s_national, location: "Al Qana", desc: "The Middle East's largest aquarium" },
     { name: "Yas Waterworld", image: s_yaswater, location: "Yas Island", desc: "UAE-themed water park on Yas Island" },
   ]},
