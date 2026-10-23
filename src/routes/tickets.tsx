@@ -7,10 +7,10 @@ import { useReveal } from "@/components/site";
 export const Route = createFileRoute("/tickets")({
   head: () => ({
     meta: [
-      { title: "Attraction Tickets Dubai & Abu Dhabi | FD Dubai" },
-      { name: "description", content: "Book tickets for Burj Khalifa, Museum of the Future, Ferrari World, Warner Bros. World, Global Village and more — with private transfer." },
-      { property: "og:title", content: "Attraction Tickets | FD Dubai" },
-      { property: "og:description", content: "Burj Khalifa, Ferrari World, Global Village and more — book on WhatsApp." },
+      { title: "Attraction Tickets Dubai & Abu Dhabi | LIMOVIA TOURISM" },
+      { name: "description", content: "Book tickets for Burj Khalifa, Museum of the Future, Ferrari World and more with premium chauffeur support in Dubai and Abu Dhabi." },
+      { property: "og:title", content: "Attraction Tickets | LIMOVIA TOURISM" },
+      { property: "og:description", content: "Burj Khalifa, Ferrari World and more — reserve premium attraction tickets with chauffeur support." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/tickets" },

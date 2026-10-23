@@ -10,13 +10,13 @@ export const Route = createFileRoute("/fleet/$slug")({
     return { car };
   },
   head: ({ loaderData }) => {
-    const n = loaderData ? `${loaderData.car.brand} ${loaderData.car.name}` : "Luxury car";
-    const d = loaderData ? `Rent the ${n} in Dubai with optional VIP chauffeur.` : "";
+    const n = loaderData ? `${loaderData.car.brand} ${loaderData.car.name}` : "Luxury vehicle";
+    const d = loaderData ? `Private chauffeur service for ${n} across Dubai and Abu Dhabi.` : "";
     return {
       meta: [
-        { title: `${n} Rental Dubai | FD Dubai` },
+        { title: `${n} Chauffeur Service | LIMOVIA TOURISM` },
         { name: "description", content: d },
-        { property: "og:title", content: `${n} | FD Dubai` },
+        { property: "og:title", content: `${n} | LIMOVIA TOURISM` },
         { property: "og:description", content: d },
         { property: "og:type", content: "product" },
         ...(loaderData ? [{ property: "og:url", content: `https://vip-dream-car-showcase.lovable.app/fleet/${loaderData.car.slug}` }] : []),
@@ -68,13 +68,13 @@ function CarPage() {
           <div className="reveal mt-12">
             <div className="eyebrow">Included</div>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-              {["Free delivery in Dubai", "Comprehensive insurance", "Optional suited chauffeur", "24/7 roadside assistance", "Daily, weekly & monthly plans", "Brand-new model year"].map((x) => (
+              {["Professional chauffeur service", "Airport transfers in Dubai & Abu Dhabi", "Private sightseeing with executive comfort", "24/7 booking support", "Luxury travel planning for tours and city transfers", "Discreet, premium UAE route guidance"].map((x) => (
                 <li key={x} className="flex items-center gap-3 text-sm"><Check className="h-4 w-4 text-gold" />{x}</li>
               ))}
             </ul>
           </div>
           <div className="reveal mt-12">
-            <div className="eyebrow">Delivery locations</div>
+            <div className="eyebrow">Service locations</div>
             <div className="mt-6 flex flex-wrap gap-2">
               {locations.map((l) => <span key={l} className="border px-4 py-2 text-xs text-muted-foreground">{l}</span>)}
             </div>
@@ -84,7 +84,7 @@ function CarPage() {
         <aside className="reveal h-fit border bg-card p-8 shadow-gold lg:sticky lg:top-28">
           <div className="eyebrow">Book this vehicle</div>
           <div className="mt-4 font-display text-4xl">Price on request</div>
-          <p className="mt-2 text-sm text-muted-foreground">Daily, weekly and monthly options. With or without chauffeur — message us for the best offer.</p>
+          <p className="mt-2 text-sm text-muted-foreground">From airport transfers to private sightseeing and executive city travel, we create the right luxury itinerary for you.</p>
           <a href={waCar(full, car.category)} target="_blank" rel="noreferrer" className="mt-8 block bg-gold-gradient py-4 text-center text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground transition-transform hover:-translate-y-0.5">Book on WhatsApp</a>
           <a href={TEL} className="mt-3 block border py-4 text-center text-xs uppercase tracking-[0.3em] hover:border-gold hover:text-gold">Call now</a>
         </aside>

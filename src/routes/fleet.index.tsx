@@ -6,10 +6,10 @@ import { CarCard, useReveal } from "@/components/site";
 export const Route = createFileRoute("/fleet/")({
   head: () => ({
     meta: [
-      { title: "Luxury Fleet — Rolls-Royce, Maybach, Lamborghini | FD Dubai" },
-      { name: "description", content: "Browse our VIP fleet of Rolls-Royce, Maybach, Ferrari, Lamborghini, Bentley and more for rent with chauffeur in Dubai." },
-      { property: "og:title", content: "Luxury Fleet | FD Dubai" },
-      { property: "og:description", content: "Rolls-Royce, Maybach, Ferrari, Lamborghini, Bentley and more in Dubai." },
+      { title: "Luxury Chauffeur Fleet | LIMOVIA TOURISM" },
+      { name: "description", content: "Luxury chauffeur-driven vehicles for Dubai and Abu Dhabi airport transfers, city tours and executive travel." },
+      { property: "og:title", content: "Luxury Fleet | LIMOVIA TOURISM" },
+      { property: "og:description", content: "Premium chauffeur transport across Dubai and Abu Dhabi in luxury vehicles." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/fleet" },

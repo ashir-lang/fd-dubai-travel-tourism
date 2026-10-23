@@ -5,10 +5,10 @@ import { useReveal } from "@/components/site";
 export const Route = createFileRoute("/experiences")({
   head: () => ({
     meta: [
-      { title: "Desert Safari, Yacht & Dubai Tours | FD Dubai" },
-      { name: "description", content: "Desert safaris, yacht and dhow cruises, hot air balloons, Dubai and Abu Dhabi city tours with private pickup." },
-      { property: "og:title", content: "Dubai Experiences & Entertainment | FD Dubai" },
-      { property: "og:description", content: "Desert safaris, yacht cruises, balloons and city tours across the UAE." },
+      { title: "Private Tours & Experiences | LIMOVIA TOURISM" },
+      { name: "description", content: "Desert safaris, yacht cruises, hot air balloons and private city tours across Dubai and Abu Dhabi." },
+      { property: "og:title", content: "Dubai Experiences & Entertainment | LIMOVIA TOURISM" },
+      { property: "og:description", content: "Luxury day tours, desert adventures and upscale travel experiences across the UAE." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/experiences" },

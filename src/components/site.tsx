@@ -25,8 +25,8 @@ export function SiteHeader() {
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? "bg-background/95 border-b py-3 shadow-sm" : "bg-background/70 py-5"}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
         <Link to="/" className="flex flex-col leading-none">
-          <span className="font-display text-2xl tracking-[0.2em] text-gold-gradient">FD DUBAI</span>
-          <span className="text-[0.6rem] tracking-[0.4em] text-muted-foreground">TRAVEL & TOURISM</span>
+          <span className="font-display text-2xl tracking-[0.25em] text-gold-gradient drop-shadow-sm">LIMOVIA</span>
+          <span className="text-[0.6rem] font-medium tracking-[0.45em] text-foreground/75">TOURISM</span>
         </Link>
         <nav className="hidden items-center gap-10 md:flex">
           {nav.map((n) => (
@@ -62,8 +62,8 @@ export function SiteFooter() {
     <footer className="border-t bg-card">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-3">
         <div>
-          <div className="font-display text-3xl tracking-[0.2em] text-gold-gradient">FD DUBAI</div>
-          <p className="mt-4 max-w-xs text-sm text-muted-foreground">Luxury car lift, VIP chauffeur, airport transfers and private tours across all seven Emirates.</p>
+          <div className="font-display text-3xl tracking-[0.2em] text-gold-gradient drop-shadow-sm">LIMOVIA</div>
+          <p className="mt-4 max-w-xs text-sm text-muted-foreground">Luxury chauffeur service, airport transfers and private tours across Dubai and Abu Dhabi.</p>
         </div>
         <div className="text-sm">
           <div className="eyebrow mb-4">Contact</div>
@@ -75,7 +75,7 @@ export function SiteFooter() {
           <SocialIcons />
         </div>
       </div>
-      <div className="border-t py-6 text-center text-xs tracking-widest text-muted-foreground">© {new Date().getFullYear()} FD DUBAI TRAVEL & TOURISM</div>
+      <div className="border-t py-6 text-center text-xs tracking-widest text-muted-foreground">© {new Date().getFullYear()} LIMOVIA TOURISM</div>
     </footer>
   );
 }
@@ -107,15 +107,15 @@ export function useReveal() {
 
 export function CarCard({ car }: { car: import("@/lib/cars").Car }) {
   return (
-    <Link to="/fleet/$slug" params={{ slug: car.slug }} className="group reveal block overflow-hidden border bg-card transition-all duration-500 hover:border-gold hover:shadow-gold">
+    <Link to="/fleet/$slug" params={{ slug: car.slug }} className="group reveal luxury-card block overflow-hidden bg-card transition-all duration-500">
       <div className="relative aspect-[16/10] overflow-hidden">
         <img src={car.image} alt={`${car.brand} ${car.name}`} loading="lazy" width={1600} height={1008} className="h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-110" />
-        <span className="absolute left-4 top-4 bg-background/80 px-3 py-1 text-[0.6rem] uppercase tracking-[0.3em] text-gold">{car.category}</span>
+        <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-background/75 px-3 py-1 text-[0.6rem] uppercase tracking-[0.3em] text-gold backdrop-blur-sm">{car.category}</span>
       </div>
       <div className="p-6">
         <div className="eyebrow">{car.brand}</div>
-        <h3 className="mt-2 text-3xl">{car.name}</h3>
-        <div className="mt-5 flex items-end justify-between border-t pt-5">
+        <h3 className="mt-2 text-3xl text-foreground">{car.name}</h3>
+        <div className="mt-5 flex items-end justify-between border-t border-border/70 pt-5">
           <div>
             <div className="text-xs text-muted-foreground">{car.seats} seats · {car.hp} HP</div>
             <div className="font-display text-xl text-gold">Book on request</div>

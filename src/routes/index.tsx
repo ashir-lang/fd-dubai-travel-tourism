@@ -7,10 +7,10 @@ import { SearchBox } from "@/components/site-search";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Luxury Car Rental with Driver Dubai | VIP Chauffeur, Tours & Tickets — FD Dubai" },
-      { name: "description", content: "Rent V-Class, Cadillac Escalade, BMW 7 Series, GMC & Rolls-Royce with driver in Dubai. Airport transfers, desert safari, city tours & attraction tickets 24/7." },
-      { property: "og:title", content: "FD Dubai — VIP Luxury Car & Chauffeur Service" },
-      { property: "og:description", content: "Rolls-Royce, Maybach, Lamborghini and more across all seven Emirates, 24/7." },
+      { title: "LIMOVIA TOURISM | Dubai & Abu Dhabi Chauffeur Service" },
+      { name: "description", content: "Luxury chauffeur service, airport transfers, private tours and premium travel experiences across Dubai and Abu Dhabi." },
+      { property: "og:title", content: "LIMOVIA TOURISM — Luxury Chauffeur & Private Tours" },
+      { property: "og:description", content: "Executive airport transfers, city tours and chauffeur-driven travel across Dubai and Abu Dhabi." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/" },
@@ -21,10 +21,12 @@ export const Route = createFileRoute("/")({
 });
 
 const services = [
-  { icon: Plane, t: "Airport Transfers", d: "Meet & greet at DXB, DWC and AUH with live flight tracking." },
-  { icon: Crown, t: "VIP Chauffeur", d: "Discreet, suited chauffeurs for business, weddings and events." },
-  { icon: CarIcon, t: "Luxury Car Lift", d: "Daily, weekly and monthly in brand-new flagship models." },
-  { icon: MapPin, t: "Private City Tours", d: "Dubai, Abu Dhabi and beyond — curated at your pace." },
+  { icon: Plane, t: "Airport Pick & Drop", d: "Professional airport transfers with punctual chauffeur service in Dubai and Abu Dhabi." },
+  { icon: Crown, t: "Private Chauffeur", d: "Executive travel for business, leisure, events and VIP city-to-city journeys." },
+  { icon: MapPin, t: "Half Day Dubai Tour", d: "Curated city sightseeing in comfort with a knowledgeable, professional driver." },
+  { icon: Clock, t: "Half Day Abu Dhabi Tour", d: "Enjoy a refined city experience with flexible timing and easy logistics." },
+  { icon: CarIcon, t: "Full Day Dubai Tour", d: "A complete day of premium touring across iconic destinations and landmarks." },
+  { icon: Star, t: "Full Day Abu Dhabi Tour", d: "Premium day travel to the capital with ceremony, comfort and convenience." },
 ];
 
 function Index() {
@@ -40,12 +42,12 @@ function Index() {
         ))}
         <div className="bg-veil absolute inset-0" />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-6 pb-24">
-          <div className="eyebrow animate-reveal">Premium UAE Travel & Tourism</div>
+          <div className="eyebrow animate-reveal">Luxury Chauffeur Travel in Dubai & Abu Dhabi</div>
           <h1 className="animate-reveal mt-6 max-w-4xl text-6xl leading-[0.95] text-on-image md:text-8xl" style={{ animationDelay: "0.15s" }}>
-            Arrive in <em className="text-gold-gradient">absolute</em> luxury.
+            Premium travel, <em className="text-gold-gradient">crafted</em> around your comfort.
           </h1>
           <p className="animate-reveal mt-6 max-w-xl text-on-image/85" style={{ animationDelay: "0.3s" }}>
-            Rolls-Royce, Maybach, Lamborghini and Bentley — with professional chauffeurs across all seven Emirates, 24/7.
+            Executive airport transfers, private city tours and luxury chauffeur experiences designed for business and leisure across Dubai and Abu Dhabi.
           </p>
           <div className="animate-reveal mt-10 flex flex-wrap gap-4" style={{ animationDelay: "0.45s" }}>
             <Link to="/fleet" className="rounded-full bg-gold-gradient px-8 py-4 text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground shadow-gold transition-transform hover:-translate-y-0.5">Explore the Fleet</Link>
@@ -95,7 +97,7 @@ function Index() {
             <div>
               <div className="eyebrow">Tours & Entertainment</div>
               <h2 className="mt-4 text-5xl md:text-6xl">Unforgettable Experiences</h2>
-              <p className="mt-4 max-w-xl text-muted-foreground">Desert safaris, yacht and dhow cruises, hot air balloons and city tours — all with private pickup.</p>
+              <p className="mt-4 max-w-xl text-muted-foreground">Desert safaris, yacht and dhow cruises, hot air balloons and curated city tours — all delivered with refined, chauffeur-led comfort.</p>
             </div>
             <Link to="/experiences" className="text-xs uppercase tracking-[0.3em] text-gold hover:underline">All experiences →</Link>
           </div>
@@ -119,16 +121,16 @@ function Index() {
         <div className="reveal relative mx-auto flex h-full max-w-7xl flex-col justify-center px-6">
           <div className="eyebrow">Private Terminal Service</div>
           <h2 className="mt-4 max-w-2xl text-5xl text-on-image md:text-7xl">Your chauffeur is already waiting.</h2>
-          <a href={wa("I would like a VIP airport transfer.")} target="_blank" rel="noreferrer" className="mt-10 w-fit border border-gold px-8 py-4 text-xs uppercase tracking-[0.3em] text-gold transition-all hover:bg-gold hover:text-primary-foreground">Reserve airport pickup</a>
+          <a href={wa("I would like a VIP airport transfer.")} target="_blank" rel="noreferrer" className="mt-10 w-fit border border-gold px-8 py-4 text-xs uppercase tracking-[0.3em] text-gold transition-all hover:bg-gold hover:text-primary-foreground">Reserve airport transfer</a>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-6 py-16">
         <div className="eyebrow reveal">What We Offer</div>
         <h2 className="reveal mt-4 text-5xl md:text-6xl">Services</h2>
-        <div className="mt-12 grid gap-px bg-border md:grid-cols-4">
-          {services.map((s) => (
-            <div key={s.t} className="reveal group bg-background p-8 transition-colors hover:bg-card">
+        <div className="mt-12 grid gap-5 md:grid-cols-4">
+          {services.map((s, index) => (
+            <div key={s.t} className={`reveal group rounded-[26px] border border-gold/10 bg-card p-8 shadow-[0_20px_40px_rgba(91,64,25,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-gold/20 ${index === services.length - 1 ? "md:col-span-2 bg-[#efe0ca]" : ""}`}>
               <s.icon className="h-8 w-8 text-gold transition-transform group-hover:scale-110" strokeWidth={1.2} />
               <h3 className="mt-6 text-2xl">{s.t}</h3>
               <p className="mt-3 text-sm text-muted-foreground">{s.d}</p>

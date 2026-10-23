@@ -46,14 +46,14 @@ export const PHONE = "+971 54 524 3668";
 export const TEL = "tel:+971545243668";
 export const wa = (msg = "I would like to book a ride.") =>
   `https://api.whatsapp.com/send/?phone=971545243668&text=${encodeURIComponent(
-    `Hello FD Dubai Travel & Tourism, ${msg}`,
+    `Hello LIMOVIA TOURISM, ${msg}`,
   )}`;
 
 const raw = (text: string) =>
   `https://api.whatsapp.com/send/?phone=971545243668&text=${encodeURIComponent(text)}`;
 
 export const waTicket = (name: string, city: string, location: string) =>
-  raw(`Hello FD Dubai Travel & Tourism 👋
+  raw(`Hello LIMOVIA TOURISM 👋
 
 🎟️ *Ticket Booking Request*
 Attraction: ${name}
@@ -62,28 +62,28 @@ Location: ${location}, ${city}
 📅 Date of visit:
 👥 Number of adults:
 🧒 Number of children:
-🚗 Need hotel pickup? (Yes/No):
+🚗 Need chauffeur service? (Yes/No):
 
 Please share availability and the best rate. Thank you!`);
 
 export const waCar = (car: string, category: string) =>
-  raw(`Hello FD Dubai Travel & Tourism 👋
+  raw(`Hello LIMOVIA TOURISM 👋
 
-🚘 *Car Booking Request*
+🚘 *Chauffeur Booking Request*
 Car: ${car}
 Type: ${category}
 
-📅 Pickup date & time:
+📅 Travel date & time:
 📍 Pickup location:
 ⏱️ Duration (hours/days):
-👤 With chauffeur? (Yes/No):
+👤 Service required for: Dubai / Abu Dhabi / Airport / Tour
 
 Please confirm availability and the price. Thank you!`);
 
 export const waExperience = (title: string) =>
-  raw(`Hello FD Dubai Travel & Tourism 👋
+  raw(`Hello LIMOVIA TOURISM 👋
 
-🌴 *Experience Booking Request*
+🌴 *Tour Booking Request*
 Experience: ${title}
 
 📅 Preferred date:
@@ -94,7 +94,7 @@ Please share availability and the price. Thank you!`);
 
 export const SOCIAL = {
   facebook: "https://www.facebook.com/profile.php?id=61594229963160",
-  instagram: "https://www.instagram.com/prime_ride_in_dubai/reels/",
+  instagram: "https://www.instagram.com/limovia_tourism/",
   tiktok: "https://www.tiktok.com/@fddubaitraveltourism",
 };
 
@@ -115,7 +115,8 @@ export const cars: Car[] = [
   { slug: "mercedes-v-class", brand: "Mercedes-Benz", name: "V-Class / Viano", category: "VIP Van", image: "/vclass.jfif", seats: 7, hp: 211, speed: "—", engine: "2.0L Turbo Diesel", tagline: "Business-class lounge on wheels." },
   { slug: "cadillac-escalade", brand: "Cadillac", name: "Escalade", category: "VIP Airport SUV", image: "/fleet-cadillac.jpg", seats: 7, hp: 420, speed: "5.9s", engine: "6.2L V8", tagline: "Arrive like a head of state." },
   { slug: "bmw-7-series", brand: "BMW", name: "7 Series", category: "VIP Chauffeur", image: bmw7, seats: 4, hp: 375, speed: "5.3s", engine: "3.0L Turbo", tagline: "Executive comfort for every journey." },
-  { slug: "gmc-yukon-xl", brand: "GMC", name: "Yukon XL", category: "Family SUV", image: "/fleet-gmc.jpg", seats: 7, hp: 420, speed: "6.1s", engine: "6.2L V8", tagline: "Our own GMC — big, bold, ready for the family." },
+  { slug: "gmc-yukon-xl", brand: "GMC", name: "Yukon XL", category: "Family SUV", image: "/gmc.jpg", seats: 7, hp: 420, speed: "6.1s", engine: "6.2L V8", tagline: "Our own GMC — big, bold, ready for the family." },
+  { slug: "kia-carnival", brand: "Kia", name: "Carnival", category: "Luxury MPV", image: "/kia.jpg  ", seats: 8, hp: 287, speed: "8.1s", engine: "3.5L V6", tagline: "Premium space, comfort and presence for families and groups." },
   { slug: "rolls-royce-cullinan", brand: "Rolls-Royce", name: "Cullinan", category: "Ultra Luxury SUV", image: cullinan, seats: 5, hp: 563, speed: "5.2s", engine: "6.75L V12", tagline: "The ultimate VIP arrival." },
   { slug: "rolls-royce-phantom", brand: "Rolls-Royce", name: "Phantom", category: "Ultra Luxury", image: phantom, seats: 4, hp: 563, speed: "5.3s", engine: "6.75L V12", tagline: "The pinnacle of chauffeured luxury." },
   { slug: "mercedes-g63", brand: "Mercedes-AMG", name: "G 63", category: "Luxury SUV", image: g63, seats: 5, hp: 577, speed: "4.5s", engine: "4.0L V8 Biturbo", tagline: "Dubai's most iconic SUV." },

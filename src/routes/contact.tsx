@@ -6,10 +6,10 @@ import { SocialIcons } from "@/components/site";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact & Booking — FD Dubai VIP Travel" },
-      { name: "description", content: "Book your luxury car or VIP chauffeur on WhatsApp or call +971 54 524 3668. We respond within minutes, 24/7." },
-      { property: "og:title", content: "Contact FD Dubai VIP Travel" },
-      { property: "og:description", content: "Book on WhatsApp or call — we respond within minutes, 24/7." },
+      { title: "Contact & Booking — LIMOVIA TOURISM" },
+      { name: "description", content: "Book your luxury chauffeur, airport transfer or private tour in Dubai and Abu Dhabi on WhatsApp or call +971 54 524 3668." },
+      { property: "og:title", content: "Contact LIMOVIA TOURISM" },
+      { property: "og:description", content: "Book a private chauffeur or tour in Dubai and Abu Dhabi — we respond within minutes, 24/7." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/contact" },
