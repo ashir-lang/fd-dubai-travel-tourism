@@ -4,6 +4,12 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
+User-agent: Slurp
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
 User-agent: Twitterbot
 Allow: /
 
@@ -13,4 +19,5 @@ Allow: /
 User-agent: *
 Allow: /
 
+Host: https://vip-dream-car-showcase.lovable.app
 Sitemap: https://vip-dream-car-showcase.lovable.app/sitemap.xml

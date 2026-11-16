@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Users, Gauge, Zap, Cog, Check } from "lucide-react";
 import { cars, waCar, TEL } from "@/lib/cars";
 import { CarCard, useReveal } from "@/components/site";
+import { buildPageMeta, getCarSchema } from "@/lib/seo";
 
 export const Route = createFileRoute("/fleet/$slug")({
   loader: ({ params }) => {
@@ -10,19 +11,36 @@ export const Route = createFileRoute("/fleet/$slug")({
     return { car };
   },
   head: ({ loaderData }) => {
-    const n = loaderData ? `${loaderData.car.brand} ${loaderData.car.name}` : "Luxury vehicle";
-    const d = loaderData ? `Private chauffeur service for ${n} across Dubai and Abu Dhabi.` : "";
-    return {
-      meta: [
-        { title: `${n} Chauffeur Service | LIMOVIA TOURISM` },
-        { name: "description", content: d },
-        { property: "og:title", content: `${n} | LIMOVIA TOURISM` },
-        { property: "og:description", content: d },
-        { property: "og:type", content: "product" },
-        ...(loaderData ? [{ property: "og:url", content: `https://vip-dream-car-showcase.lovable.app/fleet/${loaderData.car.slug}` }] : []),
-        { name: "twitter:card", content: "summary_large_image" },
+    if (!loaderData) {
+      return buildPageMeta({
+        title: "Luxury Vehicle",
+        description: "Luxury chauffeur service for premium vehicles across Dubai and Abu Dhabi.",
+        path: "/fleet",
+      });
+    }
+
+    const car = loaderData.car;
+    const n = `${car.brand} ${car.name}`;
+    const d = `Private chauffeur service for ${n} across Dubai and Abu Dhabi.`;
+
+    const pageMeta = buildPageMeta({
+      title: `${car.brand} ${car.name}`,
+      description: d,
+      path: `/fleet/${car.slug}`,
+      image: car.image,
+      keywords: [
+        `${car.brand} chauffeur Dubai`,
+        `${car.name} rental Dubai`,
+        "VIP airport transfer UAE",
+        "luxury car service Dubai",
+        `${car.category} chauffeur`,
       ],
-      links: loaderData ? [{ rel: "canonical", href: `https://vip-dream-car-showcase.lovable.app/fleet/${loaderData.car.slug}` }] : [],
+    });
+
+    return {
+      ...pageMeta,
+      meta: [...pageMeta.meta, { property: "og:type", content: "product" }],
+      scripts: [...pageMeta.scripts, { type: "application/ld+json", children: JSON.stringify(getCarSchema(car)) }],
     };
   },
   notFoundComponent: () => (

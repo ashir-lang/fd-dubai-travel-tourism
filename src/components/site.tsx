@@ -6,6 +6,7 @@ import { SearchButton } from "./site-search";
 
 const nav = [
   { to: "/", label: "Home" },
+  { to: "/about", label: "About" },
   { to: "/fleet", label: "Fleet" },
   { to: "/experiences", label: "Experiences" },
   { to: "/tickets", label: "Tickets" },

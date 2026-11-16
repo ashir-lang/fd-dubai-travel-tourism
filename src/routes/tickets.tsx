@@ -3,20 +3,24 @@ import { useState } from "react";
 import { Ticket as TicketIcon, Check, MapPin } from "lucide-react";
 import { tickets, waTicket } from "@/lib/cars";
 import { useReveal } from "@/components/site";
+import { buildPageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/tickets")({
-  head: () => ({
-    meta: [
-      { title: "Attraction Tickets Dubai & Abu Dhabi | LIMOVIA TOURISM" },
-      { name: "description", content: "Book tickets for Burj Khalifa, Museum of the Future, Ferrari World and more with premium chauffeur support in Dubai and Abu Dhabi." },
-      { property: "og:title", content: "Attraction Tickets | LIMOVIA TOURISM" },
-      { property: "og:description", content: "Burj Khalifa, Ferrari World and more — reserve premium attraction tickets with chauffeur support." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/tickets" },
-    ],
-    links: [{ rel: "canonical", href: "https://vip-dream-car-showcase.lovable.app/tickets" }],
-  }),
+  head: () =>
+    buildPageMeta({
+      title: "Dubai & Abu Dhabi Attraction Tickets",
+      description:
+        "Book tickets for Burj Khalifa, Museum of the Future, Ferrari World, Yas Island attractions and more with chauffeur support in Dubai and Abu Dhabi.",
+      path: "/tickets",
+      image: "/og-image.svg",
+      keywords: [
+        "Burj Khalifa tickets Dubai",
+        "Ferrari World Abu Dhabi tickets",
+        "Museum of the Future tickets",
+        "Dubai attraction tickets",
+        "UAE tour tickets",
+      ],
+    }),
   component: Tickets,
 });
 

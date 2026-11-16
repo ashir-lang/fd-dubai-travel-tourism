@@ -2,20 +2,25 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { cars } from "@/lib/cars";
 import { CarCard, useReveal } from "@/components/site";
+import { buildPageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/fleet/")({
-  head: () => ({
-    meta: [
-      { title: "Luxury Chauffeur Fleet | LIMOVIA TOURISM" },
-      { name: "description", content: "Luxury chauffeur-driven vehicles for Dubai and Abu Dhabi airport transfers, city tours and executive travel." },
-      { property: "og:title", content: "Luxury Fleet | LIMOVIA TOURISM" },
-      { property: "og:description", content: "Premium chauffeur transport across Dubai and Abu Dhabi in luxury vehicles." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/fleet" },
-    ],
-    links: [{ rel: "canonical", href: "https://vip-dream-car-showcase.lovable.app/fleet" }],
-  }),
+  head: () =>
+    buildPageMeta({
+      title: "Luxury Chauffeur Fleet in Dubai & Abu Dhabi",
+      description:
+        "Explore the premium fleet of chauffeur-driven luxury vehicles for airport transfers, executive travel, business trips and private tours in Dubai and Abu Dhabi.",
+      path: "/fleet",
+      image: "/og-image.svg",
+      keywords: [
+        "luxury chauffeur fleet Dubai",
+        "private car hire UAE",
+        "VIP airport transfer Dubai",
+        "BMW 7 Series chauffeur",
+        "Rolls Royce Dubai",
+        "Mercedes S Class chauffeur",
+      ],
+    }),
   component: Fleet,
 });
 

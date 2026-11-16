@@ -15,6 +15,7 @@ import { Analytics } from "@vercel/analytics/react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { buildPageMeta } from "../lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -77,27 +78,48 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "LIMOVIA TOURISM" },
-      { name: "description", content: "Luxury chauffeur service, airport transfers, private tours and premium travel experiences across Dubai and Abu Dhabi." },
-      { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "LIMOVIA TOURISM" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Manrope:wght@300;400;500;600&display=swap" },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
-    ],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify({"@context":"https://schema.org","@type":"TravelAgency","name":"LIMOVIA TOURISM","url":"https://vip-dream-car-showcase.lovable.app","telephone":"+971545243668","address":{"@type":"PostalAddress","addressLocality":"Dubai","addressCountry":"AE"},"areaServed":"United Arab Emirates","openingHours":"Mo-Su 00:00-23:59","sameAs":["https://www.facebook.com/profile.php?id=61594229963160","https://www.instagram.com/limovia_tourism/","https://www.tiktok.com/@fddubaitraveltourism"]}) }],
-  }),
+  head: () => {
+    const pageMeta = buildPageMeta({
+      title: "Luxury Chauffeur Service in Dubai & Abu Dhabi",
+      description:
+        "Luxury chauffeur service, airport transfers, private tours and premium travel experiences in Dubai and Abu Dhabi.",
+      path: "/",
+      image: "/og-image.svg",
+      keywords: [
+        "Dubai chauffeur service",
+        "Abu Dhabi chauffeur",
+        "airport transfer Dubai",
+        "VIP airport transfer",
+        "private car rental Dubai",
+        "private tours Dubai",
+        "luxury travel UAE",
+        "LIMOVIA TOURISM",
+      ],
+    });
+
+    return {
+      ...pageMeta,
+      meta: [
+        ...pageMeta.meta,
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { property: "og:locale", content: "en_AE" },
+        { name: "application-name", content: "LIMOVIA TOURISM" },
+        { name: "twitter:site", content: "@limovia_tourism" },
+        { property: "og:image:alt", content: "LIMOVIA TOURISM luxury chauffeur service in Dubai and Abu Dhabi" },
+      ],
+      links: [
+        ...pageMeta.links,
+        { rel: "manifest", href: "/site.webmanifest" },
+        {
+          rel: "stylesheet",
+          href: appCss,
+        },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Manrope:wght@300;400;500;600&display=swap" },
+      ],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

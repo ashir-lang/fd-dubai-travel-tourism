@@ -2,20 +2,24 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MessageCircle, Phone } from "lucide-react";
 import { PHONE, TEL, wa, cars } from "@/lib/cars";
 import { SocialIcons } from "@/components/site";
+import { buildPageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact & Booking — LIMOVIA TOURISM" },
-      { name: "description", content: "Book your luxury chauffeur, airport transfer or private tour in Dubai and Abu Dhabi on WhatsApp or call +971 54 524 3668." },
-      { property: "og:title", content: "Contact LIMOVIA TOURISM" },
-      { property: "og:description", content: "Book a private chauffeur or tour in Dubai and Abu Dhabi — we respond within minutes, 24/7." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/contact" },
-    ],
-    links: [{ rel: "canonical", href: "https://vip-dream-car-showcase.lovable.app/contact" }],
-  }),
+  head: () =>
+    buildPageMeta({
+      title: "Book a Chauffeur or Private Tour in Dubai",
+      description:
+        "Contact LIMOVIA TOURISM for luxury airport transfers, executive chauffeur service and private tours in Dubai and Abu Dhabi. WhatsApp or call +971 54 524 3668.",
+      path: "/contact",
+      image: "/og-image.svg",
+      keywords: [
+        "Book chauffeur Dubai",
+        "private tour booking Dubai",
+        "WhatsApp chauffeur UAE",
+        "airport transfer booking UAE",
+        "VIP transfer Dubai",
+      ],
+    }),
   component: Contact,
 });
 

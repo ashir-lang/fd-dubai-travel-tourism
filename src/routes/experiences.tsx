@@ -1,20 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { experiences, waExperience } from "@/lib/cars";
 import { useReveal } from "@/components/site";
+import { buildPageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/experiences")({
-  head: () => ({
-    meta: [
-      { title: "Private Tours & Experiences | LIMOVIA TOURISM" },
-      { name: "description", content: "Desert safaris, yacht cruises, hot air balloons and private city tours across Dubai and Abu Dhabi." },
-      { property: "og:title", content: "Dubai Experiences & Entertainment | LIMOVIA TOURISM" },
-      { property: "og:description", content: "Luxury day tours, desert adventures and upscale travel experiences across the UAE." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/experiences" },
-    ],
-    links: [{ rel: "canonical", href: "https://vip-dream-car-showcase.lovable.app/experiences" }],
-  }),
+  head: () =>
+    buildPageMeta({
+      title: "Private Tours & Luxury Experiences in Dubai",
+      description:
+        "Book desert safaris, yacht cruises, dhow dinners, hot air balloon rides and private city tours across Dubai and Abu Dhabi with chauffeur support.",
+      path: "/experiences",
+      image: "/og-image.svg",
+      keywords: [
+        "Dubai tours",
+        "Abu Dhabi day tour",
+        "desert safari Dubai",
+        "yacht cruise Dubai",
+        "hot air balloon UAE",
+        "private city tour Dubai",
+      ],
+    }),
   component: Experiences,
 });
 

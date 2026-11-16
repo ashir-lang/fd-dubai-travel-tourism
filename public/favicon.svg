@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="LIMOVIA TOURISM icon">
+  <defs>
+    <linearGradient id="g" x1="0%" x2="100%" y1="0%" y2="100%">
+      <stop offset="0%" stop-color="#f5d89d"/>
+      <stop offset="50%" stop-color="#d4af67"/>
+      <stop offset="100%" stop-color="#8f6a2d"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="#0b1220"/>
+  <path d="M26 88V40h18l17 24 17-24h18v48h-14V58L65 83 40 58v30H26Z" fill="url(#g)"/>
+  <path d="M90 35h12v53h-12z" fill="#f5d89d" opacity="0.95"/>
+</svg>

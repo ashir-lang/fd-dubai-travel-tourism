@@ -3,20 +3,17 @@ import { Plane, Crown, MapPin, Car as CarIcon, ShieldCheck, Clock, Star } from "
 import { cars, experiences, wa, waExperience, TEL, PHONE } from "@/lib/cars";
 import { CarCard, useReveal } from "@/components/site";
 import { SearchBox } from "@/components/site-search";
+import { buildPageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "LIMOVIA TOURISM | Dubai & Abu Dhabi Chauffeur Service" },
-      { name: "description", content: "Luxury chauffeur service, airport transfers, private tours and premium travel experiences across Dubai and Abu Dhabi." },
-      { property: "og:title", content: "LIMOVIA TOURISM — Luxury Chauffeur & Private Tours" },
-      { property: "og:description", content: "Executive airport transfers, city tours and chauffeur-driven travel across Dubai and Abu Dhabi." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://vip-dream-car-showcase.lovable.app/" },
-    ],
-    links: [{ rel: "canonical", href: "https://vip-dream-car-showcase.lovable.app/" }],
-  }),
+  head: () =>
+    buildPageMeta({
+      title: "Luxury Chauffeur Service in Dubai & Abu Dhabi",
+      description:
+        "Executive airport transfers, premium chauffeur service and private tours across Dubai and Abu Dhabi for business and leisure travelers.",
+      path: "/",
+      image: "/og-image.svg",
+    }),
   component: Index,
 });
 
