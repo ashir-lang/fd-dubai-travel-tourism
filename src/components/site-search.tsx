@@ -29,7 +29,7 @@ export function SearchResults({ q, onPick }: { q: string; onPick?: () => void })
       {list.map((r) => {
         const inner = (
           <>
-            <img src={r.image} alt="" loading="lazy" className="h-12 w-16 shrink-0 rounded-md object-cover" />
+            <img src={r.image} alt={`${r.title} preview`} loading="lazy" className="h-12 w-16 shrink-0 rounded-md object-cover" />
             <div className="min-w-0 flex-1">
               <div className="truncate font-display text-lg leading-tight">{r.title}</div>
               <div className="truncate text-xs text-muted-foreground">{r.sub}</div>

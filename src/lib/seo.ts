@@ -1,4 +1,4 @@
-export const SITE_URL = "https://vip-dream-car-showcase.lovable.app";
+export const SITE_URL = "https://www.limoviatourism.com";
 export const SITE_NAME = "LIMOVIA TOURISM";
 export const DEFAULT_DESCRIPTION =
   "Luxury chauffeur service, airport transfers, private tours and premium travel experiences in Dubai and Abu Dhabi.";
@@ -100,6 +100,12 @@ export function buildPageMeta({
   const resolvedTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   const ogImage = getImageUrl(image);
 
+  const hreflangLinks = [
+    { rel: "alternate", href: canonical, hreflang: "x-default" },
+    { rel: "alternate", href: canonical, hreflang: "en-AE" },
+    { rel: "alternate", href: canonical, hreflang: "en" },
+  ];
+
   return {
     meta: [
       { title: resolvedTitle },
@@ -115,6 +121,7 @@ export function buildPageMeta({
       { property: "og:url", content: canonical },
       { property: "og:image", content: ogImage },
       { property: "og:site_name", content: SITE_NAME },
+      { property: "og:locale", content: "en_AE" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: resolvedTitle },
       { name: "twitter:description", content: description },
@@ -122,7 +129,7 @@ export function buildPageMeta({
     ],
     links: [
       { rel: "canonical", href: canonical },
-      { rel: "alternate", href: canonical, hreflang: "en-AE" },
+      ...hreflangLinks,
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/favicon.svg" },
     ],

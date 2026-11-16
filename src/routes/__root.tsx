@@ -11,7 +11,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { SiteHeader, SiteFooter, FloatingContact } from "../components/site";
-import { Analytics } from "@vercel/analytics/react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -115,8 +114,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           rel: "stylesheet",
           href: appCss,
         },
-        { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Manrope:wght@300;400;500;600&display=swap" },
       ],
     };
   },
@@ -128,7 +125,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-AE">
       <head>
         <HeadContent />
       </head>
@@ -153,7 +150,6 @@ function RootComponent() {
       </main>
       <SiteFooter />
       <FloatingContact />
-      <Analytics />
     </QueryClientProvider>
   );
 }
