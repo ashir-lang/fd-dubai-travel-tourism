@@ -106,7 +106,12 @@ export function buildPageMeta({
     meta: [
       { title: resolvedTitle },
       { name: "description", content: description },
-      { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
+      {
+        name: "robots",
+        content: noIndex
+          ? "noindex, nofollow"
+          : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      },
       { name: "googlebot", content: noIndex ? "noindex, nofollow" : "index, follow" },
       { name: "keywords", content: keywords.join(", ") },
       { name: "author", content: SITE_NAME },

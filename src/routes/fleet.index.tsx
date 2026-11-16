@@ -35,13 +35,19 @@ function Fleet() {
       <h1 className="animate-reveal mt-4 text-6xl md:text-8xl">Our Fleet</h1>
       <div className="mt-10 flex flex-wrap gap-3">
         {brands.map((x) => (
-          <button key={x} onClick={() => setB(x)} className={`border px-5 py-2 text-xs uppercase tracking-[0.25em] transition-all ${b === x ? "border-gold bg-gold text-primary-foreground" : "text-muted-foreground hover:border-gold hover:text-gold"}`}>
+          <button
+            key={x}
+            onClick={() => setB(x)}
+            className={`border px-5 py-2 text-xs uppercase tracking-[0.25em] transition-all ${b === x ? "border-gold bg-gold text-primary-foreground" : "text-muted-foreground hover:border-gold hover:text-gold"}`}
+          >
             {x}
           </button>
         ))}
       </div>
       <div key={b} className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-        {list.map((c) => <CarCard key={c.slug} car={c} />)}
+        {list.map((c) => (
+          <CarCard key={c.slug} car={c} />
+        ))}
       </div>
     </section>
   );

@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { SiteHeader, SiteFooter, FloatingContact } from "../components/site";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -105,7 +106,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:locale", content: "en_AE" },
         { name: "application-name", content: "LIMOVIA TOURISM" },
         { name: "twitter:site", content: "@limovia_tourism" },
-        { property: "og:image:alt", content: "LIMOVIA TOURISM luxury chauffeur service in Dubai and Abu Dhabi" },
+        {
+          property: "og:image:alt",
+          content: "LIMOVIA TOURISM luxury chauffeur service in Dubai and Abu Dhabi",
+        },
       ],
       links: [
         ...pageMeta.links,
@@ -131,6 +135,7 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
+        <SpeedInsights />
         <Scripts />
       </body>
     </html>
