@@ -100,11 +100,7 @@ export function buildPageMeta({
   const resolvedTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   const ogImage = getImageUrl(image);
 
-  const hreflangLinks = [
-    { rel: "alternate", href: canonical, hreflang: "x-default" },
-    { rel: "alternate", href: canonical, hreflang: "en-AE" },
-    { rel: "alternate", href: canonical, hreflang: "en" },
-  ];
+  const hreflangLink = { rel: "alternate", href: canonical, hreflang: "en-AE" };
 
   return {
     meta: [
@@ -129,7 +125,7 @@ export function buildPageMeta({
     ],
     links: [
       { rel: "canonical", href: canonical },
-      ...hreflangLinks,
+      hreflangLink,
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/favicon.svg" },
     ],
