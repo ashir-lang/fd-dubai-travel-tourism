@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { SiteHeader, SiteFooter, FloatingContact } from "../components/site";
+import { Analytics } from "@vercel/analytics/react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -130,6 +131,7 @@ function RootComponent() {
       </main>
       <SiteFooter />
       <FloatingContact />
+      <Analytics />
     </QueryClientProvider>
   );
 }
