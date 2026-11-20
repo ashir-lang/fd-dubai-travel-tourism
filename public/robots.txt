@@ -19,5 +19,5 @@ Allow: /
 User-agent: *
 Allow: /
 
-Host: https://vip-dream-car-showcase.lovable.app
-Sitemap: https://vip-dream-car-showcase.lovable.app/sitemap.xml
+Host: https://www.limoviatourism.com
+Sitemap: https://www.limoviatourism.com/sitemap.xml

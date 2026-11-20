@@ -12,7 +12,7 @@ export const Route = createFileRoute("/")({
       description:
         "Executive airport transfers, premium chauffeur service and private tours across Dubai and Abu Dhabi for business and leisure travelers.",
       path: "/",
-      image: "/og-image.svg",
+      image: "/og-image.png",
     }),
   component: Index,
 });
@@ -243,6 +243,62 @@ function Index() {
               <p className="mt-3 text-sm text-muted-foreground">{s.d}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-6 py-20">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.15fr]">
+          <div>
+            <div className="eyebrow reveal">Dubai chauffeur expertise</div>
+            <h2 className="reveal mt-4 text-5xl md:text-6xl">A smoother way to travel in Dubai</h2>
+          </div>
+          <div className="reveal space-y-5 text-base leading-8 text-muted-foreground">
+            <p><strong className="text-foreground">Airport transfer in Dubai</strong> should feel effortless from the moment you land. LIMOVIA TOURISM plans flight-aware pickups with comfortable luggage space and a professional, discreet chauffeur at Dubai International and across the UAE.</p>
+            <p>Travel <strong className="text-foreground">Dubai to Abu Dhabi</strong> with a private chauffeur for meetings, shopping, attractions or airport connections. Enjoy direct door-to-door travel to Sheikh Zayed Grand Mosque, Yas Island, Louvre Abu Dhabi and other destinations.</p>
+            <p><strong className="text-foreground">Hourly chauffeur hire</strong> is ideal for business schedules, wedding arrivals, dinners and private sightseeing. Keep the same vehicle and driver for multiple stops while you work or relax.</p>
+          </div>
+        </div>
+        <div className="mt-20">
+          <div className="eyebrow reveal">Frequently asked questions</div>
+          <h2 className="reveal mt-4 text-5xl">Chauffeur service FAQ</h2>
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            {{
+              "Do you offer 24/7 airport transfers?":
+                "Yes. Dubai and Abu Dhabi airport pickups can be arranged around the clock, subject to confirmation.",
+              "Can a chauffeur meet me at arrivals?":
+                "Yes. Share your flight details and meet-and-greet preferences when requesting a quote.",
+              "How much luggage can a vehicle carry?":
+                "Capacity varies by vehicle. Tell us the luggage count and passenger total before booking.",
+              "Do you provide Dubai–Abu Dhabi transfers?":
+                "Yes. Private one-way and return journeys include flexible pickup and optional sightseeing stops.",
+              "Can I hire a chauffeur hourly?":
+                "Yes. Hourly and full-day chauffeur packages are available for business and leisure.",
+              "Do you arrange wedding transport?":
+                "Yes. Wedding cars and coordinated guest transfers can be planned in advance.",
+              "How do I get an accurate quote?":
+                "Send the pickup, destination, date, time, passengers and luggage details through WhatsApp.",
+              "Can I change the pickup location?":
+                "Usually, yes. Changes depend on route feasibility and availability; contact the team early.",
+            } &&
+              Object.entries({
+                "Do you offer 24/7 airport transfers?": "Yes. Dubai and Abu Dhabi airport pickups can be arranged around the clock, subject to confirmation.",
+                "Can a chauffeur meet me at arrivals?": "Yes. Share your flight details and meet-and-greet preferences when requesting a quote.",
+                "How much luggage can a vehicle carry?": "Capacity varies by vehicle. Tell us the luggage count and passenger total before booking.",
+                "Do you provide Dubai–Abu Dhabi transfers?": "Yes. Private one-way and return journeys include flexible pickup and optional sightseeing stops.",
+                "Can I hire a chauffeur hourly?": "Yes. Hourly and full-day chauffeur packages are available for business and leisure.",
+                "Do you arrange wedding transport?": "Yes. Wedding cars and coordinated guest transfers can be planned in advance.",
+                "How do I get an accurate quote?": "Send the pickup, destination, date, time, passengers and luggage details through WhatsApp.",
+                "Can I change the pickup location?": "Usually, yes. Changes depend on route feasibility and availability; contact the team early.",
+              }).map(([q, a]) => (
+                <details key={q} className="reveal group rounded-2xl border border-gold/10 bg-card p-6">
+                  <summary className="cursor-pointer list-none text-lg font-medium">
+                    <span className="mr-3 text-gold">+</span>
+                    {q}
+                  </summary>
+                  <p className="mt-4 pl-7 text-sm leading-7 text-muted-foreground">{a}</p>
+                </details>
+              ))}
+          </div>
         </div>
       </section>
 

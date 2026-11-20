@@ -12,7 +12,7 @@ export const Route = createFileRoute("/tickets")({
       description:
         "Book tickets for Burj Khalifa, Museum of the Future, Ferrari World, Yas Island attractions and more with chauffeur support in Dubai and Abu Dhabi.",
       path: "/tickets",
-      image: "/og-image.svg",
+      image: "/og-image.png",
       keywords: [
         "Burj Khalifa tickets Dubai",
         "Ferrari World Abu Dhabi tickets",

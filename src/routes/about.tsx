@@ -62,7 +62,7 @@ export const Route = createFileRoute("/about")({
       description:
         "Learn about LIMOVIA TOURISM, our premium chauffeur service, professional drivers, and trusted customer experience across Dubai and Abu Dhabi.",
       path: "/about",
-      image: "/og-image.svg",
+      image: "/og-image.png",
       keywords: [
         "about LIMOVIA TOURISM",
         "Dubai chauffeur company",

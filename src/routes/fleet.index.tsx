@@ -11,7 +11,7 @@ export const Route = createFileRoute("/fleet/")({
       description:
         "Explore the premium fleet of chauffeur-driven luxury vehicles for airport transfers, executive travel, business trips and private tours in Dubai and Abu Dhabi.",
       path: "/fleet",
-      image: "/og-image.svg",
+      image: "/og-image.png",
       keywords: [
         "luxury chauffeur fleet Dubai",
         "private car hire UAE",

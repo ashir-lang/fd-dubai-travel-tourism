@@ -10,7 +10,7 @@ export const Route = createFileRoute("/experiences")({
       description:
         "Book desert safaris, yacht cruises, dhow dinners, hot air balloon rides and private city tours across Dubai and Abu Dhabi with chauffeur support.",
       path: "/experiences",
-      image: "/og-image.svg",
+      image: "/og-image.png",
       keywords: [
         "Dubai tours",
         "Abu Dhabi day tour",

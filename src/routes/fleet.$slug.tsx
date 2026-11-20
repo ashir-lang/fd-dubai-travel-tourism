@@ -21,20 +21,13 @@ export const Route = createFileRoute("/fleet/$slug")({
 
     const car = loaderData.car;
     const n = `${car.brand} ${car.name}`;
-    const d = `Private chauffeur service for ${n} across Dubai and Abu Dhabi.`;
+    const d = `${n} chauffeur Dubai. Airport arrival, weddings, corporate travel and private city tours. ${car.seats} seats. Book on WhatsApp.`;
 
     const pageMeta = buildPageMeta({
       title: `${car.brand} ${car.name}`,
       description: d,
       path: `/fleet/${car.slug}`,
       image: car.image,
-      keywords: [
-        `${car.brand} chauffeur Dubai`,
-        `${car.name} rental Dubai`,
-        "VIP airport transfer UAE",
-        "luxury car service Dubai",
-        `${car.category} chauffeur`,
-      ],
     });
 
     return {
@@ -80,7 +73,7 @@ function CarPage() {
         <img
           key={car.slug}
           src={car.image}
-          alt={full}
+          alt={`${full} chauffeur car Dubai`}
           width={1600}
           height={1008}
           className="animate-kenburns absolute inset-0 h-full w-full object-cover"
@@ -158,7 +151,7 @@ function CarPage() {
 
         <aside className="reveal h-fit border bg-card p-8 shadow-gold lg:sticky lg:top-28">
           <div className="eyebrow">Book this vehicle</div>
-          <div className="mt-4 font-display text-4xl">Price on request</div>
+          <div className="mt-4 font-display text-4xl">Personal quote</div>
           <p className="mt-2 text-sm text-muted-foreground">
             From airport transfers to private sightseeing and executive city travel, we create the
             right luxury itinerary for you.

@@ -84,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       description:
         "Luxury chauffeur service, airport transfers, private tours and premium travel experiences in Dubai and Abu Dhabi.",
       path: "/",
-      image: "/og-image.svg",
+      image: "/og-image.png",
       keywords: [
         "Dubai chauffeur service",
         "Abu Dhabi chauffeur",
