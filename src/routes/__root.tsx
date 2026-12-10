@@ -12,10 +12,12 @@ import { useEffect, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { SiteHeader, SiteFooter, FloatingContact } from "../components/site";
 import { SpeedInsights } from "@vercel/speed-insights/react";
+import { Toaster } from "../components/ui/sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { buildPageMeta } from "../lib/seo";
+import { LanguageProvider } from "@/context/LanguageContext";
 
 function NotFoundComponent() {
   return (
@@ -85,16 +87,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         "Luxury chauffeur service, airport transfers, private tours and premium travel experiences in Dubai and Abu Dhabi.",
       path: "/",
       image: "/og-image.png",
-      keywords: [
-        "Dubai chauffeur service",
-        "Abu Dhabi chauffeur",
-        "airport transfer Dubai",
-        "VIP airport transfer",
-        "private car rental Dubai",
-        "private tours Dubai",
-        "luxury travel UAE",
-        "LIMOVIA TOURISM",
-      ],
     });
 
     return {
@@ -148,13 +140,16 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <SiteHeader />
-      <main key={pathname} className="animate-page">
-        <Outlet />
-      </main>
-      <SiteFooter />
-      <FloatingContact />
+      <LanguageProvider>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <SiteHeader />
+        <main key={pathname} className="animate-page">
+          <Outlet />
+        </main>
+        <SiteFooter />
+        <FloatingContact />
+        <Toaster position="bottom-center" richColors />
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

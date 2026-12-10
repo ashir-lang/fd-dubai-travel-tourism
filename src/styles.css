@@ -38,33 +38,33 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.985 0.012 85);
-  --foreground: oklch(0.25 0.03 60);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.25 0.03 60);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.25 0.03 60);
-  --primary: oklch(0.7 0.14 70);
+  --background: oklch(0.988 0.008 215);
+  --foreground: oklch(0.24 0.025 215);
+  --card: oklch(1 0.004 215);
+  --card-foreground: oklch(0.24 0.025 215);
+  --popover: oklch(1 0.004 215);
+  --popover-foreground: oklch(0.24 0.025 215);
+  --primary: oklch(0.58 0.13 220);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.95 0.03 200);
-  --secondary-foreground: oklch(0.3 0.06 210);
-  --muted: oklch(0.96 0.015 85);
-  --muted-foreground: oklch(0.5 0.03 60);
-  --accent: oklch(0.62 0.12 200);
-  --accent-foreground: oklch(1 0 0);
-  --destructive: oklch(0.6 0.2 27);
+  --secondary: oklch(0.95 0.018 215);
+  --secondary-foreground: oklch(0.25 0.025 215);
+  --muted: oklch(0.96 0.012 215);
+  --muted-foreground: oklch(0.50 0.025 215);
+  --accent: oklch(0.72 0.11 205);
+  --accent-foreground: oklch(0.20 0.025 215);
+  --destructive: oklch(0.58 0.16 35);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.7 0.14 70 / 22%);
-  --input: oklch(0.7 0.14 70 / 30%);
-  --ring: oklch(0.7 0.14 70);
-  --gold: oklch(0.56 0.12 52);
-  --gold-soft: oklch(0.93 0.06 85);
-  --whatsapp: oklch(0.68 0.17 150);
-  --on-image: oklch(0.99 0.005 85);
-  --gradient-gold: linear-gradient(120deg, oklch(0.45 0.14 52), oklch(0.63 0.13 58), oklch(0.52 0.12 46));
-  --gradient-veil: linear-gradient(180deg, oklch(0.2 0.03 60 / 15%) 0%, oklch(0.2 0.03 60 / 45%) 60%, oklch(0.2 0.03 60 / 75%) 100%);
-  --gradient-sky: linear-gradient(135deg, oklch(0.96 0.04 85), oklch(0.95 0.04 200));
-  --shadow-gold: 0 20px 50px -20px oklch(0.68 0.14 68 / 45%);
+  --border: oklch(0.58 0.13 220 / 18%);
+  --input: oklch(0.58 0.13 220 / 24%);
+  --ring: oklch(0.58 0.13 220);
+  --gold: oklch(0.58 0.13 220);
+  --gold-soft: oklch(0.94 0.018 215);
+  --whatsapp: oklch(0.68 0.13 78);
+  --on-image: oklch(0.99 0.005 95);
+  --gradient-gold: linear-gradient(120deg, oklch(0.38 0.13 238), oklch(0.66 0.13 215), oklch(0.52 0.13 225));
+  --gradient-veil: linear-gradient(180deg, oklch(0.16 0.025 215 / 8%) 0%, oklch(0.16 0.025 215 / 45%) 60%, oklch(0.16 0.025 215 / 82%) 100%);
+  --gradient-sky: linear-gradient(135deg, oklch(0.98 0.012 215), oklch(0.94 0.018 205));
+  --shadow-gold: 0 20px 50px -20px oklch(0.58 0.13 220 / 38%);
 }
 
 @layer base {
@@ -126,10 +126,10 @@
 
 .luxury-card {
   position: relative;
-  border: 1px solid rgba(184, 140, 73, 0.26);
+  border: 1px solid rgba(215, 182, 106, 0.28);
   border-radius: 1.25rem;
-  background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(248,243,235,0.96));
-  box-shadow: 0 18px 50px -30px rgba(20, 18, 16, 0.38);
+  background: linear-gradient(180deg, rgba(255,255,255,1), rgba(245,243,236,1));
+  box-shadow: 0 18px 50px -30px rgba(28, 29, 27, 0.38);
   overflow: hidden;
 }
 
@@ -137,16 +137,199 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(184,140,73,0.14), transparent 42%, rgba(11,15,22,0.08));
+  background: linear-gradient(135deg, rgba(215,182,106,0.16), transparent 42%, rgba(28,29,27,0.06));
   pointer-events: none;
 }
 
 .luxury-card:hover {
   transform: translateY(-8px);
-  border-color: rgba(184, 140, 73, 0.5);
-  box-shadow: 0 28px 70px -28px rgba(184, 140, 73, 0.42);
+  border-color: rgba(24, 91, 120, 0.48);
+  box-shadow: 0 28px 70px -28px rgba(42, 145, 173, 0.34);
 }
 
 .luxury-card img {
   filter: saturate(1.1) contrast(1.02);
+}
+
+.mobile-nav-item {
+  display: flex;
+  min-width: 0;
+  height: 54px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 18px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 10px;
+  font-weight: 600;
+  transition: color 180ms ease, background 180ms ease;
+}
+
+.mobile-nav-item:hover,
+.mobile-nav-item:focus-visible {
+  color: #76c7dc;
+  background: rgba(42, 145, 173, 0.16);
+}
+
+.fleet-clock-scroll {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+}
+.fleet-clock-scroll::-webkit-scrollbar { display: none; }
+
+/* Remove "Dubai & the UAE" location badge */
+.hero-location,
+[class*="hero-location"],
+[class*="location-badge"] {
+  display: none !important;
+}
+
+/* =========================================================
+   FLUID SCALING BUTTON ("EXPLORE CHAUFFEUR OFFERS")
+   ========================================================= */
+.hero-cta,
+[class*="hero"] a[href] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: clamp(4px, 0.7vw, 8px) !important;
+  width: fit-content !important;
+  max-width: calc(100% - 24px) !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+  font-size: clamp(0.62rem, 1.8vw, 0.95rem) !important;
+  padding: clamp(5px, 1vw, 12px) clamp(10px, 2.2vw, 22px) !important;
+  border-radius: 999px !important;
+  transition: padding 0.2s ease, font-size 0.2s ease, transform 0.2s ease;
+}
+
+@media (max-width: 767px) {
+  body { padding-bottom: 90px; }
+
+  .luxury-card {
+    border-radius: 1rem;
+  }
+
+  .luxury-card > div:last-child {
+    padding: 1.15rem;
+  }
+
+  .luxury-card h3 {
+    font-size: 1.35rem;
+  }
+
+  .mobile-nav-item { color: rgba(255, 255, 255, 0.88); }
+}
+
+@media (max-width: 768px) {
+  html,
+  body,
+  #root,
+  main {
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow-x: clip !important;
+  }
+
+  .hero-poster,
+  [class*="hero"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 220px;
+    height: auto;
+    margin-top: 74px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 20px 16px 32px !important;
+    box-sizing: border-box;
+    align-items: flex-start;
+    overflow: hidden;
+  }
+
+  .hero-poster img {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+    object-position: center center;
+  }
+
+  .hero-poster > a[href*="fleet"],
+  .hero-cta,
+  [class*="hero"] a[href] {
+    min-height: 32px !important;
+    padding: clamp(5px, 1.4vw, 9px) clamp(9px, 2.6vw, 15px) !important;
+    font-size: clamp(0.6rem, 2.5vw, 0.8rem) !important;
+    margin-left: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .services-bar,
+  [class*="services"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: -18px 0 20px !important;
+    padding: 0 12px !important;
+    box-sizing: border-box;
+    overflow: visible !important;
+  }
+
+  .services-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .services-grid > * {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: none !important;
+    padding: 18px 6px 12px !important;
+    border-radius: 14px;
+    box-sizing: border-box;
+  }
+
+  .service-icon-box {
+    height: 62px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .service-icon-box img {
+    max-width: 64px !important;
+    max-height: 58px !important;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .services-grid h3,
+  .services-grid h4 {
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.76rem !important;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .status-tag {
+    top: 6px;
+    right: 6px;
+    font-size: 7.5px;
+    padding: 2px 5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-cta,
+  [class*="hero"] a[href] {
+    font-size: clamp(0.56rem, 2.8vw, 0.74rem) !important;
+    padding: 5px 10px !important;
+    min-height: 28px !important;
+  }
 }

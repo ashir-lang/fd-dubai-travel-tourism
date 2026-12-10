@@ -1,8 +1,21 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Phone, MessageCircle, Menu, X } from "lucide-react";
+import {
+	Phone,
+	MessageCircle,
+	Menu,
+	X,
+	House,
+	Globe2,
+	Database,
+	CircleUserRound,
+	Sparkles,
+	Languages,
+} from "lucide-react";
 import { PHONE, TEL, wa, SOCIAL } from "@/lib/cars";
 import { SearchButton } from "./site-search";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { useLanguage } from "@/context/LanguageContext";
 
 const nav = [
 	{ to: "/", label: "Home" },
@@ -26,45 +39,77 @@ export function SiteHeader() {
 		<header
 			className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
 				scrolled
-					? "bg-background/95 border-b py-3 shadow-sm"
-					: "bg-background/70 py-5"
+					? "border-b border-black/10 bg-[#f7f6f2]/95 py-3 backdrop-blur-xl"
+					: "border-b border-black/10 bg-[#f7f6f2]/92 py-3 backdrop-blur-xl md:py-5"
 			}`}
 		>
-			<div className="mx-auto flex max-w-7xl items-center justify-between px-6">
-				<Link to="/" className="flex flex-col leading-none">
-					<span className="font-display text-2xl tracking-[0.25em] text-gold-gradient drop-shadow-sm">
-						LIMOVIA
-					</span>
-					<span className="text-[0.6rem] font-medium tracking-[0.45em] text-foreground/75">
-						TOURISM
-					</span>
+			<div className="mx-auto flex max-w-7xl items-center justify-between px-5 md:px-6">
+				<Link to="/" className="flex items-center gap-2 leading-none text-on-image">
+					<img
+						src="/limovia-logo-transparent.png"
+						alt="Limovia Tourism"
+						className="h-[68px] w-[68px] object-contain md:h-[68px] md:w-[68px]"
+					/>
+					<div className="flex flex-col">
+						<span className="font-display text-[1.55rem] leading-[1.05] tracking-[3px] text-[#141413] md:text-2xl">
+							LIMOVIA
+						</span>
+						<span className="mt-0.5 text-[0.68rem] font-bold tracking-[3.4px] text-[#185b78]">
+							TOURISM
+						</span>
+					</div>
 				</Link>
-				<nav className="hidden items-center gap-10 md:flex">
+
+				<nav className="hidden items-center gap-7 lg:flex">
 					{nav.map((n) => (
 						<Link
 							key={n.to}
 							to={n.to}
 							activeOptions={{ exact: n.to === "/" }}
-							className="text-xs uppercase tracking-[0.3em] text-muted-foreground transition-colors hover:text-gold"
-							activeProps={{ className: "!text-gold" }}
+							className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#5c5a54] transition-colors hover:text-[#141413]"
+							activeProps={{ className: "!text-[#141413]" }}
 						>
-							{n.label}
+							{n.to === "/" ? "home" : n.to.slice(1)}
 						</Link>
 					))}
+				</nav>
+
+				<div className="hidden items-center gap-3 md:flex">
+					<LanguageSwitcher />
+					<a
+						href={wa()}
+						target="_blank"
+						rel="noreferrer"
+						className="flex h-10 items-center gap-2 rounded-full border border-[#d7b66a]/25 bg-[#343730] px-4 text-xs text-white transition-colors hover:border-[#d7b66a]/70"
+					>
+						<Languages className="h-4 w-4 text-[#d7b66a]" />
+						<span>Live Chat</span>
+					</a>
 					<SearchButton />
 					<a
 						href={wa()}
 						target="_blank"
 						rel="noreferrer"
-						className="rounded-full bg-gold-gradient px-5 py-2.5 text-xs uppercase tracking-[0.3em] text-primary-foreground shadow-gold"
+						className="rounded-full bg-gold-gradient px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-primary-foreground shadow-gold"
 					>
 						Book VIP
 					</a>
-				</nav>
+				</div>
+
 				<div className="flex items-center gap-3 md:hidden">
+					<LanguageSwitcher />
+					<a
+						href={wa()}
+						target="_blank"
+						rel="noreferrer"
+						aria-label="Live chat"
+						className="grid h-9 w-9 place-items-center rounded-full border border-[#d7b66a]/20 bg-white/5 text-[#d7b66a]"
+					>
+						<MessageCircle className="h-4 w-4" />
+					</a>
 					<SearchButton />
 					<button
-						className="text-gold"
+						className="grid h-9 w-9 place-items-center text-white"
 						onClick={() => setOpen(!open)}
 						aria-label="Menu"
 					>
@@ -73,13 +118,13 @@ export function SiteHeader() {
 				</div>
 			</div>
 			{open && (
-				<div className="animate-fade-in border-t bg-background px-6 py-6 md:hidden">
+				<div className="mt-3 border-t border-white/10 bg-[#1b1d1b] px-5 py-5 md:hidden">
 					{nav.map((n) => (
 						<Link
 							key={n.to}
 							to={n.to}
 							onClick={() => setOpen(false)}
-							className="block py-3 font-display text-2xl"
+							className="block py-3 font-display text-xl text-white"
 						>
 							{n.label}
 						</Link>
@@ -95,8 +140,15 @@ export function SiteFooter() {
 		<footer className="border-t bg-card">
 			<div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-3">
 				<div>
-					<div className="font-display text-3xl tracking-[0.2em] text-gold-gradient drop-shadow-sm">
-						LIMOVIA
+					<div className="flex items-center gap-3">
+						<img
+							src="/limovia-logo-transparent.png"
+							alt="Limovia Tourism"
+							className="h-20 w-20 object-contain"
+						/>
+						<div className="font-display text-3xl tracking-[0.2em] text-gold-gradient">
+							LIMOVIA
+						</div>
 					</div>
 					<p className="mt-4 max-w-xs text-sm text-muted-foreground">
 						Luxury chauffeur service, airport transfers and private tours across
@@ -131,24 +183,78 @@ export function SiteFooter() {
 
 export function FloatingContact() {
 	return (
-		<div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3">
-			<a
-				href={TEL}
-				aria-label="Call us"
-				className="grid h-12 w-12 place-items-center rounded-full bg-gold text-primary-foreground shadow-gold transition-transform hover:scale-110"
-			>
-				<Phone className="h-5 w-5" />
-			</a>
-			<a
-				href={wa()}
-				target="_blank"
-				rel="noreferrer"
-				aria-label="Chat on WhatsApp"
-				className="grid h-14 w-14 place-items-center rounded-full bg-whatsapp text-primary-foreground shadow-gold transition-transform hover:scale-110"
-			>
-				<MessageCircle className="h-6 w-6" />
-			</a>
-		</div>
+		<>
+			{/* Desktop live chat */}
+			<div className="fixed bottom-6 right-6 z-50 hidden flex-col gap-3 md:flex">
+				<a
+					href={TEL}
+					aria-label="Call us"
+					className="grid h-12 w-12 place-items-center rounded-full border border-white/10 bg-[#1b1d1b] text-[#d7b66a] shadow-[0_12px_30px_rgba(0,0,0,.28)] transition-transform hover:scale-110"
+				>
+					<Phone className="h-5 w-5" />
+				</a>
+				<a
+					href={wa()}
+					target="_blank"
+					rel="noreferrer"
+					aria-label="Live chat on WhatsApp"
+					className="flex h-14 items-center gap-3 rounded-full border border-[#d7b66a]/30 bg-[#1b1d1b] px-5 text-sm font-medium text-white shadow-[0_16px_40px_rgba(0,0,0,.35)] transition-transform hover:scale-[1.03]"
+				>
+					<span className="relative grid h-9 w-9 place-items-center rounded-full bg-[#d7b66a]">
+						<MessageCircle className="h-5 w-5 text-[#1b1d1b]" />
+						<span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-[#1b1d1b] bg-white" />
+					</span>
+					Live Chat
+				</a>
+			</div>
+
+			{/* Mobile app-style navigation */}
+			<nav className="fixed inset-x-3 bottom-3 z-50 grid h-[72px] grid-cols-5 items-center rounded-[22px] border border-[#d9a738]/15 bg-[#08120e]/95 px-2 shadow-[0_10px_26px_rgba(8,18,14,.28)] backdrop-blur-xl md:hidden">
+				<Link
+					to="/"
+					activeOptions={{ exact: true }}
+					className="mobile-nav-item"
+					activeProps={{ className: "!text-[#d7b66a]" }}
+				>
+					<House className="h-5 w-5" />
+					<span>Home</span>
+				</Link>
+				<Link
+					to="/experiences"
+					className="mobile-nav-item"
+					activeProps={{ className: "!text-[#d7b66a]" }}
+				>
+					<Globe2 className="h-5 w-5" />
+					<span>Explore</span>
+				</Link>
+				<a
+					href={wa()}
+					target="_blank"
+					rel="noreferrer"
+					className="relative mx-auto -mt-7 grid h-[58px] w-[58px] place-items-center rounded-full border-[5px] border-[#08120e] bg-[#d9a738] text-[#08120e] shadow-[0_8px_24px_rgba(217,167,56,.35)]"
+					aria-label="Open live chat"
+				>
+					<MessageCircle className="h-6 w-6" />
+					<span className="absolute -right-1 top-1 h-3 w-3 rounded-full border-2 border-[#1b1d1b] bg-white" />
+				</a>
+				<Link
+					to="/fleet"
+					className="mobile-nav-item"
+					activeProps={{ className: "!text-[#d7b66a]" }}
+				>
+					<Database className="h-5 w-5" />
+					<span>Fleet</span>
+				</Link>
+				<Link
+					to="/contact"
+					className="mobile-nav-item"
+					activeProps={{ className: "!text-[#d7b66a]" }}
+				>
+					<CircleUserRound className="h-5 w-5" />
+					<span>Profile</span>
+				</Link>
+			</nav>
+		</>
 	);
 }
 
@@ -167,8 +273,7 @@ export function useReveal() {
 export function CarCard({ car }: { car: import("@/lib/cars").Car }) {
 	return (
 		<Link
-			to="/fleet/$slug"
-			params={{ slug: car.slug }}
+			to="/quote"
 			className="group reveal luxury-card block overflow-hidden bg-card transition-all duration-500"
 		>
 			<div className="relative aspect-[16/10] overflow-hidden">
@@ -192,8 +297,8 @@ export function CarCard({ car }: { car: import("@/lib/cars").Car }) {
 						<div className="text-xs text-muted-foreground">
 							{car.seats} seats · {car.hp} HP
 						</div>
-						<div className="font-display text-xl text-gold">
-							Book on request
+						<div className="font-display text-lg text-gold">
+							Chauffeur service
 						</div>
 					</div>
 					<span className="text-xs uppercase tracking-[0.3em] text-muted-foreground transition-colors group-hover:text-gold">

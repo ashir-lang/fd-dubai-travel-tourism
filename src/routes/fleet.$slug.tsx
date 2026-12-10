@@ -162,7 +162,7 @@ function CarPage() {
             rel="noreferrer"
             className="mt-8 block bg-gold-gradient py-4 text-center text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground transition-transform hover:-translate-y-0.5"
           >
-            Book on WhatsApp
+            Get a Quote
           </a>
           <a
             href={TEL}
