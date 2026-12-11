@@ -7,7 +7,9 @@ import { buildPageMeta } from "@/lib/seo";
 import { toast } from "sonner";
 import expBalloon from "@/assets/exp-balloon.jpg";
 import expYacht from "@/assets/exp-yacht.jpg";
-import { useState } from "react";
+import { FEATURED_CAR_SLUGS } from "@/lib/booking";
+
+const featuredCars = FEATURED_CAR_SLUGS.map((slug) => cars.find((c) => c.slug === slug)).filter((c): c is (typeof cars)[number] => Boolean(c));
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -33,26 +35,12 @@ function CleanHome() {
     ["Holidays", "/images/holidays.webp", true],
   ] as const;
 
-  const fleetPromos = [
-    { title: "Executive Sedan", models: "Lexus ES 300h or similar", seats: 4, bags: 3, oldPrice: "1,000", price: "800", save: "200", image: "/fleet-bmw-x7.jpg" },
-    { title: "First Class Sedan", models: "Mercedes-Benz E-Class, BMW 5 Series", seats: 4, bags: 3, oldPrice: "1,563", price: "1,250", save: "313", image: "/fleet-eqs.jpg" },
-    { title: "First Class Van", models: "Mercedes-Benz V-Class", seats: 7, bags: 6, oldPrice: "1,650", price: "1,320", save: "330", image: "/vclass.jpg" },
-    { title: "First Class SUV", models: "GMC Yukon XL", seats: 6, bags: 6, oldPrice: "1,688", price: "1,350", save: "338", image: "/gmc.jpg" },
-  ] as const;
-
   const steps = [
     [Search, "60 seconds", "Book in 60 seconds", "Choose pickup, destination and travel time."],
     [CheckCircle2, "Instantly", "Get confirmation", "Receive your vehicle and chauffeur details."],
     [Navigation, "On arrival", "Meet your chauffeur", "Your professional chauffeur will be ready."],
     [CarIcon, "During your ride", "Travel in comfort", "Enjoy a smooth, private and discreet journey."],
   ] as const;
-
-  const bookWhatsApp = (title: string, price: string) => {
-    const message = encodeURIComponent(`Hi Limovia Tourism, I would like to book the ${title} (Full Day 10 Hours - AED ${price}).`);
-    window.open(`https://wa.me/971545243668?text=${message}`, "_blank", "noopener,noreferrer");
-  };
-
-  const [selectedCar, setSelectedCar] = useState(0);
 
   return (
     <>
@@ -100,35 +88,38 @@ function CleanHome() {
       </section>
       </div>
 
-      <section id="fleet" className="bg-[#f7f6f2] px-[5%] py-[76px] text-[#141413]">
+      <section id="fleet" className="bg-[#f7f6f2] py-[64px] text-[#141413] sm:py-[76px]">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div><h2 className="text-[clamp(1.8rem,3.2vw,2.4rem)] font-extrabold tracking-[-0.02em]">Our Chauffeur Fleet</h2><p className="text-[0.98rem] text-[#5c5a54]">Scroll or stop on a car name to open its selection.</p></div>
-            <a href={wa()} target="_blank" rel="noreferrer" className="rounded-full border border-black/10 bg-white px-4 py-[9px] text-[.8rem] font-semibold">Inquire on WhatsApp →</a>
+          <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 px-[5%]">
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#b88424]">Most booked</p>
+              <h2 className="mt-1 text-[clamp(1.8rem,3.2vw,2.4rem)] font-extrabold tracking-[-0.02em]">Our Chauffeur Fleet</h2>
+              <p className="text-[0.98rem] text-[#5c5a54]">Pick a car to start your booking.</p>
+            </div>
+            <Link to="/fleet" className="shrink-0 rounded-full border border-black/10 bg-white px-4 py-[9px] text-[.8rem] font-semibold">View all →</Link>
           </div>
 
-          <div className="mb-7 flex items-center justify-between gap-3 rounded-[18px] border border-black/10 bg-white p-[12px] shadow-[0_6px_20px_rgba(20,20,19,.04)]">
-            <div id="car-scroller-track" className="flex flex-1 gap-2.5 overflow-x-auto">
-              {fleetPromos.map((car, index) => (
-                <button key={car.title} type="button" onClick={() => setSelectedCar(index)} className={`whitespace-nowrap rounded-full border px-[18px] py-[10px] text-[.88rem] font-bold transition ${selectedCar === index ? "border-[#141413] bg-[#141413] text-white" : "border-transparent bg-[#efede6] text-[#141413] hover:border-[#b88424]/45 hover:bg-[#b88424]/14"}`}>{car.title}</button>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <button type="button" aria-label="Previous car type" onClick={() => setSelectedCar((selectedCar - 1 + fleetPromos.length) % fleetPromos.length)} className="grid h-[38px] w-[38px] place-items-center rounded-full border border-black/10 bg-white text-lg">←</button>
-              <button type="button" aria-label="Next car type" onClick={() => setSelectedCar((selectedCar + 1) % fleetPromos.length)} className="grid h-[38px] w-[38px] place-items-center rounded-full border border-black/10 bg-white text-lg">→</button>
-            </div>
-          </div>
-
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {fleetPromos.map((car, index) => (
-              <div key={car.title} className={`flex flex-col justify-between gap-[18px] rounded-[20px] border bg-white p-[12px] sm:p-[18px] shadow-[0_8px_24px_rgba(24,91,120,.09)] transition hover:-translate-y-[3px] ${selectedCar === index ? "-translate-y-1 border-[#185b78] shadow-[0_14px_32px_rgba(24,91,120,.22)]" : "border-[#185b78]/18"}`}>
-                <div>
-                  <div className="h-[210px] w-full overflow-hidden rounded-[14px] bg-[#edf4f5] sm:h-[165px]"><img src={car.image} alt={car.title} className="h-full w-full object-cover" /></div>
-                  <h3 className="mt-[14px] text-[1.05rem] font-bold sm:text-[1.15rem]">{car.title}</h3>
-                  <div className={`overflow-hidden border-t border-dashed border-[#185b78]/20 transition-all duration-300 ${selectedCar === index ? "max-h-[120px] opacity-100 pt-3" : "max-h-0 opacity-0"}`}><div className="rounded-xl border border-[#185b78]/35 bg-[#edf4f5] px-3 py-2 text-[.84rem] text-[#53666d]"><strong className="mb-0.5 block text-[#17262b]">{car.title} Selected</strong>Ready for Dubai &amp; Abu Dhabi chauffeur dispatch.</div></div>
+          <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-[5%] pb-4 lg:grid lg:grid-cols-5 lg:overflow-visible">
+            {featuredCars.map((car) => (
+              <Link
+                key={car.slug}
+                to="/book"
+                search={{ car: car.slug }}
+                aria-label={`Book ${car.brand} ${car.name}`}
+                className="group flex w-[78%] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border border-[#185b78]/18 bg-white shadow-[0_8px_24px_rgba(24,91,120,.09)] transition hover:-translate-y-1 hover:border-[#185b78] hover:shadow-[0_14px_32px_rgba(24,91,120,.2)] sm:w-[320px] lg:w-auto"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#edf4f5]">
+                  <img src={car.image} alt={`${car.brand} ${car.name} with chauffeur in Dubai`} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  <span className="absolute left-3 top-3 rounded-full bg-white/92 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#185b78]">{car.category}</span>
                 </div>
-                <a href={`https://wa.me/971545243668?text=${encodeURIComponent(`Hello Limovia Tourism, I would like to book a ${car.title}.`)}`} target="_blank" rel="noreferrer" className="block w-full rounded-xl bg-[#185b78] px-4 py-3 text-center text-[.88rem] font-bold text-white transition hover:bg-[#2a91ad]">Book on WhatsApp</a>
-              </div>
+                <div className="flex flex-1 flex-col p-4">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#b88424]">{car.brand}</div>
+                  <h3 className="mt-1 text-[1.2rem] font-bold text-[#141413]">{car.name}</h3>
+                  <p className="mt-1 text-[.84rem] leading-5 text-[#5c5a54]">{car.tagline}</p>
+                  <div className="mt-3 flex items-center gap-1.5 text-[.82rem] font-semibold text-[#17262b]"><Users className="h-4 w-4 text-[#185b78]" /> {car.seats} seats</div>
+                  <span className="mt-4 block rounded-xl bg-[#185b78] px-4 py-3 text-center text-[.88rem] font-bold text-white transition group-hover:bg-[#2a91ad]">Book now →</span>
+                </div>
+              </Link>
             ))}
           </div>
         </div>

@@ -11,11 +11,23 @@ import {
 	CircleUserRound,
 	Sparkles,
 	Languages,
+	Info,
+	CarFront,
+	Ticket,
+	Mail,
 } from "lucide-react";
 import { PHONE, TEL, wa, SOCIAL } from "@/lib/cars";
 import { SearchButton } from "./site-search";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import { useLanguage } from "@/context/LanguageContext";
+import { LANGUAGES, type LangCode, useLanguage } from "@/context/LanguageContext";
+import {
+	Sheet,
+	SheetClose,
+	SheetContent,
+	SheetDescription,
+	SheetTitle,
+	SheetTrigger,
+} from "@/components/ui/sheet";
 
 const nav = [
 	{ to: "/", label: "Home" },
@@ -28,7 +40,6 @@ const nav = [
 
 export function SiteHeader() {
 	const [scrolled, setScrolled] = useState(false);
-	const [open, setOpen] = useState(false);
 	useEffect(() => {
 		const f = () => setScrolled(window.scrollY > 40);
 		f();
@@ -43,12 +54,12 @@ export function SiteHeader() {
 					: "border-b border-black/10 bg-[#f7f6f2]/92 py-3 backdrop-blur-xl md:py-5"
 			}`}
 		>
-			<div className="mx-auto flex max-w-7xl items-center justify-between px-5 md:px-6">
-				<Link to="/" className="flex items-center gap-2 leading-none text-on-image">
+			<div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 md:px-6">
+				<Link to="/" className="flex min-w-0 items-center gap-2 leading-none text-on-image">
 					<img
 						src="/limovia-logo-transparent.png"
 						alt="Limovia Tourism"
-						className="h-[68px] w-[68px] object-contain md:h-[68px] md:w-[68px]"
+						className="h-14 w-14 shrink-0 object-contain sm:h-[68px] sm:w-[68px]"
 					/>
 					<div className="flex flex-col">
 						<span className="font-display text-[1.55rem] leading-[1.05] tracking-[3px] text-[#141413] md:text-2xl">
@@ -74,7 +85,7 @@ export function SiteHeader() {
 					))}
 				</nav>
 
-				<div className="hidden items-center gap-3 md:flex">
+				<div className="hidden items-center gap-3 lg:flex">
 					<LanguageSwitcher />
 					<a
 						href={wa()}
@@ -86,52 +97,137 @@ export function SiteHeader() {
 						<span>Live Chat</span>
 					</a>
 					<SearchButton />
-					<a
-						href={wa()}
-						target="_blank"
-						rel="noreferrer"
+					<Link
+						to="/book"
 						className="rounded-full bg-gold-gradient px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-primary-foreground shadow-gold"
 					>
 						Book VIP
-					</a>
+					</Link>
 				</div>
 
-				<div className="flex items-center gap-3 md:hidden">
-					<LanguageSwitcher />
-					<a
-						href={wa()}
-						target="_blank"
-						rel="noreferrer"
-						aria-label="Live chat"
-						className="grid h-9 w-9 place-items-center rounded-full border border-[#d7b66a]/20 bg-white/5 text-[#d7b66a]"
-					>
-						<MessageCircle className="h-4 w-4" />
-					</a>
+				<div className="flex shrink-0 items-center gap-2 lg:hidden">
 					<SearchButton />
-					<button
-						className="grid h-9 w-9 place-items-center text-white"
-						onClick={() => setOpen(!open)}
-						aria-label="Menu"
-					>
-						{open ? <X /> : <Menu />}
-					</button>
+					<MobileMenu />
 				</div>
 			</div>
-			{open && (
-				<div className="mt-3 border-t border-white/10 bg-[#1b1d1b] px-5 py-5 md:hidden">
-					{nav.map((n) => (
-						<Link
-							key={n.to}
-							to={n.to}
-							onClick={() => setOpen(false)}
-							className="block py-3 font-display text-xl text-white"
-						>
-							{n.label}
-						</Link>
-					))}
-				</div>
-			)}
 		</header>
+	);
+}
+
+const navIcons = {
+	"/": House,
+	"/about": Info,
+	"/fleet": CarFront,
+	"/experiences": Globe2,
+	"/tickets": Ticket,
+	"/contact": Mail,
+} as const;
+
+function MobileMenu() {
+	const [open, setOpen] = useState(false);
+	const { lang, setLang, t } = useLanguage();
+	return (
+		<Sheet open={open} onOpenChange={setOpen}>
+			<SheetTrigger asChild>
+				<button
+					type="button"
+					aria-label="Open menu"
+					className="grid h-10 w-10 place-items-center rounded-full border border-[#141413]/15 bg-white text-[#141413] shadow-sm"
+				>
+					<Menu className="h-5 w-5" />
+				</button>
+			</SheetTrigger>
+			<SheetContent
+				side="right"
+				className="flex w-[86%] max-w-sm flex-col gap-0 overflow-y-auto border-l-0 bg-white p-0 text-[#141413] [&>button.absolute]:hidden"
+			>
+				<div className="flex items-center justify-between border-b border-black/10 px-5 py-4">
+					<div className="flex items-center gap-3">
+						<img src="/limovia-logo-transparent.png" alt="" className="h-10 w-10 object-contain" />
+						<SheetTitle className="text-xl font-bold text-[#141413]">Menu</SheetTitle>
+					</div>
+					<SheetClose asChild>
+						<button
+							type="button"
+							aria-label="Close menu"
+							className="grid h-10 w-10 place-items-center rounded-xl border border-black/10 bg-[#f7f6f2] text-[#141413]"
+						>
+							<X className="h-5 w-5" />
+						</button>
+					</SheetClose>
+				</div>
+				<SheetDescription className="sr-only">Site navigation, language and contact options</SheetDescription>
+
+				<div className="px-3 py-4">
+					<div className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8a887f]">Explore</div>
+					<nav aria-label="Mobile">
+						{nav.map((n) => {
+							const Icon = navIcons[n.to];
+							return (
+								<Link
+									key={n.to}
+									to={n.to}
+									activeOptions={{ exact: n.to === "/" }}
+									onClick={() => setOpen(false)}
+									className="flex items-center gap-4 rounded-xl px-3 py-3.5 text-[1.02rem] font-medium text-[#141413] transition hover:bg-[#f3f1ea]"
+									activeProps={{ className: "!bg-[#e8f1f4] !font-bold !text-[#185b78]" }}
+								>
+									<Icon className="h-5 w-5 shrink-0" />
+									{t(n.to === "/" ? "home" : n.to.slice(1))}
+								</Link>
+							);
+						})}
+					</nav>
+				</div>
+
+				<div className="border-t border-black/10 px-3 py-4">
+					<div className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8a887f]">Preferences</div>
+					<label className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-3 py-3 text-[1.02rem] font-medium">
+						<span className="flex min-w-0 items-center gap-4">
+							<Globe2 className="h-5 w-5 shrink-0" />
+							Language
+						</span>
+						<select
+							value={lang}
+							onChange={(e) => setLang(e.target.value as LangCode)}
+							className="cursor-pointer rounded-lg border border-black/10 bg-[#f7f6f2] px-3 py-2 text-sm font-bold text-[#185b78] outline-hidden focus:border-[#185b78]"
+						>
+							{LANGUAGES.map((item) => (
+								<option key={item.code} value={item.code}>
+									{item.native}
+								</option>
+							))}
+						</select>
+					</label>
+				</div>
+
+				<div className="mt-auto grid gap-3 border-t border-black/10 p-5">
+					<Link
+						to="/book"
+						onClick={() => setOpen(false)}
+						className="rounded-full bg-[#185b78] px-5 py-3.5 text-center text-sm font-bold uppercase tracking-[0.14em] text-white"
+					>
+						Book a ride
+					</Link>
+					<div className="grid grid-cols-2 gap-3">
+						<a
+							href={wa()}
+							target="_blank"
+							rel="noreferrer"
+							className="flex items-center justify-center gap-2 rounded-full border border-black/10 px-4 py-3 text-sm font-semibold text-[#141413]"
+						>
+							<MessageCircle className="h-4 w-4 text-[#1f8a5b]" /> WhatsApp
+						</a>
+						<a
+							href={TEL}
+							className="flex items-center justify-center gap-2 rounded-full border border-black/10 px-4 py-3 text-sm font-semibold text-[#141413]"
+						>
+							<Phone className="h-4 w-4 text-[#185b78]" /> Call
+						</a>
+					</div>
+				</div>
+			</SheetContent>
+		</Sheet>
 	);
 }
 
@@ -273,7 +369,8 @@ export function useReveal() {
 export function CarCard({ car }: { car: import("@/lib/cars").Car }) {
 	return (
 		<Link
-			to="/quote"
+			to="/book"
+			search={{ car: car.slug }}
 			className="group reveal luxury-card block overflow-hidden bg-card transition-all duration-500"
 		>
 			<div className="relative aspect-[16/10] overflow-hidden">

@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Booking rules (WhatsApp number, featured car order, trip validation, message text) live in `src/lib/booking.ts`; pages import from it. Why: one place to change what a booking sends, covered by `src/test/booking.test.ts`.
+- `/quote` only redirects to `/book`; new booking links point at `/book` with the car slug in `?car=`. Why: one booking flow.
