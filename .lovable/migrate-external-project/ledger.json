@@ -4,7 +4,7 @@
   "source": "github ashir-lang/fd-dubai-travel-tourism (TanStack Start, same stack)",
   "outcome": "migrate",
   "status": "verified",
-  "next_action": "AYA Universe picture (/spot-aya.jpg) is missing in the source repository; user to supply"
+  "next_action": "3 ticket pictures are absent from the source repository (/spot-aya.jpg, /warnerbros.jpg, /sea world.jpg); user to supply"
  },
  {
   "capability": "schema",
@@ -80,7 +80,7 @@
   "capability": "verification",
   "source": "",
   "outcome": "build + routes in browser",
-  "status": "pending",
-  "next_action": "run checks"
+  "status": "verified",
+  "next_action": "build OK; 7 pages and 32 car pages load with no errors"
  }
 ]
