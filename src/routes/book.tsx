@@ -138,6 +138,60 @@ function BookPage() {
     toast.success("Opening WhatsApp with your booking details.");
   };
 
+  const submitWebsiteBooking = async () => {
+    const trip = validate();
+    if (!trip) {
+      setStep(1);
+      return;
+    }
+    if (!selectedCar) {
+      toast.error("Please choose a car to continue.");
+      return;
+    }
+
+    const booking = {
+      id: `LM-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      status: "New",
+      car: `${selectedCar.brand} ${selectedCar.name}`,
+      category: selectedCar.category,
+      service: trip.service,
+      pickup: trip.pickup,
+      dropoff: trip.dropoff,
+      date: trip.date,
+      time: trip.time,
+      passengers: trip.passengers,
+      luggage: trip.luggage,
+      flight: trip.flight,
+      fullName: trip.fullName,
+      phone: trip.phone,
+      notes: trip.notes,
+      language: lang.toUpperCase(),
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("limovia-booking-queue") || "[]") as typeof booking[];
+      localStorage.setItem("limovia-booking-queue", JSON.stringify([booking, ...saved].slice(0, 500)));
+
+      await fetch("https://formsubmit.co/ajax/malik1919danish@gmail.com", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          _subject: `New LIMOVIA booking ${booking.id}`,
+          _template: "table",
+          ...booking,
+        }),
+      });
+
+      trackWhatsApp("website_booking");
+      const ownerMessage = `New LIMOVIA website booking ${booking.id}\n\nName: ${booking.fullName}\nPhone: ${booking.phone}\nCar: ${booking.car}\nService: ${booking.service}\nPickup: ${booking.pickup}\nDrop-off: ${booking.dropoff}\nDate: ${booking.date}\nTime: ${booking.time}\nPassengers: ${booking.passengers}\nLuggage: ${booking.luggage}${booking.flight ? `\nFlight: ${booking.flight}` : ""}${booking.notes ? `\nNotes: ${booking.notes}` : ""}`;
+      window.open(bookingWhatsAppUrl(ownerMessage), "_blank", "noopener,noreferrer");
+      toast.success("Booking added to the website queue.");
+    } catch {
+      toast.error("The booking was saved, but email/WhatsApp notification could not be sent.");
+    }
+  };
+
   const tooManySeats = selectedCar ? form.passengers > selectedCar.seats : false;
 
   return (
@@ -184,7 +238,7 @@ function BookPage() {
         </ol>
 
         {step === 1 ? (
-          <form onSubmit={goNext} noValidate className="mt-6 rounded-3xl border border-[#185b78]/15 bg-white p-5 shadow-[0_18px_50px_rgba(19,41,46,.08)] md:p-9">
+          <form onSubmit={goNext} noValidate className="mt-4 rounded-2xl border border-[#185b78]/15 bg-white p-4 shadow-[0_18px_50px_rgba(19,41,46,.08)] sm:mt-6 sm:rounded-3xl sm:p-5 md:p-9">
             {selectedCar ? (
               <div className="mb-6 flex items-center gap-4 rounded-2xl border border-[#185b78]/15 bg-[#edf4f5] p-3">
                 <img src={selectedCar.image} alt={`${selectedCar.brand} ${selectedCar.name}`} className="h-16 w-24 shrink-0 rounded-xl object-cover" />
@@ -418,6 +472,14 @@ function BookPage() {
               </button>
               <button
                 type="button"
+                onClick={submitWebsiteBooking}
+                disabled={!selectedCar}
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(24,91,120,.22)] transition hover:bg-[#2a91ad] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none"
+              >
+                Book through website
+              </button>
+              <button
+                type="button"
                 onClick={() => setStep(1)}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#cfe0e6] px-5 py-3 text-sm font-semibold text-[#13292e] transition hover:border-[#185b78]"
               >
@@ -427,20 +489,29 @@ function BookPage() {
             </aside>
 
             {selectedCar && (
-              <div className="fixed inset-x-3 bottom-[92px] z-40 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-[#185b78]/20 bg-white/95 p-2.5 pl-4 shadow-[0_12px_30px_rgba(19,41,46,.22)] backdrop-blur-md md:bottom-4 lg:hidden">
+              <div className="fixed inset-x-3 bottom-[92px] z-40 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border border-[#185b78]/20 bg-white/95 p-2.5 pl-3 shadow-[0_12px_30px_rgba(19,41,46,.22)] backdrop-blur-md md:bottom-4 lg:hidden">
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7b8d93]">Selected car</div>
-                  <div className="truncate text-sm font-semibold text-[#13292e]">
+                  <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#7b8d93]">Selected car</div>
+                  <div className="truncate text-xs font-semibold text-[#13292e]">
                     {selectedCar.brand} {selectedCar.name}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={send}
-                  className="flex shrink-0 items-center gap-2 rounded-full bg-[#1f8a5b] px-4 py-3 text-sm font-bold text-white"
-                >
-                  <MessageCircle className="h-4 w-4" /> Send on WhatsApp
-                </button>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={submitWebsiteBooking}
+                    className="rounded-full bg-[#185b78] px-3 py-3 text-xs font-bold text-white"
+                  >
+                    Website
+                  </button>
+                  <button
+                    type="button"
+                    onClick={send}
+                    className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#1f8a5b] px-3 py-3 text-xs font-bold text-white"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+                  </button>
+                </div>
               </div>
             )}
           </div>
