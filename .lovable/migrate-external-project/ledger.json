@@ -1,0 +1,86 @@
+[
+ {
+  "capability": "code",
+  "source": "github ashir-lang/fd-dubai-travel-tourism (TanStack Start, same stack)",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "3 ticket pictures are absent from the source repository (/spot-aya.jpg, /warnerbros.jpg, /sea world.jpg); user to supply"
+ },
+ {
+  "capability": "schema",
+  "source": "none detected",
+  "outcome": "not_applicable",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "records",
+  "source": "none; reviews kept in visitor browser storage",
+  "outcome": "not_applicable",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "auth identities",
+  "source": "none detected",
+  "outcome": "not_applicable",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "authorization",
+  "source": "none detected",
+  "outcome": "not_applicable",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "uploaded file bytes",
+  "source": "11 src/assets/*.asset.json pointers to another Lovable project, not referenced by code",
+  "outcome": "skip",
+  "status": "accepted",
+  "next_action": "none; images used by the site are in public/ and src/assets"
+ },
+ {
+  "capability": "external providers",
+  "source": "WhatsApp wa.me links; optional gtag events (no tag installed); @vercel/speed-insights",
+  "outcome": "preserve WhatsApp and gtag hook; drop Vercel Speed Insights (Vercel hosting only)",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "public endpoints",
+  "source": "none",
+  "outcome": "not_applicable",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "callbacks/webhooks/schedules",
+  "source": "none",
+  "outcome": "not_applicable",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "secrets",
+  "source": "none",
+  "outcome": "not_applicable",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "cutover",
+  "source": "robots.txt, sitemap.xml and SEO point at www.limoviatourism.com",
+  "outcome": "preserve",
+  "status": "pending",
+  "next_action": "user connects the domain when ready"
+ },
+ {
+  "capability": "verification",
+  "source": "",
+  "outcome": "build + routes in browser",
+  "status": "verified",
+  "next_action": "build OK; 7 pages and 32 car pages load with no errors"
+ }
+]
