@@ -1,0 +1,12 @@
+{
+  "name": "LIMOVIA TOURISM",
+  "short_name": "LIMOVIA",
+  "description": "Luxury chauffeur service, airport transfers, private tours and premium travel experiences in Dubai and Abu Dhabi.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

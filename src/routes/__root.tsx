@@ -9,9 +9,14 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { useLocation } from "@tanstack/react-router";
+import { SiteHeader, SiteFooter, FloatingContact } from "../components/site";
+import { Toaster } from "../components/ui/sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { buildPageMeta } from "../lib/seo";
+import { LanguageProvider } from "@/context/LanguageContext";
 
 function NotFoundComponent() {
   return (
@@ -74,30 +79,39 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
-    ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
-    ],
-  }),
+  head: () => {
+    const pageMeta = buildPageMeta({
+      title: "Luxury Chauffeur Service in Dubai & Abu Dhabi",
+      description:
+        "Luxury chauffeur service, airport transfers, private tours and premium travel experiences in Dubai and Abu Dhabi.",
+      path: "/",
+      image: "/og-image.png",
+    });
+
+    return {
+      ...pageMeta,
+      meta: [
+        ...pageMeta.meta,
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { property: "og:locale", content: "en_AE" },
+        { name: "application-name", content: "LIMOVIA TOURISM" },
+        { name: "twitter:site", content: "@limovia_tourism" },
+        {
+          property: "og:image:alt",
+          content: "LIMOVIA TOURISM luxury chauffeur service in Dubai and Abu Dhabi",
+        },
+      ],
+      links: [
+        ...pageMeta.links,
+        { rel: "manifest", href: "/site.webmanifest" },
+        {
+          rel: "stylesheet",
+          href: appCss,
+        },
+      ],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -106,7 +120,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-AE">
       <head>
         <HeadContent />
       </head>
@@ -120,11 +134,20 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useLocation({ select: (l) => l.pathname });
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <LanguageProvider>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <SiteHeader />
+        <main key={pathname} className="animate-page">
+          <Outlet />
+        </main>
+        <SiteFooter />
+        <FloatingContact />
+        <Toaster position="bottom-center" richColors />
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

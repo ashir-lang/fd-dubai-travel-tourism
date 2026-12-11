@@ -1,0 +1,373 @@
+import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import {
+	Phone,
+	MessageCircle,
+	Menu,
+	X,
+	House,
+	Globe2,
+	Database,
+	CircleUserRound,
+	Sparkles,
+	Languages,
+} from "lucide-react";
+import { PHONE, TEL, wa, SOCIAL } from "@/lib/cars";
+import { SearchButton } from "./site-search";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { useLanguage } from "@/context/LanguageContext";
+
+const nav = [
+	{ to: "/", label: "Home" },
+	{ to: "/about", label: "About" },
+	{ to: "/fleet", label: "Fleet" },
+	{ to: "/experiences", label: "Experiences" },
+	{ to: "/tickets", label: "Tickets" },
+	{ to: "/contact", label: "Contact" },
+] as const;
+
+export function SiteHeader() {
+	const [scrolled, setScrolled] = useState(false);
+	const [open, setOpen] = useState(false);
+	useEffect(() => {
+		const f = () => setScrolled(window.scrollY > 40);
+		f();
+		window.addEventListener("scroll", f);
+		return () => window.removeEventListener("scroll", f);
+	}, []);
+	return (
+		<header
+			className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+				scrolled
+					? "border-b border-black/10 bg-[#f7f6f2]/95 py-3 backdrop-blur-xl"
+					: "border-b border-black/10 bg-[#f7f6f2]/92 py-3 backdrop-blur-xl md:py-5"
+			}`}
+		>
+			<div className="mx-auto flex max-w-7xl items-center justify-between px-5 md:px-6">
+				<Link to="/" className="flex items-center gap-2 leading-none text-on-image">
+					<img
+						src="/limovia-logo-transparent.png"
+						alt="Limovia Tourism"
+						className="h-[68px] w-[68px] object-contain md:h-[68px] md:w-[68px]"
+					/>
+					<div className="flex flex-col">
+						<span className="font-display text-[1.55rem] leading-[1.05] tracking-[3px] text-[#141413] md:text-2xl">
+							LIMOVIA
+						</span>
+						<span className="mt-0.5 text-[0.68rem] font-bold tracking-[3.4px] text-[#185b78]">
+							TOURISM
+						</span>
+					</div>
+				</Link>
+
+				<nav className="hidden items-center gap-7 lg:flex">
+					{nav.map((n) => (
+						<Link
+							key={n.to}
+							to={n.to}
+							activeOptions={{ exact: n.to === "/" }}
+							className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#5c5a54] transition-colors hover:text-[#141413]"
+							activeProps={{ className: "!text-[#141413]" }}
+						>
+							{n.to === "/" ? "home" : n.to.slice(1)}
+						</Link>
+					))}
+				</nav>
+
+				<div className="hidden items-center gap-3 md:flex">
+					<LanguageSwitcher />
+					<a
+						href={wa()}
+						target="_blank"
+						rel="noreferrer"
+						className="flex h-10 items-center gap-2 rounded-full border border-[#d7b66a]/25 bg-[#343730] px-4 text-xs text-white transition-colors hover:border-[#d7b66a]/70"
+					>
+						<Languages className="h-4 w-4 text-[#d7b66a]" />
+						<span>Live Chat</span>
+					</a>
+					<SearchButton />
+					<a
+						href={wa()}
+						target="_blank"
+						rel="noreferrer"
+						className="rounded-full bg-gold-gradient px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-primary-foreground shadow-gold"
+					>
+						Book VIP
+					</a>
+				</div>
+
+				<div className="flex items-center gap-3 md:hidden">
+					<LanguageSwitcher />
+					<a
+						href={wa()}
+						target="_blank"
+						rel="noreferrer"
+						aria-label="Live chat"
+						className="grid h-9 w-9 place-items-center rounded-full border border-[#d7b66a]/20 bg-white/5 text-[#d7b66a]"
+					>
+						<MessageCircle className="h-4 w-4" />
+					</a>
+					<SearchButton />
+					<button
+						className="grid h-9 w-9 place-items-center text-white"
+						onClick={() => setOpen(!open)}
+						aria-label="Menu"
+					>
+						{open ? <X /> : <Menu />}
+					</button>
+				</div>
+			</div>
+			{open && (
+				<div className="mt-3 border-t border-white/10 bg-[#1b1d1b] px-5 py-5 md:hidden">
+					{nav.map((n) => (
+						<Link
+							key={n.to}
+							to={n.to}
+							onClick={() => setOpen(false)}
+							className="block py-3 font-display text-xl text-white"
+						>
+							{n.label}
+						</Link>
+					))}
+				</div>
+			)}
+		</header>
+	);
+}
+
+export function SiteFooter() {
+	return (
+		<footer className="border-t bg-card">
+			<div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-3">
+				<div>
+					<div className="flex items-center gap-3">
+						<img
+							src="/limovia-logo-transparent.png"
+							alt="Limovia Tourism"
+							className="h-20 w-20 object-contain"
+						/>
+						<div className="font-display text-3xl tracking-[0.2em] text-gold-gradient">
+							LIMOVIA
+						</div>
+					</div>
+					<p className="mt-4 max-w-xs text-sm text-muted-foreground">
+						Luxury chauffeur service, airport transfers and private tours across
+						Dubai and Abu Dhabi.
+					</p>
+				</div>
+				<div className="text-sm">
+					<div className="eyebrow mb-4">Contact</div>
+					<a href={TEL} className="block py-1 hover:text-gold">
+						{PHONE}
+					</a>
+					<a
+						href={wa()}
+						target="_blank"
+						rel="noreferrer"
+						className="block py-1 hover:text-gold"
+					>
+						WhatsApp 24/7
+					</a>
+				</div>
+				<div className="text-sm">
+					<div className="eyebrow mb-4">Follow</div>
+					<SocialIcons />
+				</div>
+			</div>
+			<div className="border-t py-6 text-center text-xs tracking-widest text-muted-foreground">
+				© {new Date().getFullYear()} LIMOVIA TOURISM
+			</div>
+		</footer>
+	);
+}
+
+export function FloatingContact() {
+	return (
+		<>
+			{/* Desktop live chat */}
+			<div className="fixed bottom-6 right-6 z-50 hidden flex-col gap-3 md:flex">
+				<a
+					href={TEL}
+					aria-label="Call us"
+					className="grid h-12 w-12 place-items-center rounded-full border border-white/10 bg-[#1b1d1b] text-[#d7b66a] shadow-[0_12px_30px_rgba(0,0,0,.28)] transition-transform hover:scale-110"
+				>
+					<Phone className="h-5 w-5" />
+				</a>
+				<a
+					href={wa()}
+					target="_blank"
+					rel="noreferrer"
+					aria-label="Live chat on WhatsApp"
+					className="flex h-14 items-center gap-3 rounded-full border border-[#d7b66a]/30 bg-[#1b1d1b] px-5 text-sm font-medium text-white shadow-[0_16px_40px_rgba(0,0,0,.35)] transition-transform hover:scale-[1.03]"
+				>
+					<span className="relative grid h-9 w-9 place-items-center rounded-full bg-[#d7b66a]">
+						<MessageCircle className="h-5 w-5 text-[#1b1d1b]" />
+						<span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-[#1b1d1b] bg-white" />
+					</span>
+					Live Chat
+				</a>
+			</div>
+
+			{/* Mobile app-style navigation */}
+			<nav className="fixed inset-x-3 bottom-3 z-50 grid h-[72px] grid-cols-5 items-center rounded-[22px] border border-[#d9a738]/15 bg-[#08120e]/95 px-2 shadow-[0_10px_26px_rgba(8,18,14,.28)] backdrop-blur-xl md:hidden">
+				<Link
+					to="/"
+					activeOptions={{ exact: true }}
+					className="mobile-nav-item"
+					activeProps={{ className: "!text-[#d7b66a]" }}
+				>
+					<House className="h-5 w-5" />
+					<span>Home</span>
+				</Link>
+				<Link
+					to="/experiences"
+					className="mobile-nav-item"
+					activeProps={{ className: "!text-[#d7b66a]" }}
+				>
+					<Globe2 className="h-5 w-5" />
+					<span>Explore</span>
+				</Link>
+				<a
+					href={wa()}
+					target="_blank"
+					rel="noreferrer"
+					className="relative mx-auto -mt-7 grid h-[58px] w-[58px] place-items-center rounded-full border-[5px] border-[#08120e] bg-[#d9a738] text-[#08120e] shadow-[0_8px_24px_rgba(217,167,56,.35)]"
+					aria-label="Open live chat"
+				>
+					<MessageCircle className="h-6 w-6" />
+					<span className="absolute -right-1 top-1 h-3 w-3 rounded-full border-2 border-[#1b1d1b] bg-white" />
+				</a>
+				<Link
+					to="/fleet"
+					className="mobile-nav-item"
+					activeProps={{ className: "!text-[#d7b66a]" }}
+				>
+					<Database className="h-5 w-5" />
+					<span>Fleet</span>
+				</Link>
+				<Link
+					to="/contact"
+					className="mobile-nav-item"
+					activeProps={{ className: "!text-[#d7b66a]" }}
+				>
+					<CircleUserRound className="h-5 w-5" />
+					<span>Profile</span>
+				</Link>
+			</nav>
+		</>
+	);
+}
+
+export function useReveal() {
+	useEffect(() => {
+		const els = document.querySelectorAll(".reveal");
+		const io = new IntersectionObserver(
+			(es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")),
+			{ threshold: 0.12 },
+		);
+		els.forEach((el) => io.observe(el));
+		return () => io.disconnect();
+	});
+}
+
+export function CarCard({ car }: { car: import("@/lib/cars").Car }) {
+	return (
+		<Link
+			to="/quote"
+			className="group reveal luxury-card block overflow-hidden bg-card transition-all duration-500"
+		>
+			<div className="relative aspect-[16/10] overflow-hidden">
+				<img
+					src={car.image}
+					alt={`${car.brand} ${car.name} chauffeur car Dubai`}
+					loading="lazy"
+					width={1600}
+					height={1008}
+					className="h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-110"
+				/>
+				<span className="absolute left-4 top-4 rounded-full border border-white/20 bg-background/75 px-3 py-1 text-[0.6rem] uppercase tracking-[0.3em] text-gold backdrop-blur-sm">
+					{car.category}
+				</span>
+			</div>
+			<div className="p-6">
+				<div className="eyebrow">{car.brand}</div>
+				<h3 className="mt-2 text-3xl text-foreground">{car.name}</h3>
+				<div className="mt-5 flex items-end justify-between border-t border-border/70 pt-5">
+					<div>
+						<div className="text-xs text-muted-foreground">
+							{car.seats} seats · {car.hp} HP
+						</div>
+						<div className="font-display text-lg text-gold">
+							Chauffeur service
+						</div>
+					</div>
+					<span className="text-xs uppercase tracking-[0.3em] text-muted-foreground transition-colors group-hover:text-gold">
+						Details →
+					</span>
+				</div>
+			</div>
+		</Link>
+	);
+}
+
+function Fb() {
+	return (
+		<svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+			<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8z" />
+		</svg>
+	);
+}
+function Ig() {
+	return (
+		<svg
+			viewBox="0 0 24 24"
+			className="h-5 w-5"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="2"
+		>
+			<rect x="3" y="3" width="18" height="18" rx="5" />
+			<circle cx="12" cy="12" r="4" />
+			<circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
+		</svg>
+	);
+}
+function Tt() {
+	return (
+		<svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+			<path d="M16 3c.3 2.2 1.8 3.8 4 4v3.2c-1.5 0-2.9-.4-4-1.2V15a6 6 0 1 1-6-6v3.3a2.7 2.7 0 1 0 2.7 2.7V3H16z" />
+		</svg>
+	);
+}
+function Wa() {
+	return (
+		<svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+			<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7a11.6 11.6 0 0 1-4.6-4.1c-.4-.5-1.1-1.6-1.1-3s.8-2.1 1-2.4c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.2.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.4.1.1.1.6-.1 1.2z" />
+		</svg>
+	);
+}
+
+export function SocialIcons() {
+	const items = [
+		{ href: SOCIAL.facebook, label: "Facebook", Icon: Fb, cls: "" },
+		{ href: SOCIAL.instagram, label: "Instagram", Icon: Ig, cls: "" },
+		{ href: SOCIAL.tiktok, label: "TikTok", Icon: Tt, cls: "" },
+		{ href: wa(), label: "WhatsApp", Icon: Wa, cls: "" },
+	];
+	return (
+		<div className="flex gap-3">
+			{items.map(({ href, label, Icon }) => (
+				<a
+					key={label}
+					href={href}
+					target="_blank"
+					rel="noreferrer"
+					aria-label={label}
+					className="grid h-11 w-11 place-items-center rounded-full border border-gold/40 bg-card text-gold transition-all hover:-translate-y-1 hover:bg-gold hover:text-primary-foreground hover:shadow-gold"
+				>
+					<Icon />
+				</a>
+			))}
+		</div>
+	);
+}

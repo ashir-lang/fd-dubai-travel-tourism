@@ -1,42 +1,16 @@
-/*
- * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
- * - Keep every @import in this top block, above @theme and the rest of the file. Install an
- *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
- *   build resolves @import from the filesystem. Load those with a <link> in the head() of
- *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
- */
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Design system definition.
- *
- * The design lives in this file: oklch color tokens on the shadcn variables
- * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
- * new tokens as needed, font tokens, and custom styles and animations.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
- */
-
 @theme inline {
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -56,101 +30,306 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-ring-offset-background: var(--background);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-whatsapp: var(--whatsapp);
+  --color-on-image: var(--on-image);
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
-}
-
-.dark {
-  color-scheme: dark;
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --radius: 0.75rem;
+  --background: oklch(0.988 0.008 215);
+  --foreground: oklch(0.24 0.025 215);
+  --card: oklch(1 0.004 215);
+  --card-foreground: oklch(0.24 0.025 215);
+  --popover: oklch(1 0.004 215);
+  --popover-foreground: oklch(0.24 0.025 215);
+  --primary: oklch(0.58 0.13 220);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.95 0.018 215);
+  --secondary-foreground: oklch(0.25 0.025 215);
+  --muted: oklch(0.96 0.012 215);
+  --muted-foreground: oklch(0.50 0.025 215);
+  --accent: oklch(0.72 0.11 205);
+  --accent-foreground: oklch(0.20 0.025 215);
+  --destructive: oklch(0.58 0.16 35);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.58 0.13 220 / 18%);
+  --input: oklch(0.58 0.13 220 / 24%);
+  --ring: oklch(0.58 0.13 220);
+  --gold: oklch(0.58 0.13 220);
+  --gold-soft: oklch(0.94 0.018 215);
+  --whatsapp: oklch(0.68 0.13 78);
+  --on-image: oklch(0.99 0.005 95);
+  --gradient-gold: linear-gradient(120deg, oklch(0.38 0.13 238), oklch(0.66 0.13 215), oklch(0.52 0.13 225));
+  --gradient-veil: linear-gradient(180deg, oklch(0.16 0.025 215 / 8%) 0%, oklch(0.16 0.025 215 / 45%) 60%, oklch(0.16 0.025 215 / 82%) 100%);
+  --gradient-sky: linear-gradient(135deg, oklch(0.98 0.012 215), oklch(0.94 0.018 205));
+  --shadow-gold: 0 20px 50px -20px oklch(0.58 0.13 220 / 38%);
 }
 
 @layer base {
-  * {
-    border-color: var(--color-border);
-  }
-
+  * { border-color: var(--color-border); }
+  html { scroll-behavior: smooth; }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; }
+}
+
+@utility text-gold-gradient {
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 0.7px rgba(83, 60, 20, 0.2);
+}
+@utility bg-gold-gradient { background: var(--gradient-gold); }
+@utility bg-sky { background: var(--gradient-sky); }
+@utility bg-veil { background: var(--gradient-veil); }
+@utility shadow-gold { box-shadow: var(--shadow-gold); }
+@utility eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+@keyframes kenburns {
+  0% { transform: scale(1.05) translate(0, 0); }
+  100% { transform: scale(1.2) translate(-2%, -2%); }
+}
+@keyframes heroFade {
+  0%, 30% { opacity: 1; }
+  36%, 94% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(16px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes revealUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+
+@utility animate-kenburns { animation: kenburns 14s ease-in-out infinite alternate; }
+@utility animate-page { animation: pageIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-marquee { animation: marquee 30s linear infinite; }
+@utility animate-reveal { animation: revealUp 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.hero-slide { animation: heroFade 18s infinite; }
+.hero-slide:nth-child(2) { animation-delay: 6s; opacity: 0; }
+.hero-slide:nth-child(3) { animation-delay: 12s; opacity: 0; }
+
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity 1s cubic-bezier(0.22,1,0.36,1), transform 1s cubic-bezier(0.22,1,0.36,1); }
+.reveal.in { opacity: 1; transform: none; }
+
+.luxury-card {
+  position: relative;
+  border: 1px solid rgba(215, 182, 106, 0.28);
+  border-radius: 1.25rem;
+  background: linear-gradient(180deg, rgba(255,255,255,1), rgba(245,243,236,1));
+  box-shadow: 0 18px 50px -30px rgba(28, 29, 27, 0.38);
+  overflow: hidden;
+}
+
+.luxury-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(215,182,106,0.16), transparent 42%, rgba(28,29,27,0.06));
+  pointer-events: none;
+}
+
+.luxury-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(24, 91, 120, 0.48);
+  box-shadow: 0 28px 70px -28px rgba(42, 145, 173, 0.34);
+}
+
+.luxury-card img {
+  filter: saturate(1.1) contrast(1.02);
+}
+
+.mobile-nav-item {
+  display: flex;
+  min-width: 0;
+  height: 54px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 18px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 10px;
+  font-weight: 600;
+  transition: color 180ms ease, background 180ms ease;
+}
+
+.mobile-nav-item:hover,
+.mobile-nav-item:focus-visible {
+  color: #76c7dc;
+  background: rgba(42, 145, 173, 0.16);
+}
+
+.fleet-clock-scroll {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+}
+.fleet-clock-scroll::-webkit-scrollbar { display: none; }
+
+/* Remove "Dubai & the UAE" location badge */
+.hero-location,
+[class*="hero-location"],
+[class*="location-badge"] {
+  display: none !important;
+}
+
+/* =========================================================
+   FLUID SCALING BUTTON ("EXPLORE CHAUFFEUR OFFERS")
+   ========================================================= */
+.hero-cta,
+[class*="hero"] a[href] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: clamp(4px, 0.7vw, 8px) !important;
+  width: fit-content !important;
+  max-width: calc(100% - 24px) !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+  font-size: clamp(0.62rem, 1.8vw, 0.95rem) !important;
+  padding: clamp(5px, 1vw, 12px) clamp(10px, 2.2vw, 22px) !important;
+  border-radius: 999px !important;
+  transition: padding 0.2s ease, font-size 0.2s ease, transform 0.2s ease;
+}
+
+@media (max-width: 767px) {
+  body { padding-bottom: 90px; }
+
+  .luxury-card {
+    border-radius: 1rem;
+  }
+
+  .luxury-card > div:last-child {
+    padding: 1.15rem;
+  }
+
+  .luxury-card h3 {
+    font-size: 1.35rem;
+  }
+
+  .mobile-nav-item { color: rgba(255, 255, 255, 0.88); }
+}
+
+@media (max-width: 768px) {
+  html,
+  body,
+  #root,
+  main {
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow-x: clip !important;
+  }
+
+  .hero-poster,
+  [class*="hero"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 220px;
+    height: auto;
+    margin-top: 74px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 20px 16px 32px !important;
+    box-sizing: border-box;
+    align-items: flex-start;
+    overflow: hidden;
+  }
+
+  .hero-poster img {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+    object-position: center center;
+  }
+
+  .hero-poster > a[href*="fleet"],
+  .hero-cta,
+  [class*="hero"] a[href] {
+    min-height: 32px !important;
+    padding: clamp(5px, 1.4vw, 9px) clamp(9px, 2.6vw, 15px) !important;
+    font-size: clamp(0.6rem, 2.5vw, 0.8rem) !important;
+    margin-left: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .services-bar,
+  [class*="services"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: -18px 0 20px !important;
+    padding: 0 12px !important;
+    box-sizing: border-box;
+    overflow: visible !important;
+  }
+
+  .services-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .services-grid > * {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: none !important;
+    padding: 18px 6px 12px !important;
+    border-radius: 14px;
+    box-sizing: border-box;
+  }
+
+  .service-icon-box {
+    height: 62px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .service-icon-box img {
+    max-width: 64px !important;
+    max-height: 58px !important;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .services-grid h3,
+  .services-grid h4 {
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.76rem !important;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .status-tag {
+    top: 6px;
+    right: 6px;
+    font-size: 7.5px;
+    padding: 2px 5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-cta,
+  [class*="hero"] a[href] {
+    font-size: clamp(0.56rem, 2.8vw, 0.74rem) !important;
+    padding: 5px 10px !important;
+    min-height: 28px !important;
   }
 }
