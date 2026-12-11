@@ -106,18 +106,18 @@ function CleanHome() {
                 to="/book"
                 search={{ car: car.slug }}
                 aria-label={`Book ${car.brand} ${car.name}`}
-                className="group flex w-[78%] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border border-[#185b78]/18 bg-white shadow-[0_8px_24px_rgba(24,91,120,.09)] transition hover:-translate-y-1 hover:border-[#185b78] hover:shadow-[0_14px_32px_rgba(24,91,120,.2)] sm:w-[320px] lg:w-auto"
+                className="group flex w-[72%] shrink-0 snap-start flex-col overflow-hidden rounded-[16px] border border-[#185b78]/18 bg-white shadow-[0_8px_24px_rgba(24,91,120,.09)] transition hover:-translate-y-1 hover:border-[#185b78] hover:shadow-[0_14px_32px_rgba(24,91,120,.2)] sm:w-[320px] sm:rounded-[20px] lg:w-auto"
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#edf4f5]">
+                <div className="relative aspect-[16/10] overflow-hidden bg-[#edf4f5] sm:aspect-[4/3]">
                   <img src={car.image} alt={`${car.brand} ${car.name} with chauffeur in Dubai`} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                  <span className="absolute left-3 top-3 rounded-full bg-white/92 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#185b78]">{car.category}</span>
+                  <span className="absolute left-2 top-2 rounded-full bg-white/92 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.1em] text-[#185b78] sm:left-3 sm:top-3 sm:px-3 sm:text-[10px] sm:tracking-[0.14em]">{car.category}</span>
                 </div>
-                <div className="flex flex-1 flex-col p-4">
-                  <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#b88424]">{car.brand}</div>
-                  <h3 className="mt-1 text-[1.2rem] font-bold text-[#141413]">{car.name}</h3>
-                  <p className="mt-1 text-[.84rem] leading-5 text-[#5c5a54]">{car.tagline}</p>
-                  <div className="mt-3 flex items-center gap-1.5 text-[.82rem] font-semibold text-[#17262b]"><Users className="h-4 w-4 text-[#185b78]" /> {car.seats} seats</div>
-                  <span className="mt-4 block rounded-xl bg-[#185b78] px-4 py-3 text-center text-[.88rem] font-bold text-white transition group-hover:bg-[#2a91ad]">Book now →</span>
+                <div className="flex flex-1 flex-col p-3 sm:p-4">
+                  <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#b88424] sm:text-[11px] sm:tracking-[0.18em]">{car.brand}</div>
+                  <h3 className="mt-1 text-base font-bold leading-tight text-[#141413] sm:text-[1.2rem]">{car.name}</h3>
+                  <p className="mt-1 line-clamp-2 text-[.75rem] leading-4 text-[#5c5a54] sm:line-clamp-none sm:text-[.84rem] sm:leading-5">{car.tagline}</p>
+                  <div className="mt-2 flex items-center gap-1.5 text-[.76rem] font-semibold text-[#17262b] sm:mt-3 sm:text-[.82rem]"><Users className="h-3.5 w-3.5 text-[#185b78] sm:h-4 sm:w-4" /> {car.seats} seats</div>
+                  <span className="mt-3 block rounded-xl bg-[#185b78] px-3 py-2.5 text-center text-[.8rem] font-bold text-white transition group-hover:bg-[#2a91ad] sm:mt-4 sm:px-4 sm:py-3 sm:text-[.88rem]">Book now →</span>
                 </div>
               </Link>
             ))}

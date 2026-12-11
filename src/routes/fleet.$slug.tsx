@@ -69,7 +69,7 @@ function CarPage() {
   const full = `${car.brand} ${car.name}`;
   return (
     <>
-      <section className="relative h-[85vh] min-h-[560px] overflow-hidden">
+      <section className="relative h-[58vh] min-h-[360px] max-h-[520px] overflow-hidden sm:h-[72vh] sm:min-h-[480px] sm:max-h-none md:h-[85vh] md:min-h-[560px]">
         <img
           key={car.slug}
           src={car.image}
@@ -79,20 +79,20 @@ function CarPage() {
           className="animate-kenburns absolute inset-0 h-full w-full object-cover"
         />
         <div className="bg-veil absolute inset-0" />
-        <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-6 pb-16">
+        <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-5 pb-8 sm:px-6 sm:pb-16">
           <Link
             to="/fleet"
-            className="mb-6 text-xs uppercase tracking-[0.3em] text-on-image/80 hover:text-gold"
+            className="mb-4 text-[10px] uppercase tracking-[0.22em] text-on-image/80 hover:text-gold sm:mb-6 sm:text-xs sm:tracking-[0.3em]"
           >
             ← Fleet
           </Link>
-          <div className="eyebrow animate-reveal">
+          <div className="eyebrow animate-reveal text-[9px] sm:text-xs">
             {car.brand} · {car.category}
           </div>
-          <h1 className="animate-reveal mt-4 text-5xl uppercase text-on-image md:text-8xl">
+          <h1 className="animate-reveal mt-3 text-3xl uppercase leading-tight text-on-image sm:mt-4 sm:text-5xl md:text-8xl">
             {car.name}
           </h1>
-          <p className="animate-reveal mt-4 font-display text-2xl italic text-gold-soft">
+          <p className="animate-reveal mt-3 font-display text-lg italic text-gold-soft sm:mt-4 sm:text-2xl">
             {car.tagline}
           </p>
         </div>
