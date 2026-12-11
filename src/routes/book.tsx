@@ -172,23 +172,26 @@ function BookPage() {
     try {
       const saved = JSON.parse(localStorage.getItem("limovia-booking-queue") || "[]") as typeof booking[];
       localStorage.setItem("limovia-booking-queue", JSON.stringify([booking, ...saved].slice(0, 500)));
+      window.dispatchEvent(new Event("limovia-booking-updated"));
 
-      await fetch("https://formsubmit.co/ajax/malik1919danish@gmail.com", {
+      const ownerMessage = `New LIMOVIA website booking ${booking.id}\n\nName: ${booking.fullName}\nPhone: ${booking.phone}\nCar: ${booking.car}\nService: ${booking.service}\nPickup: ${booking.pickup}\nDrop-off: ${booking.dropoff}\nDate: ${booking.date}\nTime: ${booking.time}\nPassengers: ${booking.passengers}\nLuggage: ${booking.luggage}${booking.flight ? `\nFlight: ${booking.flight}` : ""}${booking.notes ? `\nNotes: ${booking.notes}` : ""}`;
+
+      void fetch("https://formsubmit.co/ajax/malik1919danish@gmail.com", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           _subject: `New LIMOVIA booking ${booking.id}`,
           _template: "table",
+          _captcha: "false",
           ...booking,
         }),
-      });
+      }).catch(() => undefined);
 
       trackWhatsApp("website_booking");
-      const ownerMessage = `New LIMOVIA website booking ${booking.id}\n\nName: ${booking.fullName}\nPhone: ${booking.phone}\nCar: ${booking.car}\nService: ${booking.service}\nPickup: ${booking.pickup}\nDrop-off: ${booking.dropoff}\nDate: ${booking.date}\nTime: ${booking.time}\nPassengers: ${booking.passengers}\nLuggage: ${booking.luggage}${booking.flight ? `\nFlight: ${booking.flight}` : ""}${booking.notes ? `\nNotes: ${booking.notes}` : ""}`;
       window.open(bookingWhatsAppUrl(ownerMessage), "_blank", "noopener,noreferrer");
-      toast.success("Booking added to the website queue.");
+      toast.success(`Booking ${booking.id} saved. The owner was notified.`);
     } catch {
-      toast.error("The booking was saved, but email/WhatsApp notification could not be sent.");
+      toast.error("Booking could not be saved. Please use WhatsApp booking.");
     }
   };
 

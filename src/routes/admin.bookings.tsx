@@ -35,10 +35,18 @@ function BookingQueue() {
   const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem("limovia-admin") === "true");
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [search, setSearch] = useState("");
+  const [invalidPassword, setInvalidPassword] = useState(false);
 
   useEffect(() => {
     if (!unlocked) return;
-    setBookings(JSON.parse(localStorage.getItem("limovia-booking-queue") || "[]") as Booking[]);
+    const refresh = () => setBookings(JSON.parse(localStorage.getItem("limovia-booking-queue") || "[]") as Booking[]);
+    refresh();
+    window.addEventListener("limovia-booking-updated", refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener("limovia-booking-updated", refresh);
+      window.removeEventListener("storage", refresh);
+    };
   }, [unlocked]);
 
   const unlock = (event: React.FormEvent) => {
@@ -47,8 +55,10 @@ function BookingQueue() {
       sessionStorage.setItem("limovia-admin", "true");
       setUnlocked(true);
       setPassword("");
+      setInvalidPassword(false);
     } else {
       setPassword("");
+      setInvalidPassword(true);
     }
   };
 
@@ -72,6 +82,7 @@ function BookingQueue() {
           <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#b88424]">Private area</div>
           <h1 className="mt-2 text-3xl text-[#13292e]">Booking queue</h1>
           <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Admin password" className="mt-6 w-full rounded-xl border border-[#cfe0e6] px-4 py-3 outline-none focus:border-[#185b78]" />
+          {invalidPassword && <p className="mt-3 text-sm font-medium text-red-600">Incorrect admin password.</p>}
           <button type="submit" className="mt-4 w-full rounded-full bg-[#185b78] px-5 py-3 text-sm font-bold text-white">Open queue</button>
         </form>
       </section>
