@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Phone, Search, Trash2, CheckCircle2, Clock3 } from "lucide-react";
 import { buildPageMeta } from "@/lib/seo";
+import { deleteServerBooking, listServerBookings, updateServerBooking } from "@/lib/booking-store";
 
 export const Route = createFileRoute("/admin/bookings")({
   head: () => buildPageMeta({ title: "Private Booking Queue", description: "Private booking queue", path: "/admin/bookings", noIndex: true }),
@@ -39,7 +40,15 @@ function BookingQueue() {
 
   useEffect(() => {
     if (!unlocked) return;
-    const refresh = () => setBookings(JSON.parse(localStorage.getItem("limovia-booking-queue") || "[]") as Booking[]);
+    const refresh = async () => {
+      const local = JSON.parse(localStorage.getItem("limovia-booking-queue") || "[]") as Booking[];
+      try {
+        const server = await listServerBookings({});
+        setBookings(server.configured ? server.bookings : local);
+      } catch {
+        setBookings(local);
+      }
+    };
     refresh();
     window.addEventListener("limovia-booking-updated", refresh);
     window.addEventListener("storage", refresh);
@@ -69,10 +78,12 @@ function BookingQueue() {
 
   const updateStatus = (id: string, status: Booking["status"]) => {
     save(bookings.map((booking) => booking.id === id ? { ...booking, status } : booking));
+    void updateServerBooking({ data: { id, status } }).catch(() => undefined);
   };
 
   const remove = (id: string) => {
     save(bookings.filter((booking) => booking.id !== id));
+    void deleteServerBooking({ data: { id } }).catch(() => undefined);
   };
 
   if (!unlocked) {

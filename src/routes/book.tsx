@@ -30,6 +30,7 @@ import {
 import { trackWhatsApp } from "@/lib/analytics";
 import { useLanguage } from "@/context/LanguageContext";
 import { buildPageMeta } from "@/lib/seo";
+import { createServerBooking } from "@/lib/booking-store";
 
 export const Route = createFileRoute("/book")({
   validateSearch: (search: Record<string, unknown>): { car?: string } => {
@@ -79,6 +80,7 @@ function BookPage() {
     phone: "",
     notes: "",
   });
+  const [successBookingId, setSuccessBookingId] = useState<string | null>(null);
 
   useEffect(() => {
     const d = new Date();
@@ -136,7 +138,7 @@ function BookPage() {
     const booking = {
       id: `LM-${Date.now()}`,
       createdAt: new Date().toISOString(),
-      status: "New",
+      status: "New" as const,
       car: `${selectedCar.brand} ${selectedCar.name}`,
       category: selectedCar.category,
       service: trip.service,
@@ -157,11 +159,12 @@ function BookPage() {
       const saved = JSON.parse(localStorage.getItem("limovia-booking-queue") || "[]") as typeof booking[];
       localStorage.setItem("limovia-booking-queue", JSON.stringify([booking, ...saved].slice(0, 500)));
       window.dispatchEvent(new Event("limovia-booking-updated"));
+      void createServerBooking({ data: booking }).catch(() => undefined);
     } catch {
       // Continue to WhatsApp even if local storage is unavailable.
     }
 
-    void fetch("https://formsubmit.co/ajax/malik1919danish@gmail.com", {
+    void fetch("https://formsubmit.co/ajax/malik1919@danish@gmail.com", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ _subject: `New LIMOVIA booking ${booking.id}`, _template: "table", _captcha: "false", ...booking }),
@@ -187,7 +190,7 @@ function BookPage() {
     const booking = {
       id: `LM-${Date.now()}`,
       createdAt: new Date().toISOString(),
-      status: "New",
+      status: "New" as const,
       car: `${selectedCar.brand} ${selectedCar.name}`,
       category: selectedCar.category,
       service: trip.service,
@@ -208,10 +211,11 @@ function BookPage() {
       const saved = JSON.parse(localStorage.getItem("limovia-booking-queue") || "[]") as typeof booking[];
       localStorage.setItem("limovia-booking-queue", JSON.stringify([booking, ...saved].slice(0, 500)));
       window.dispatchEvent(new Event("limovia-booking-updated"));
+      await createServerBooking({ data: booking });
 
       const ownerMessage = `New LIMOVIA website booking ${booking.id}\n\nName: ${booking.fullName}\nPhone: ${booking.phone}\nCar: ${booking.car}\nService: ${booking.service}\nPickup: ${booking.pickup}\nDrop-off: ${booking.dropoff}\nDate: ${booking.date}\nTime: ${booking.time}\nPassengers: ${booking.passengers}\nLuggage: ${booking.luggage}${booking.flight ? `\nFlight: ${booking.flight}` : ""}${booking.notes ? `\nNotes: ${booking.notes}` : ""}`;
 
-      void fetch("https://formsubmit.co/ajax/malik1919danish@gmail.com", {
+      void fetch("https://formsubmit.co/ajax/malik1919@danish@gmail.com", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
@@ -223,14 +227,33 @@ function BookPage() {
       }).catch(() => undefined);
 
       trackWhatsApp("website_booking");
-      window.open(bookingWhatsAppUrl(ownerMessage), "_blank", "noopener,noreferrer");
-      toast.success(`Booking ${booking.id} saved. The owner was notified.`);
+      setSuccessBookingId(booking.id);
     } catch {
       toast.error("Booking could not be saved. Please use WhatsApp booking.");
     }
   };
 
   const tooManySeats = selectedCar ? form.passengers > selectedCar.seats : false;
+
+  const resetBookingForm = () => {
+    setForm({
+      service: SERVICES[0] as string,
+      pickup: "",
+      dropoff: "",
+      date: "",
+      time: "",
+      passengers: 2,
+      luggage: 2,
+      flight: "",
+      fullName: "",
+      phone: "",
+      notes: "",
+    });
+    setCarSlug(preselected?.slug);
+    setErrors({});
+    setStep(1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div className="min-h-screen bg-[#f4f7f8] px-4 pb-32 pt-32 md:px-8 md:pt-40">
@@ -590,6 +613,23 @@ function BookPage() {
               </button>
               <button type="button" onClick={submitWebsiteBooking} disabled={!selectedCar} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(24,91,120,.22)] transition hover:bg-[#2a91ad] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none">
                 Book through website
+              </button>
+            </div>
+          </div>
+        )}
+
+        {successBookingId && (
+          <div className="fixed inset-0 z-[100] grid place-items-center bg-[#13292e]/55 px-5 backdrop-blur-sm">
+            <div role="dialog" aria-modal="true" aria-labelledby="booking-success-title" className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
+              <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#dff3e7] text-[#1f8a5b]">
+                <Check className="h-8 w-8" />
+              </div>
+              <h2 id="booking-success-title" className="mt-5 text-2xl font-bold text-[#13292e]">Booking successful</h2>
+              <p className="mt-2 text-sm leading-6 text-[#68777b]">
+                Your booking <strong>{successBookingId}</strong> was received. The LIMOVIA team will call you to confirm.
+              </p>
+              <button type="button" onClick={() => { setSuccessBookingId(null); resetBookingForm(); }} className="mt-6 w-full rounded-full bg-[#185b78] px-5 py-3.5 text-sm font-bold text-white">
+                Make a new booking
               </button>
             </div>
           </div>
