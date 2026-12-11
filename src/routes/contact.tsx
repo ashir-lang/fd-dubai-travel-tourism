@@ -42,7 +42,9 @@ function Contact() {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Handle form submission logic here
+    const message = `Hello LIMOVIA TOURISM, feedback:\n\nName: ${formData.name}\nEmail: ${formData.email}\n\nMessage: ${formData.message}`;
+    trackWhatsApp("contact_feedback");
+    window.open(wa(message), "_blank", "noopener,noreferrer");
   };
 
   const submitQuote = (event: React.FormEvent) => {
@@ -86,32 +88,48 @@ function Contact() {
           </div>
           <button type="submit" className="mt-8 w-full rounded-full bg-gold-gradient px-8 py-4 text-xs font-semibold uppercase tracking-[0.25em] text-primary-foreground">Get my WhatsApp quote</button>
         </form>
-        <div className="mt-14 grid gap-6 md:grid-cols-2">
+        <form onSubmit={handleSubmit} className="mt-8 rounded-[24px] border border-gold/20 bg-card/90 p-5 shadow-gold md:p-8">
+          <div className="eyebrow">Customer feedback</div>
+          <h2 className="mt-2 text-2xl md:text-3xl">Share your experience</h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <label className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+              Name
+              <input required name="name" value={formData.name} onChange={handleChange} className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground outline-none focus:border-gold" />
+            </label>
+            <label className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+              Email
+              <input required type="email" name="email" value={formData.email} onChange={handleChange} className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground outline-none focus:border-gold" />
+            </label>
+            <label className="text-xs uppercase tracking-[0.18em] text-muted-foreground sm:col-span-2">
+              Feedback
+              <textarea required name="message" value={formData.message} onChange={handleChange} rows={4} className="mt-2 w-full resize-y rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground outline-none focus:border-gold" />
+            </label>
+          </div>
+          <button type="submit" className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#1f8a5b] px-6 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-white">
+            <MessageCircle className="h-4 w-4" /> Send feedback on WhatsApp
+          </button>
+        </form>
+
+        <div className="mt-8 grid grid-cols-2 gap-3 md:gap-6">
           <a
             href={wa()}
             target="_blank"
             rel="noreferrer"
-            className="animate-reveal group border bg-card/80 p-10 transition-all hover:border-gold hover:shadow-gold"
+            className="animate-reveal group rounded-2xl border bg-card/80 p-4 text-center transition-all hover:border-gold hover:shadow-gold sm:p-8 md:p-10"
             onClick={() => trackWhatsApp("contact_whatsapp")}
           >
-            <MessageCircle className="h-8 w-8 text-whatsapp" strokeWidth={1.3} />
-            <div className="mt-6 eyebrow">WhatsApp booking</div>
-            <div className="mt-2 font-display text-4xl">{PHONE}</div>
-            <div className="mt-6 text-xs uppercase tracking-[0.3em] text-muted-foreground group-hover:text-gold">
-              Tap to chat →
-            </div>
+            <MessageCircle className="mx-auto h-7 w-7 text-whatsapp sm:h-8 sm:w-8" strokeWidth={1.3} />
+            <div className="mt-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground sm:mt-6 sm:text-xs sm:tracking-[0.3em]">WhatsApp</div>
+            <div className="mt-1 text-sm font-semibold sm:mt-2 sm:text-2xl md:font-display md:text-4xl">{PHONE}</div>
           </a>
           <a
             href={TEL}
-            className="animate-reveal group border bg-card/80 p-10 transition-all hover:border-gold hover:shadow-gold"
+            className="animate-reveal group rounded-2xl border bg-card/80 p-4 text-center transition-all hover:border-gold hover:shadow-gold sm:p-8 md:p-10"
             style={{ animationDelay: "0.1s" }}
           >
-            <Phone className="h-8 w-8 text-gold" strokeWidth={1.3} />
-            <div className="mt-6 eyebrow">Call directly</div>
-            <div className="mt-2 font-display text-4xl">{PHONE}</div>
-            <div className="mt-6 text-xs uppercase tracking-[0.3em] text-muted-foreground group-hover:text-gold">
-              Available 24/7 →
-            </div>
+            <Phone className="mx-auto h-7 w-7 text-gold sm:h-8 sm:w-8" strokeWidth={1.3} />
+            <div className="mt-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground sm:mt-6 sm:text-xs sm:tracking-[0.3em]">Call directly</div>
+            <div className="mt-1 text-sm font-semibold sm:mt-2 sm:text-2xl md:font-display md:text-4xl">{PHONE}</div>
           </a>
         </div>
         <div className="mt-14">

@@ -8,7 +8,6 @@ import {
 	House,
 	Globe2,
 	Database,
-	CircleUserRound,
 	Sparkles,
 	Languages,
 	Info,
@@ -346,8 +345,8 @@ export function FloatingContact() {
 					className="mobile-nav-item"
 					activeProps={{ className: "!text-[#d7b66a]" }}
 				>
-					<CircleUserRound className="h-5 w-5" />
-					<span>Profile</span>
+					<Phone className="h-5 w-5" />
+					<span>Contact</span>
 				</Link>
 			</nav>
 		</>

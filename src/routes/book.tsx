@@ -185,18 +185,26 @@ function BookPage() {
 
         {step === 1 ? (
           <form onSubmit={goNext} noValidate className="mt-6 rounded-3xl border border-[#185b78]/15 bg-white p-5 shadow-[0_18px_50px_rgba(19,41,46,.08)] md:p-9">
-            {preselected && (
+            {selectedCar ? (
               <div className="mb-6 flex items-center gap-4 rounded-2xl border border-[#185b78]/15 bg-[#edf4f5] p-3">
-                <img src={preselected.image} alt="" className="h-16 w-24 shrink-0 rounded-xl object-cover" />
+                <img src={selectedCar.image} alt={`${selectedCar.brand} ${selectedCar.name}`} className="h-16 w-24 shrink-0 rounded-xl object-cover" />
                 <div className="min-w-0">
                   <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#185b78]">You selected</div>
                   <div className="truncate font-semibold text-[#13292e]">
-                    {preselected.brand} {preselected.name}
+                    {selectedCar.brand} {selectedCar.name}
                   </div>
-                  <div className="text-xs text-[#53666d]">You can change the car in the next step.</div>
+                  <div className="text-xs text-[#53666d]">Review your trip details, then send the booking.</div>
                 </div>
               </div>
-            )}
+            ) : preselected ? (
+              <div className="mb-6 flex items-center gap-4 rounded-2xl border border-[#185b78]/15 bg-[#edf4f5] p-3">
+                <img src={preselected.image} alt={`${preselected.brand} ${preselected.name}`} className="h-16 w-24 shrink-0 rounded-xl object-cover" />
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#185b78]">You selected</div>
+                  <div className="truncate font-semibold text-[#13292e]">{preselected.brand} {preselected.name}</div>
+                </div>
+              </div>
+            ) : null}
 
             <fieldset>
               <legend className="text-xs font-bold uppercase tracking-[0.18em] text-[#53666d]">Service</legend>
@@ -331,7 +339,11 @@ function BookPage() {
                       type="button"
                       role="radio"
                       aria-checked={selected}
-                      onClick={() => setCarSlug(car.slug)}
+                      onClick={() => {
+                        setCarSlug(car.slug);
+                        setStep(1);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
                       className={`group relative overflow-hidden rounded-2xl border bg-white text-left transition ${
                         selected
                           ? "border-[#185b78] shadow-[0_14px_32px_rgba(24,91,120,.22)] ring-3 ring-[#185b78]/20"
@@ -411,7 +423,7 @@ function BookPage() {
               >
                 <ArrowLeft className="h-4 w-4" /> Edit trip details
               </button>
-              <p className="mt-4 text-center text-xs text-[#7b8d93]">We reply on WhatsApp with availability and your price.</p>
+              <p className="mt-4 text-center text-xs text-[#7b8d93]">We reply on WhatsApp to confirm availability.</p>
             </aside>
 
             {selectedCar && (
