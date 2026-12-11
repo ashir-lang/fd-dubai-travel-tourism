@@ -11,7 +11,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { SiteHeader, SiteFooter, FloatingContact } from "../components/site";
-import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Toaster } from "../components/ui/sonner";
 
 import appCss from "../styles.css?url";
@@ -127,7 +126,6 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
-        <SpeedInsights />
         <Scripts />
       </body>
     </html>

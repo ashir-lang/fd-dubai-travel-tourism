@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cars, waCar } from "@/lib/cars";
@@ -96,9 +96,9 @@ function Fleet() {
                 <div className="rounded-2xl bg-[#edf4f5] p-3 text-center"><strong className="block text-[#17262b]">{selected.speed}</strong><span className="text-[10px] uppercase text-[#68777b]">0–100</span></div>
               </div>
             </div>
-            <a href={`/quote?vehicle=${encodeURIComponent(`${selected.brand} ${selected.name}`)}`} className="mt-8 rounded-full bg-[#17262b] px-6 py-4 text-center text-xs font-bold uppercase tracking-[0.18em] text-white transition hover:bg-[#2a91ad]">
+            <Link to="/book" search={{ car: selected.slug }} className="mt-8 rounded-full bg-[#17262b] px-6 py-4 text-center text-xs font-bold uppercase tracking-[0.18em] text-white transition hover:bg-[#2a91ad]">
               Book this vehicle
-            </a>
+            </Link>
           </div>
         </div>
       )}

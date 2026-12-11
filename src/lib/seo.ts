@@ -68,12 +68,14 @@ export function buildPageMeta({
   path = "/",
   image = DEFAULT_IMAGE,
   noIndex = false,
+  keywords,
 }: {
   title: string;
   description?: string;
   path?: string;
   image?: string;
   noIndex?: boolean;
+  keywords?: string[];
 }) {
   const canonical = getCanonicalUrl(path);
   const resolvedTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
@@ -92,6 +94,7 @@ export function buildPageMeta({
           : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
       },
       { name: "googlebot", content: noIndex ? "noindex, nofollow" : "index, follow" },
+      ...(keywords?.length ? [{ name: "keywords", content: keywords.join(", ") }] : []),
     ],
     links: [
       { rel: "canonical", href: canonical },

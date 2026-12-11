@@ -117,7 +117,7 @@ export const cars: Car[] = [
     brand: "Mercedes-Benz",
     name: "V-Class / Viano",
     category: "VIP Van",
-    image: "/vclass.jfif",
+    image: "/vclass.jpg",
     seats: 7,
     hp: 211,
     speed: "—",
