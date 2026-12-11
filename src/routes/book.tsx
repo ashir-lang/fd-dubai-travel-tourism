@@ -61,7 +61,7 @@ function BookPage() {
   const { lang } = useLanguage();
   const preselected = cars.find((c) => c.slug === search.car);
 
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [carSlug, setCarSlug] = useState<string | undefined>(preselected?.slug);
   const [showAll, setShowAll] = useState(Boolean(preselected && !featured.includes(preselected)));
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -132,10 +132,45 @@ function BookPage() {
       toast.error("Please choose a car to continue.");
       return;
     }
+
+    const booking = {
+      id: `LM-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      status: "New",
+      car: `${selectedCar.brand} ${selectedCar.name}`,
+      category: selectedCar.category,
+      service: trip.service,
+      pickup: trip.pickup,
+      dropoff: trip.dropoff,
+      date: trip.date,
+      time: trip.time,
+      passengers: trip.passengers,
+      luggage: trip.luggage,
+      flight: trip.flight,
+      fullName: trip.fullName,
+      phone: trip.phone,
+      notes: trip.notes,
+      language: lang.toUpperCase(),
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("limovia-booking-queue") || "[]") as typeof booking[];
+      localStorage.setItem("limovia-booking-queue", JSON.stringify([booking, ...saved].slice(0, 500)));
+      window.dispatchEvent(new Event("limovia-booking-updated"));
+    } catch {
+      // Continue to WhatsApp even if local storage is unavailable.
+    }
+
+    void fetch("https://formsubmit.co/ajax/malik1919danish@gmail.com", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ _subject: `New LIMOVIA booking ${booking.id}`, _template: "table", _captcha: "false", ...booking }),
+    }).catch(() => undefined);
+
     const url = bookingWhatsAppUrl(buildBookingMessage(trip, selectedCar, lang.toUpperCase()));
     trackWhatsApp("booking_form");
     window.open(url, "_blank", "noopener,noreferrer");
-    toast.success("Opening WhatsApp with your booking details.");
+    toast.success("Booking queued and WhatsApp opened.");
   };
 
   const submitWebsiteBooking = async () => {
@@ -207,12 +242,12 @@ function BookPage() {
         <div className="mt-5">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#b88424]">Book your chauffeur</p>
           <h1 className="mt-2 text-3xl text-[#13292e] md:text-[2.6rem]">
-            {step === 1 ? "Tell us about your trip" : "Choose your car"}
+            {step === 1 ? "Tell us about your trip" : step === 2 ? "Choose your car" : "Review your booking"}
           </h1>
         </div>
 
-        <ol className="mt-6 grid grid-cols-2 gap-3" aria-label="Booking steps">
-          {(["Trip details", "Choose your car"] as const).map((label, i) => {
+        <ol className="mt-6 grid grid-cols-3 gap-2 sm:gap-3" aria-label="Booking steps">
+          {(["Trip details", "Choose your car", "Review booking"] as const).map((label, i) => {
             const n = i + 1;
             const active = step === n;
             const done = step > n;
@@ -246,18 +281,18 @@ function BookPage() {
               <div className="mb-6 flex items-center gap-4 rounded-2xl border border-[#185b78]/15 bg-[#edf4f5] p-3">
                 <img src={selectedCar.image} alt={`${selectedCar.brand} ${selectedCar.name}`} className="h-16 w-24 shrink-0 rounded-xl object-cover" />
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#185b78]">You selected</div>
+                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#185b78]">You selected</div>
                   <div className="truncate font-semibold text-[#13292e]">
                     {selectedCar.brand} {selectedCar.name}
                   </div>
-                  <div className="text-xs text-[#53666d]">Review your trip details, then send the booking.</div>
+                  <div className="text-xs text-[#53666d]">{selectedCar.category} · {selectedCar.seats} seats</div>
                 </div>
               </div>
             ) : preselected ? (
               <div className="mb-6 flex items-center gap-4 rounded-2xl border border-[#185b78]/15 bg-[#edf4f5] p-3">
                 <img src={preselected.image} alt={`${preselected.brand} ${preselected.name}`} className="h-16 w-24 shrink-0 rounded-xl object-cover" />
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#185b78]">You selected</div>
+                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#185b78]">You selected</div>
                   <div className="truncate font-semibold text-[#13292e]">{preselected.brand} {preselected.name}</div>
                 </div>
               </div>
@@ -369,7 +404,7 @@ function BookPage() {
                 <input
                   value={form.notes}
                   onChange={(e) => set("notes", e.target.value)}
-                  placeholder="Child seat, extra stop, meet & greet…"
+                  placeholder="Child seat, extra stop, meet & greetâ€¦"
                   maxLength={400}
                   autoComplete="off"
                   className={`${inputClass} !pl-4`}
@@ -384,7 +419,7 @@ function BookPage() {
               Next: choose your car <ArrowRight className="h-4 w-4" />
             </button>
           </form>
-        ) : (
+        ) : step === 2 ? (
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
             <div>
               <div role="radiogroup" aria-label="Choose your car" className="grid gap-4 sm:grid-cols-2">
@@ -398,7 +433,7 @@ function BookPage() {
                       aria-checked={selected}
                       onClick={() => {
                         setCarSlug(car.slug);
-                        setStep(1);
+                        setStep(3);
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }}
                       className={`group relative overflow-hidden rounded-2xl border bg-white text-left transition ${
@@ -455,7 +490,7 @@ function BookPage() {
                 <Row label="Service" value={form.service} />
                 <Row label="Pickup" value={form.pickup} />
                 <Row label="Drop-off" value={form.dropoff} />
-                <Row label="When" value={`${form.date} · ${form.time}`} />
+                <Row label="When" value={`${form.date} Â· ${form.time}`} />
                 <Row label="Passengers" value={String(form.passengers)} />
                 <Row label="Luggage" value={String(form.luggage)} />
                 <Row label="Car" value={selectedCar ? `${selectedCar.brand} ${selectedCar.name}` : "Not chosen yet"} />
@@ -486,7 +521,7 @@ function BookPage() {
                 onClick={() => setStep(1)}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#cfe0e6] px-5 py-3 text-sm font-semibold text-[#13292e] transition hover:border-[#185b78]"
               >
-                <ArrowLeft className="h-4 w-4" /> Edit trip details
+                <ArrowLeft className="h-4 w-4" /> Choose another car
               </button>
               <p className="mt-4 text-center text-xs text-[#7b8d93]">We reply on WhatsApp to confirm availability.</p>
             </aside>
@@ -517,6 +552,46 @@ function BookPage() {
                 </div>
               </div>
             )}
+          </div>
+        ) : (
+          <div className="mt-4 rounded-2xl border border-[#185b78]/15 bg-white p-4 shadow-[0_18px_50px_rgba(19,41,46,.08)] sm:mt-6 sm:rounded-3xl sm:p-5 md:p-9">
+            <h2 className="text-xl font-semibold text-[#13292e]">Review your booking</h2>
+            {selectedCar && (
+              <div className="mt-5 flex items-center gap-4 rounded-2xl border border-[#185b78]/15 bg-[#edf4f5] p-3">
+                <img src={selectedCar.image} alt={`${selectedCar.brand} ${selectedCar.name}`} className="h-16 w-24 shrink-0 rounded-xl object-cover" />
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#185b78]">Selected vehicle</div>
+                  <div className="truncate font-bold text-[#13292e]">{selectedCar.brand} {selectedCar.name}</div>
+                  <div className="text-xs text-[#53666d]">{selectedCar.category} · {selectedCar.seats} seats</div>
+                </div>
+              </div>
+            )}
+            <div className="mt-6 grid gap-4">
+              <Row label="Service" value={form.service} />
+              <Row label="Pickup" value={form.pickup} />
+              <Row label="Drop-off" value={form.dropoff} />
+              <Row label="Date" value={form.date} />
+              <Row label="Time" value={form.time} />
+              <Row label="Passengers" value={String(form.passengers)} />
+              <Row label="Luggage" value={String(form.luggage)} />
+              <Row label="Name" value={form.fullName} />
+              <Row label="Phone / WhatsApp" value={form.phone} />
+              {form.flight && <Row label="Flight" value={form.flight} />}
+              {form.notes && <Row label="Notes" value={form.notes} />}
+            </div>
+            {tooManySeats && selectedCar && (
+              <p role="status" className="mt-4 rounded-xl border border-[#b88424]/40 bg-[#fbf4e4] px-3 py-2 text-xs text-[#7a5a14]">
+                This car seats {selectedCar.seats}. For {form.passengers} passengers, choose a larger car or we'll arrange an extra vehicle.
+              </p>
+            )}
+            <div className="mt-6 flex flex-col gap-4">
+              <button type="button" onClick={send} disabled={!selectedCar} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1f8a5b] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(31,138,91,.28)] transition hover:bg-[#25a06a] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none">
+                <MessageCircle className="h-4 w-4" /> Send booking on WhatsApp
+              </button>
+              <button type="button" onClick={submitWebsiteBooking} disabled={!selectedCar} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(24,91,120,.22)] transition hover:bg-[#2a91ad] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none">
+                Book through website
+              </button>
+            </div>
           </div>
         )}
       </div>
