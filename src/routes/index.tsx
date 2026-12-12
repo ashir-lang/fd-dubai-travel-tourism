@@ -26,39 +26,13 @@ export const Route = createFileRoute("/")({
 function CleanHome() {
   useReveal();
 
-  const quickActions = [
-    {
-      to: "/book" as const,
-      title: "Book a Chauffeur",
-      sub: "Instant Booking ID & confirmation",
-      badge: "Popular",
-      Icon: CalendarCheck,
-      primary: true,
-    },
-    {
-      to: "/fleet" as const,
-      title: "Explore VIP Fleet",
-      sub: "Sedans, SUVs, vans & limos",
-      badge: "22+ Cars",
-      Icon: CarIcon,
-      primary: false,
-    },
-    {
-      to: "/track" as const,
-      title: "Track Booking",
-      sub: "Live approval & chauffeur status",
-      badge: "Live",
-      Icon: Search,
-      primary: false,
-    },
-    {
-      to: "/experiences" as const,
-      title: "Tours & Tickets",
-      sub: "Yachts, desert safari & attractions",
-      badge: "Dubai",
-      Icon: Sparkles,
-      primary: false,
-    },
+  const categories = [
+    ["Flights", "/images/flight.webp", true],
+    ["Chauffeur", "/images/chuffers.webp", false],
+    ["Car Rental", "/images/car rental.webp", true],
+    ["Stay", "/images/stay.webp", true],
+    ["Experiences", "/images/experence.webp", true],
+    ["Holidays", "/images/holidays.webp", true],
   ] as const;
 
   const steps = [
@@ -101,40 +75,15 @@ function CleanHome() {
       </section>
 
       <div className="bg-[#f7f6f2] text-[#141413]">
-      <section id="services" className="relative z-[10] w-full px-4 pt-4 sm:-mt-[48px] sm:px-[5%]">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 lg:grid-cols-4">
-          {quickActions.map(({ to, title, sub, badge, Icon, primary }) => (
-            <Link
-              key={to}
-              to={to}
-              className={`group flex flex-col justify-between rounded-2xl border p-4 transition hover:-translate-y-0.5 sm:p-5 ${
-                primary
-                  ? "border-[#185b78] bg-[#185b78] text-white shadow-[0_12px_28px_rgba(24,91,120,.26)]"
-                  : "border-[#185b78]/15 bg-white text-[#141413] shadow-[0_6px_18px_rgba(20,23,21,.06)] hover:border-[#185b78]"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className={`grid h-10 w-10 place-items-center rounded-xl ${
-                    primary ? "bg-white/15 text-[#e6af4f]" : "bg-[#edf4f5] text-[#185b78]"
-                  }`}
-                >
-                  <Icon className="h-5 w-5" />
-                </span>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] ${
-                    primary ? "bg-[#e6af4f] text-[#102016]" : "bg-[#f2efe6] text-[#7a5a14]"
-                  }`}
-                >
-                  {badge}
-                </span>
-              </div>
-              <div className="mt-4">
-                <h2 className="text-base font-bold sm:text-lg">{title}</h2>
-                <p className={`mt-1 text-xs leading-4 ${primary ? "text-white/80" : "text-[#5c5a54]"}`}>{sub}</p>
-              </div>
-            </Link>
-          ))}
+      <section id="services" className="services-bar relative z-[10] w-full px-[3%] pt-3 sm:-mt-[54px] sm:px-[5%]">
+        <div className="services-grid mx-auto grid max-w-7xl grid-cols-3 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {categories.map((item) => {
+            const [label, image, soon] = item;
+            if (label === "Chauffeur") {
+              return <Link key={label} to="/fleet" className="service-card group flex min-h-[138px] flex-col items-center justify-between rounded-[16px] border border-[#56b88b]/25 bg-white px-2 pb-3 pt-2 text-center shadow-[0_6px_18px_rgba(20,23,21,.06)] transition hover:-translate-y-[3px] hover:border-[#0e4f5c] sm:min-h-[195px] sm:px-[14px] sm:pb-[18px] sm:pt-[14px]"><span className="status-tag mb-1 h-[18px] self-end rounded-full px-1 text-[8px] opacity-0 sm:mb-2 sm:h-auto sm:text-[10px]">ACTIVE</span><div className="service-icon-box mb-2 flex h-[104px] w-full items-center justify-center sm:h-[128px] sm:mb-3"><img src={image} alt={label} className="h-auto max-h-[98px] w-auto max-w-[104px] object-contain drop-shadow-[0_8px_14px_rgba(14,79,92,0.14)] transition duration-200 ease-in-out group-hover:scale-[1.08] group-hover:drop-shadow-[0_12px_18px_rgba(14,79,92,0.20)] sm:max-h-[124px] sm:max-w-[132px]" /></div><h3 className="text-[.72rem] font-bold text-[#141715] sm:text-[.96rem]">{label}</h3></Link>;
+            }
+            return <button key={label} type="button" onClick={() => toast(`${label} — Coming soon`, { description: "This service is being prepared.", duration: 2200 })} className="service-card group flex min-h-[138px] flex-col items-center justify-between rounded-[16px] border border-[#141715]/10 bg-white px-2 pb-3 pt-2 text-center shadow-[0_6px_18px_rgba(20,23,21,.06)] transition hover:-translate-y-[3px] hover:border-[#0e4f5c] sm:min-h-[195px] sm:px-[14px] sm:pb-[18px] sm:pt-[14px]"><span className="status-tag mb-1 h-[18px] self-end rounded-full bg-[#f2efe6] px-1.5 py-1 text-[8px] font-bold text-[#6f6a5c] sm:mb-2 sm:h-auto sm:px-2 sm:text-[10px]">• SOON</span><div className="service-icon-box mb-2 flex h-[104px] w-full items-center justify-center sm:h-[128px] sm:mb-3"><img src={image} alt={label} className="h-auto max-h-[98px] w-auto max-w-[104px] object-contain drop-shadow-[0_8px_14px_rgba(14,79,92,0.14)] transition duration-200 ease-in-out group-hover:scale-[1.08] group-hover:drop-shadow-[0_12px_18px_rgba(14,79,92,0.20)] sm:max-h-[124px] sm:max-w-[132px]" /></div><h3 className="text-[.72rem] font-bold text-[#141715] sm:text-[.96rem]">{label}</h3></button>;
+          })}
         </div>
       </section>
       </div>
