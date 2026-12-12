@@ -12,6 +12,7 @@ const trip = {
   luggage: 4,
   flight: "EK203",
   fullName: "Sara Khan",
+  email: "sara@example.com",
   phone: "+971 50 123 4567",
   notes: "",
 };

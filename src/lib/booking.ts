@@ -34,6 +34,7 @@ export const tripSchema = z.object({
   luggage: z.number().int().min(0).max(MAX_LUGGAGE),
   flight: z.string().trim().max(20, "Keep it under 20 characters"),
   fullName: z.string().trim().min(2, "Enter your full name").max(80, "Keep it under 80 characters"),
+  email: z.string().trim().email("Enter a valid email address").max(120, "Keep it under 120 characters"),
   phone: z
     .string()
     .trim()

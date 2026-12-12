@@ -67,6 +67,9 @@ function BookPage() {
   const [showAll, setShowAll] = useState(Boolean(preselected && !featured.includes(preselected)));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [today, setToday] = useState("");
+  const [successBookingId, setSuccessBookingId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [form, setForm] = useState({
     service: SERVICES[0] as string,
     pickup: "",
@@ -77,10 +80,10 @@ function BookPage() {
     luggage: 2,
     flight: "",
     fullName: "",
+    email: "",
     phone: "",
     notes: "",
   });
-  const [successBookingId, setSuccessBookingId] = useState<string | null>(null);
 
   useEffect(() => {
     const d = new Date();
@@ -201,35 +204,40 @@ function BookPage() {
       passengers: trip.passengers,
       luggage: trip.luggage,
       flight: trip.flight,
-      fullName: trip.fullName,
+      name: trip.fullName,
+      email: trip.email,
       phone: trip.phone,
       notes: trip.notes,
       language: lang.toUpperCase(),
     };
 
+    setIsSubmitting(true);
+    setSubmissionError(null);
+
     try {
       const saved = JSON.parse(localStorage.getItem("limovia-booking-queue") || "[]") as typeof booking[];
       localStorage.setItem("limovia-booking-queue", JSON.stringify([booking, ...saved].slice(0, 500)));
       window.dispatchEvent(new Event("limovia-booking-updated"));
-      await createServerBooking({ data: booking });
+      void createServerBooking({ data: { ...booking, fullName: booking.name } }).catch(() => undefined);
 
-      const ownerMessage = `New LIMOVIA website booking ${booking.id}\n\nName: ${booking.fullName}\nPhone: ${booking.phone}\nCar: ${booking.car}\nService: ${booking.service}\nPickup: ${booking.pickup}\nDrop-off: ${booking.dropoff}\nDate: ${booking.date}\nTime: ${booking.time}\nPassengers: ${booking.passengers}\nLuggage: ${booking.luggage}${booking.flight ? `\nFlight: ${booking.flight}` : ""}${booking.notes ? `\nNotes: ${booking.notes}` : ""}`;
-
-      void fetch("https://formsubmit.co/ajax/malik1919@danish@gmail.com", {
+      const response = await fetch("https://formspree.io/f/mjyryldp", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           _subject: `New LIMOVIA booking ${booking.id}`,
-          _template: "table",
-          _captcha: "false",
           ...booking,
         }),
-      }).catch(() => undefined);
+      });
 
-      trackWhatsApp("website_booking");
+      if (!response.ok) {
+        throw new Error(`Formspree returned ${response.status}`);
+      }
+
       setSuccessBookingId(booking.id);
     } catch {
-      toast.error("Booking could not be saved. Please use WhatsApp booking.");
+      setSubmissionError("We couldn’t send your booking. Please check your connection and try again, or use WhatsApp.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -246,6 +254,7 @@ function BookPage() {
       luggage: 2,
       flight: "",
       fullName: "",
+      email: "",
       phone: "",
       notes: "",
     });
@@ -323,6 +332,7 @@ function BookPage() {
 
             <fieldset>
               <legend className="text-xs font-bold uppercase tracking-[0.18em] text-[#53666d]">Service</legend>
+              <input type="hidden" name="service" value={form.service} />
               <div className="mt-3 flex flex-wrap gap-2">
                 {SERVICES.map((s) => (
                   <button
@@ -345,6 +355,8 @@ function BookPage() {
             <div className="mt-7 grid gap-5 md:grid-cols-2">
               <Field label="Pickup location" error={errors.pickup} icon={<MapPin className="h-4 w-4" />}>
                 <input
+                  name="pickup"
+                  required
                   value={form.pickup}
                   onChange={(e) => set("pickup", e.target.value)}
                   placeholder="DXB Airport Terminal 3"
@@ -355,6 +367,8 @@ function BookPage() {
               </Field>
               <Field label="Drop-off location" error={errors.dropoff} icon={<Navigation className="h-4 w-4" />}>
                 <input
+                  name="dropoff"
+                  required
                   value={form.dropoff}
                   onChange={(e) => set("dropoff", e.target.value)}
                   placeholder="Palm Jumeirah / Abu Dhabi"
@@ -364,10 +378,10 @@ function BookPage() {
                 />
               </Field>
               <Field label="Date" error={errors.date} icon={<CalendarDays className="h-4 w-4" />}>
-                <input type="date" min={today || undefined} value={form.date} onChange={(e) => set("date", e.target.value)} className={inputClass} />
+                <input name="date" type="date" required min={today || undefined} value={form.date} onChange={(e) => set("date", e.target.value)} className={inputClass} />
               </Field>
               <Field label="Pickup time" error={errors.time} icon={<Clock className="h-4 w-4" />}>
-                <input type="time" value={form.time} onChange={(e) => set("time", e.target.value)} className={inputClass} />
+                <input name="time" type="time" required value={form.time} onChange={(e) => set("time", e.target.value)} className={inputClass} />
               </Field>
             </div>
 
@@ -394,6 +408,8 @@ function BookPage() {
             <div className="mt-5 grid gap-5 md:grid-cols-2">
               <Field label="Full name" error={errors.fullName}>
                 <input
+                  name="name"
+                  required
                   value={form.fullName}
                   onChange={(e) => set("fullName", e.target.value)}
                   placeholder="Your name"
@@ -402,9 +418,24 @@ function BookPage() {
                   className={`${inputClass} !pl-4`}
                 />
               </Field>
+              <Field label="Email" error={errors.email}>
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  value={form.email}
+                  onChange={(e) => set("email", e.target.value)}
+                  placeholder="you@example.com"
+                  maxLength={120}
+                  autoComplete="email"
+                  className={`${inputClass} !pl-4`}
+                />
+              </Field>
               <Field label="Phone / WhatsApp" error={errors.phone}>
                 <input
+                  name="phone"
                   type="tel"
+                  required
                   value={form.phone}
                   onChange={(e) => set("phone", e.target.value)}
                   placeholder="+971 50 000 0000"
@@ -415,6 +446,7 @@ function BookPage() {
               </Field>
               <Field label="Flight number" optional error={errors.flight} icon={<Plane className="h-4 w-4" />}>
                 <input
+                  name="flight"
                   value={form.flight}
                   onChange={(e) => set("flight", e.target.value)}
                   placeholder="EK203"
@@ -425,9 +457,10 @@ function BookPage() {
               </Field>
               <Field label="Special requests" optional error={errors.notes}>
                 <input
+                  name="notes"
                   value={form.notes}
                   onChange={(e) => set("notes", e.target.value)}
-                  placeholder="Child seat, extra stop, meet & greetâ€¦"
+                  placeholder="Child seat, extra stop, meet & greet"
                   maxLength={400}
                   autoComplete="off"
                   className={`${inputClass} !pl-4`}
@@ -537,7 +570,7 @@ function BookPage() {
                 disabled={!selectedCar}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(24,91,120,.22)] transition hover:bg-[#2a91ad] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none"
               >
-                Book through website
+                {isSubmitting ? "Sending booking…" : "Book through website"}
               </button>
               <button
                 type="button"
@@ -598,6 +631,7 @@ function BookPage() {
               <Row label="Passengers" value={String(form.passengers)} />
               <Row label="Luggage" value={String(form.luggage)} />
               <Row label="Name" value={form.fullName} />
+              <Row label="Email" value={form.email} />
               <Row label="Phone / WhatsApp" value={form.phone} />
               {form.flight && <Row label="Flight" value={form.flight} />}
               {form.notes && <Row label="Notes" value={form.notes} />}
@@ -615,6 +649,12 @@ function BookPage() {
                 Book through website
               </button>
             </div>
+          </div>
+        )}
+
+        {submissionError && (
+          <div role="alert" className="fixed bottom-4 left-1/2 z-[90] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-2xl border border-[#c0392b]/25 bg-white px-4 py-3 text-sm font-medium text-[#8f2d24] shadow-[0_12px_32px_rgba(19,41,46,.18)]">
+            {submissionError}
           </div>
         )}
 
