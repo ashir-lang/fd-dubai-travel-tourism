@@ -13,5 +13,7 @@ describe("App routing", () => {
     const matches = router.matchRoutes("/");
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+    expect(router.matchRoutes("/track").at(-1)?.routeId).toBe("/track");
+    expect(router.matchRoutes("/admin/bookings").at(-1)?.routeId).toBe("/admin/bookings");
   });
 });

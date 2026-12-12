@@ -16,6 +16,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ExperiencesRouteImport } from './routes/experiences'
 import { Route as QuoteRouteImport } from './routes/quote'
 import { Route as TicketsRouteImport } from './routes/tickets'
+import { Route as TrackRouteImport } from './routes/track'
 import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
 import { Route as FleetIndexRouteImport } from './routes/fleet.index'
 import { Route as FleetSlugRouteImport } from './routes/fleet.$slug'
@@ -55,6 +56,11 @@ const TicketsRoute = TicketsRouteImport.update({
   path: '/tickets',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrackRoute = TrackRouteImport.update({
+  id: '/track',
+  path: '/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminBookingsRoute = AdminBookingsRouteImport.update({
   id: '/admin/bookings',
   path: '/admin/bookings',
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/experiences': typeof ExperiencesRoute
   '/quote': typeof QuoteRoute
   '/tickets': typeof TicketsRoute
+  '/track': typeof TrackRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/fleet/$slug': typeof FleetSlugRoute
   '/fleet/': typeof FleetIndexRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/experiences': typeof ExperiencesRoute
   '/quote': typeof QuoteRoute
   '/tickets': typeof TicketsRoute
+  '/track': typeof TrackRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/fleet/$slug': typeof FleetSlugRoute
   '/fleet': typeof FleetIndexRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/experiences': typeof ExperiencesRoute
   '/quote': typeof QuoteRoute
   '/tickets': typeof TicketsRoute
+  '/track': typeof TrackRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/fleet/$slug': typeof FleetSlugRoute
   '/fleet/': typeof FleetIndexRoute
@@ -118,6 +127,7 @@ export interface FileRouteTypes {
     | '/experiences'
     | '/quote'
     | '/tickets'
+    | '/track'
     | '/admin/bookings'
     | '/fleet/$slug'
     | '/fleet/'
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
     | '/experiences'
     | '/quote'
     | '/tickets'
+    | '/track'
     | '/admin/bookings'
     | '/fleet/$slug'
     | '/fleet'
@@ -142,6 +153,7 @@ export interface FileRouteTypes {
     | '/experiences'
     | '/quote'
     | '/tickets'
+    | '/track'
     | '/admin/bookings'
     | '/fleet/$slug'
     | '/fleet/'
@@ -155,6 +167,7 @@ export interface RootRouteChildren {
   ExperiencesRoute: typeof ExperiencesRoute
   QuoteRoute: typeof QuoteRoute
   TicketsRoute: typeof TicketsRoute
+  TrackRoute: typeof TrackRoute
   AdminBookingsRoute: typeof AdminBookingsRoute
   FleetSlugRoute: typeof FleetSlugRoute
   FleetIndexRoute: typeof FleetIndexRoute
@@ -211,6 +224,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TicketsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/track': {
+      id: '/track'
+      path: '/track'
+      fullPath: '/track'
+      preLoaderRoute: typeof TrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/bookings': {
       id: '/admin/bookings'
       path: '/admin/bookings'
@@ -243,6 +263,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExperiencesRoute: ExperiencesRoute,
   QuoteRoute: QuoteRoute,
   TicketsRoute: TicketsRoute,
+  TrackRoute: TrackRoute,
   AdminBookingsRoute: AdminBookingsRoute,
   FleetSlugRoute: FleetSlugRoute,
   FleetIndexRoute: FleetIndexRoute,

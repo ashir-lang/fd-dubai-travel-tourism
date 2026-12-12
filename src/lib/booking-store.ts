@@ -1,72 +1,557 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import {
+  type BookingEmailLog,
+  type BookingRecord,
+  type PublicAdminSettings,
+  createBookingInputSchema,
+  maskSecretUrl,
+  normalizeEmailList,
+  normalizePhoneDigits,
+  sendBookingEmailInputSchema,
+  toPublicTrackedBooking,
+  trackBookingInputSchema,
+  updateAdminSettingsInputSchema,
+  updateBookingInputSchema,
+} from "@/lib/booking-types";
+import { bookingStatusLabel } from "@/lib/booking-types";
 
-export type BookingRecord = {
-  id: string;
-  createdAt: string;
-  status: "New" | "Called" | "Confirmed" | "Cancelled";
-  car: string;
-  category: string;
-  service: string;
-  pickup: string;
-  dropoff: string;
-  date: string;
-  time: string;
-  passengers: number;
-  luggage: number;
-  flight: string;
-  fullName: string;
-  phone: string;
-  notes: string;
-  language: string;
-};
-
-const mongoConfig = () => {
-  const url = process.env.MONGODB_DATA_API_URL;
-  const apiKey = process.env.MONGODB_DATA_API_KEY;
-  const dataSource = process.env.MONGODB_DATA_SOURCE;
-  if (!url || !apiKey || !dataSource) return null;
-  return { url: url.replace(/\/$/, ""), apiKey, dataSource };
-};
-
-async function mongoAction(action: "find" | "insertOne" | "updateOne" | "deleteOne", body: Record<string, unknown>) {
-  const config = mongoConfig();
-  if (!config) return null;
-
-  const response = await fetch(`${config.url}/action/${action}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "api-key": config.apiKey },
-    body: JSON.stringify({
-      dataSource: config.dataSource,
-      database: "limovia",
-      collection: "bookings",
-      ...body,
-    }),
-  });
-
-  if (!response.ok) throw new Error(`MongoDB booking action failed: ${response.status}`);
-  return response.json();
+function generateBookingId(): string {
+  const now = new Date();
+  const yy = String(now.getUTCFullYear()).slice(-2);
+  const mm = String(now.getUTCMonth() + 1).padStart(2, "0");
+  const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const bytes = crypto.getRandomValues(new Uint8Array(4));
+  let suffix = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    suffix += alphabet[bytes[i]! % alphabet.length]!;
+  }
+  return `LM-${yy}${mm}-${suffix}`;
 }
 
-export const listServerBookings = createServerFn({ method: "GET" }).handler(async () => {
-  if (!mongoConfig()) return { configured: false, bookings: [] as BookingRecord[] };
-  const result = await mongoAction("find", { sort: { createdAt: -1 }, limit: 500 }) as { documents?: BookingRecord[] };
-  return { configured: true, bookings: result.documents ?? [] };
+function generateTrackingCode(): string {
+  const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  let code = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    code += alphabet[bytes[i]! % alphabet.length]!;
+  }
+  return code;
+}
+
+function toPublicSettings(
+  settings: Awaited<ReturnType<(typeof import("./db.server"))["getAdminSettings"]>>,
+): PublicAdminSettings {
+  const envWebhook = Boolean(process.env["EMAIL_WEBHOOK_URL"]?.trim());
+  return {
+    notificationEmails: settings.notificationEmails,
+    hasEmailWebhookUrl: Boolean(settings.emailWebhookUrl || envWebhook),
+    emailWebhookUrlMasked: settings.emailWebhookUrl
+      ? maskSecretUrl(settings.emailWebhookUrl)
+      : envWebhook
+        ? "Configured via EMAIL_WEBHOOK_URL secret"
+        : "",
+    envEmailWebhookConfigured: envWebhook,
+    notifyOnNewBooking: settings.notifyOnNewBooking,
+    notifyCustomerOnApproval: settings.notifyCustomerOnApproval,
+    notifyAdminsOnApproval: settings.notifyAdminsOnApproval,
+    updatedAt: settings.updatedAt,
+  };
+}
+
+export const createServerBooking = createServerFn({ method: "POST" })
+  .validator((value: unknown) => createBookingInputSchema.parse(value))
+  .handler(async ({ data }) => {
+    const [{ getAdminSettings, insertBooking, updateBooking }, mailer] = await Promise.all([
+      import("./db.server"),
+      import("./mailer.server"),
+    ]);
+
+    const now = new Date().toISOString();
+    const booking: BookingRecord = {
+      id: generateBookingId(),
+      trackingCode: generateTrackingCode(),
+      createdAt: now,
+      updatedAt: now,
+      status: "New",
+      car: data.car,
+      carSlug: data.carSlug || undefined,
+      category: data.category,
+      service: data.service,
+      pickup: data.pickup,
+      dropoff: data.dropoff,
+      date: data.date,
+      time: data.time,
+      passengers: data.passengers,
+      luggage: data.luggage,
+      flight: data.flight || "",
+      fullName: data.fullName,
+      email: data.email.toLowerCase(),
+      phone: data.phone,
+      notes: data.notes || "",
+      language: data.language || "EN",
+      source: data.source || "website",
+      emailLogs: [],
+    };
+
+    await insertBooking(booking);
+
+    const settings = await getAdminSettings();
+    const adminEmails = mailer.resolveNotificationEmails(settings);
+    const logs: BookingEmailLog[] = [];
+
+    if (settings.notifyOnNewBooking && adminEmails.length > 0) {
+      const content = mailer.buildBookingEmailContent({ booking, kind: "new_booking" });
+      const result = await mailer.dispatchFreeEmail({
+        recipients: adminEmails,
+        subject: content.subject,
+        text: content.text,
+        html: content.html,
+        replyTo: booking.email,
+        booking,
+        settings,
+      });
+      logs.push({
+        id: `mail-${Date.now()}-admin`,
+        sentAt: new Date().toISOString(),
+        to: adminEmails,
+        subject: content.subject,
+        kind: "new_booking",
+        provider: result.provider,
+        status: result.ok ? "sent" : "failed",
+        detail: result.detail,
+      });
+    }
+
+    // Send customer receipt automatically when direct email provider (Apps Script / Brevo / Resend) is configured
+    if (
+      mailer.resolveWebhookUrl(settings) ||
+      process.env["BREVO_API_KEY"]?.trim() ||
+      process.env["RESEND_API_KEY"]?.trim()
+    ) {
+      const receipt = mailer.buildBookingEmailContent({
+        booking,
+        kind: "manual",
+        customMessage: `Thank you ${booking.fullName}! Your booking request (${booking.id}) has been received and is pending approval. Use Booking ID ${booking.id} and Tracking PIN ${booking.trackingCode} to check live status anytime.`,
+      });
+      const customerRes = await mailer.dispatchFreeEmail({
+        recipients: [booking.email],
+        subject: `LIMOVIA Booking Received — ${booking.id}`,
+        text: receipt.text,
+        html: receipt.html,
+        booking,
+        settings,
+      });
+      logs.push({
+        id: `mail-${Date.now()}-customer`,
+        sentAt: new Date().toISOString(),
+        to: [booking.email],
+        subject: `LIMOVIA Booking Received — ${booking.id}`,
+        kind: "new_booking",
+        provider: customerRes.provider,
+        status: customerRes.ok ? "sent" : "failed",
+        detail: customerRes.detail,
+      });
+    }
+
+    if (logs.length > 0) {
+      await updateBooking(booking.id, (existing) => ({
+        ...existing,
+        emailLogs: [...logs, ...(existing.emailLogs ?? [])].slice(0, 25),
+      }));
+    }
+
+    return {
+      ok: true,
+      id: booking.id,
+      trackingCode: booking.trackingCode,
+      status: booking.status,
+      createdAt: booking.createdAt,
+      emailNotified: logs.some((l) => l.status === "sent"),
+    };
+  });
+
+export const trackCustomerBooking = createServerFn({ method: "POST" })
+  .validator((value: unknown) => trackBookingInputSchema.parse(value))
+  .handler(async ({ data }) => {
+    const [{ getBookingById }, { timingSafeEqualText }] = await Promise.all([
+      import("./db.server"),
+      import("./auth.server"),
+    ]);
+
+    const booking = await getBookingById(data.bookingId);
+    if (!booking) {
+      return {
+        found: false as const,
+        message: "No matching booking found. Verify your Booking ID and Email, Phone, or Tracking PIN.",
+      };
+    }
+
+    const verifier = data.verifier.trim();
+    const verifierLower = verifier.toLowerCase();
+    const verifierUpper = verifier.toUpperCase();
+    const verifierDigits = normalizePhoneDigits(verifier);
+    const storedDigits = normalizePhoneDigits(booking.phone);
+
+    const [matchesCode, matchesEmail] = await Promise.all([
+      timingSafeEqualText(verifierUpper, booking.trackingCode.toUpperCase()),
+      timingSafeEqualText(verifierLower, booking.email.toLowerCase()),
+    ]);
+
+    let matchesPhone = false;
+    if (verifierDigits.length >= 7 && storedDigits.length >= 7) {
+      matchesPhone =
+        storedDigits === verifierDigits ||
+        storedDigits.endsWith(verifierDigits) ||
+        verifierDigits.endsWith(storedDigits);
+    }
+
+    if (!matchesCode && !matchesEmail && !matchesPhone) {
+      return {
+        found: false as const,
+        message: "No matching booking found. Verify your Booking ID and Email, Phone, or Tracking PIN.",
+      };
+    }
+
+    return {
+      found: true as const,
+      booking: toPublicTrackedBooking(booking),
+    };
+  });
+
+export const getAdminPortalState = createServerFn({ method: "GET" }).handler(async () => {
+  const [auth, db, mailer] = await Promise.all([
+    import("./auth.server"),
+    import("./db.server"),
+    import("./mailer.server"),
+  ]);
+
+  const authInfo = await auth.getAdminAuthInfo();
+  const database = db.getDatabaseInfo();
+
+  if (!authInfo.authenticated) {
+    return {
+      authenticated: false as const,
+      setupRequired: authInfo.setupRequired,
+      authSource: authInfo.authSource,
+      database,
+    };
+  }
+
+  const [bookings, settings] = await Promise.all([db.listBookings(), db.getAdminSettings()]);
+
+  return {
+    authenticated: true as const,
+    setupRequired: false,
+    authSource: authInfo.authSource,
+    database,
+    bookings,
+    settings: toPublicSettings(settings),
+    appsScriptTemplate: mailer.GOOGLE_APPS_SCRIPT_TEMPLATE,
+  };
 });
 
-export const createServerBooking = createServerFn({ method: "POST" }).inputValidator((value: BookingRecord) => value).handler(async ({ data }) => {
-  if (!mongoConfig()) return { configured: false, id: data.id };
-  await mongoAction("insertOne", { document: data });
-  return { configured: true, id: data.id };
+export const setupAdminPassword = createServerFn({ method: "POST" })
+  .validator((value: unknown) =>
+    z
+      .object({
+        password: z.string().min(8, "Use at least 8 characters").max(128),
+      })
+      .parse(value),
+  )
+  .handler(async ({ data }) => {
+    const { setupInitialAdminPassword } = await import("./auth.server");
+    await setupInitialAdminPassword(data.password);
+    return { ok: true };
+  });
+
+export const loginAdmin = createServerFn({ method: "POST" })
+  .validator((value: unknown) =>
+    z
+      .object({
+        password: z.string().min(1).max(128),
+      })
+      .parse(value),
+  )
+  .handler(async ({ data }) => {
+    const auth = await import("./auth.server");
+    const rate = auth.checkLoginRateLimit();
+    if (!rate.allowed) {
+      return {
+        authenticated: false,
+        error: `Too many failed attempts. Try again in ${Math.ceil(rate.retryAfterSec / 60)} minute(s).`,
+      };
+    }
+
+    const ok = await auth.verifyAdminCredentials(data.password);
+    if (!ok) {
+      auth.recordFailedLogin();
+      return {
+        authenticated: false,
+        error: "Incorrect admin password.",
+      };
+    }
+
+    auth.clearLoginFailures();
+    await auth.issueAdminSessionCookie();
+    return { authenticated: true, error: null };
+  });
+
+export const logoutAdmin = createServerFn({ method: "POST" }).handler(async () => {
+  const { clearAdminSessionCookie } = await import("./auth.server");
+  clearAdminSessionCookie();
+  return { ok: true };
 });
 
-export const updateServerBooking = createServerFn({ method: "POST" }).inputValidator((value: { id: string; status: BookingRecord["status"] }) => value).handler(async ({ data }) => {
-  if (!mongoConfig()) return { configured: false };
-  await mongoAction("updateOne", { filter: { id: data.id }, update: { $set: { status: data.status } } });
-  return { configured: true };
-});
+export const updateServerBooking = createServerFn({ method: "POST" })
+  .validator((value: unknown) => updateBookingInputSchema.parse(value))
+  .handler(async ({ data }) => {
+    const [auth, db, mailer] = await Promise.all([
+      import("./auth.server"),
+      import("./db.server"),
+      import("./mailer.server"),
+    ]);
 
-export const deleteServerBooking = createServerFn({ method: "POST" }).inputValidator((value: { id: string }) => value).handler(async ({ data }) => {
-  if (!mongoConfig()) return { configured: false };
-  await mongoAction("deleteOne", { filter: { id: data.id } });
-  return { configured: true };
-});
+    await auth.requireAdminSession();
+    const now = new Date().toISOString();
+
+    const updated = await db.updateBooking(data.id, (existing) => ({
+      ...existing,
+      status: data.status,
+      updatedAt: now,
+      approvedAt: data.status === "Confirmed" ? existing.approvedAt || now : existing.approvedAt,
+      adminNote: data.adminNote !== undefined ? data.adminNote : existing.adminNote,
+      chauffeurInfo: data.chauffeurInfo !== undefined ? data.chauffeurInfo : existing.chauffeurInfo,
+    }));
+
+    if (!updated) {
+      throw new Error("Booking not found.");
+    }
+
+    const settings = await db.getAdminSettings();
+    const newLogs: BookingEmailLog[] = [];
+
+    if (data.sendNotificationEmail && (data.status === "Confirmed" || data.status === "Cancelled")) {
+      const kind = data.status === "Confirmed" ? "approved" : "cancelled";
+      const content = mailer.buildBookingEmailContent({ booking: updated, kind });
+
+      if (data.status === "Confirmed" && settings.notifyCustomerOnApproval && updated.email) {
+        const res = await mailer.dispatchFreeEmail({
+          recipients: [updated.email],
+          subject: content.subject,
+          text: content.text,
+          html: content.html,
+          booking: updated,
+          settings,
+        });
+        newLogs.push({
+          id: `mail-${Date.now()}-cust`,
+          sentAt: new Date().toISOString(),
+          to: [updated.email],
+          subject: content.subject,
+          kind,
+          provider: res.provider,
+          status: res.ok ? "sent" : "failed",
+          detail: res.detail,
+        });
+      }
+
+      const adminEmails = mailer.resolveNotificationEmails(settings);
+      if (data.status === "Confirmed" && settings.notifyAdminsOnApproval && adminEmails.length > 0) {
+        const teamContent = mailer.buildBookingEmailContent({
+          booking: updated,
+          kind: "approved",
+          customMessage: `Booking ${updated.id} for ${updated.fullName} has been APPROVED.`,
+        });
+        const res = await mailer.dispatchFreeEmail({
+          recipients: adminEmails,
+          subject: teamContent.subject,
+          text: teamContent.text,
+          html: teamContent.html,
+          replyTo: updated.email,
+          booking: updated,
+          settings,
+        });
+        newLogs.push({
+          id: `mail-${Date.now()}-team`,
+          sentAt: new Date().toISOString(),
+          to: adminEmails,
+          subject: teamContent.subject,
+          kind: "approved",
+          provider: res.provider,
+          status: res.ok ? "sent" : "failed",
+          detail: res.detail,
+        });
+      }
+    }
+
+    let finalBooking = updated;
+    if (newLogs.length > 0) {
+      finalBooking =
+        (await db.updateBooking(updated.id, (existing) => ({
+          ...existing,
+          emailLogs: [...newLogs, ...(existing.emailLogs ?? [])].slice(0, 25),
+        }))) ?? updated;
+    }
+
+    return { ok: true, booking: finalBooking, emailLogs: newLogs };
+  });
+
+export const deleteServerBooking = createServerFn({ method: "POST" })
+  .validator((value: unknown) =>
+    z
+      .object({
+        id: z.string().trim().min(4).max(40),
+      })
+      .parse(value),
+  )
+  .handler(async ({ data }) => {
+    const [auth, db] = await Promise.all([import("./auth.server"), import("./db.server")]);
+    await auth.requireAdminSession();
+    const deleted = await db.deleteBooking(data.id);
+    return { ok: deleted };
+  });
+
+export const sendBookingEmailFromAdmin = createServerFn({ method: "POST" })
+  .validator((value: unknown) => sendBookingEmailInputSchema.parse(value))
+  .handler(async ({ data }) => {
+    const [auth, db, mailer] = await Promise.all([
+      import("./auth.server"),
+      import("./db.server"),
+      import("./mailer.server"),
+    ]);
+
+    await auth.requireAdminSession();
+    const booking = await db.getBookingById(data.bookingId);
+    if (!booking) throw new Error("Booking not found.");
+
+    const settings = await db.getAdminSettings();
+    const recipients = normalizeEmailList(data.recipients);
+    const content = mailer.buildBookingEmailContent({
+      booking,
+      kind: data.kind,
+      customMessage: data.customMessage,
+    });
+
+    const result = await mailer.dispatchFreeEmail({
+      recipients,
+      subject: data.subject || content.subject,
+      text: content.text,
+      html: content.html,
+      replyTo: booking.email,
+      booking,
+      settings,
+    });
+
+    const logEntry: BookingEmailLog = {
+      id: `mail-${Date.now()}`,
+      sentAt: new Date().toISOString(),
+      to: recipients,
+      subject: data.subject || content.subject,
+      kind: data.kind,
+      provider: result.provider,
+      status: result.ok ? "sent" : "failed",
+      detail: result.detail,
+    };
+
+    const updated =
+      (await db.updateBooking(booking.id, (existing) => ({
+        ...existing,
+        emailLogs: [logEntry, ...(existing.emailLogs ?? [])].slice(0, 25),
+      }))) ?? booking;
+
+    return {
+      ok: result.ok,
+      provider: result.provider,
+      detail: result.detail,
+      booking: updated,
+    };
+  });
+
+export const saveAdminNotificationSettings = createServerFn({ method: "POST" })
+  .validator((value: unknown) => updateAdminSettingsInputSchema.parse(value))
+  .handler(async ({ data }) => {
+    const [auth, db] = await Promise.all([import("./auth.server"), import("./db.server")]);
+    await auth.requireAdminSession();
+
+    const current = await db.getAdminSettings();
+    const nextWebhook = data.clearEmailWebhookUrl
+      ? ""
+      : data.emailWebhookUrl && data.emailWebhookUrl.trim()
+        ? data.emailWebhookUrl.trim()
+        : current.emailWebhookUrl;
+
+    if (nextWebhook) {
+      let parsed: URL;
+      try {
+        parsed = new URL(nextWebhook);
+      } catch {
+        throw new Error("Email webhook URL must be a valid https:// URL.");
+      }
+      if (parsed.protocol !== "https:") {
+        throw new Error("Email webhook URL must use https://.");
+      }
+    }
+
+    const updated = {
+      ...current,
+      notificationEmails: normalizeEmailList(data.notificationEmails),
+      emailWebhookUrl: nextWebhook,
+      notifyOnNewBooking: data.notifyOnNewBooking,
+      notifyCustomerOnApproval: data.notifyCustomerOnApproval,
+      notifyAdminsOnApproval: data.notifyAdminsOnApproval,
+      updatedAt: new Date().toISOString(),
+    };
+
+    await db.saveAdminSettings(updated);
+    return { ok: true, settings: toPublicSettings(updated) };
+  });
+
+export const sendTestNotificationEmail = createServerFn({ method: "POST" })
+  .validator((value: unknown) =>
+    z
+      .object({
+        recipients: z.array(z.string().trim().email()).min(1),
+      })
+      .parse(value),
+  )
+  .handler(async ({ data }) => {
+    const [auth, db, mailer] = await Promise.all([
+      import("./auth.server"),
+      import("./db.server"),
+      import("./mailer.server"),
+    ]);
+
+    await auth.requireAdminSession();
+    const settings = await db.getAdminSettings();
+    const recipients = normalizeEmailList(data.recipients);
+    const subject = "LIMOVIA Admin — Email Notifications Connected";
+    const text = `Your LIMOVIA TOURISM unlimited email notification system is working.\n\nAttached recipients (${recipients.length}): ${recipients.join(", ")}\nStatus: Ready for free unlimited booking notifications.`;
+    const html = `<div style="font-family:Arial,sans-serif;padding:20px;background:#f4f7f8;color:#13292e;"><div style="max-width:520px;margin:0 auto;background:#fff;padding:24px;border-radius:14px;border:1px solid #dce7eb;"><h2 style="margin-top:0;color:#185b78;">LIMOVIA Email Notifications Active</h2><p>Your free unlimited email notification pipeline is connected.</p><p><strong>Recipients (${recipients.length}):</strong> ${recipients.join(", ")}</p></div></div>`;
+
+    return mailer.dispatchFreeEmail({
+      recipients,
+      subject,
+      text,
+      html,
+      settings,
+    });
+  });
+
+export const updateAdminPassword = createServerFn({ method: "POST" })
+  .validator((value: unknown) =>
+    z
+      .object({
+        currentPassword: z.string().min(1).max(128),
+        newPassword: z.string().min(8, "Use at least 8 characters").max(128),
+      })
+      .parse(value),
+  )
+  .handler(async ({ data }) => {
+    const auth = await import("./auth.server");
+    await auth.requireAdminSession();
+    await auth.changeStoredAdminPassword(data.currentPassword, data.newPassword);
+    return { ok: true };
+  });
+
+export { bookingStatusLabel };

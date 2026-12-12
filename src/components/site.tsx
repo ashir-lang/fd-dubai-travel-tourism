@@ -14,6 +14,7 @@ import {
 	CarFront,
 	Ticket,
 	Mail,
+	SearchCheck,
 } from "lucide-react";
 import { PHONE, TEL, wa, SOCIAL } from "@/lib/cars";
 import { SearchButton } from "./site-search";
@@ -34,6 +35,7 @@ const nav = [
 	{ to: "/fleet", label: "Fleet" },
 	{ to: "/experiences", label: "Experiences" },
 	{ to: "/tickets", label: "Tickets" },
+	{ to: "/track", label: "Track" },
 	{ to: "/contact", label: "Contact" },
 ] as const;
 
@@ -119,6 +121,7 @@ const navIcons = {
 	"/fleet": CarFront,
 	"/experiences": Globe2,
 	"/tickets": Ticket,
+	"/track": SearchCheck,
 	"/contact": Mail,
 } as const;
 
@@ -263,6 +266,12 @@ export function SiteFooter() {
 					>
 						WhatsApp 24/7
 					</a>
+					<Link to="/track" className="block py-1 hover:text-gold">
+						Track Booking
+					</Link>
+					<Link to="/admin/bookings" className="block py-1 text-muted-foreground/80 hover:text-gold">
+						Admin Portal
+					</Link>
 				</div>
 				<div className="text-sm">
 					<div className="eyebrow mb-4">Follow</div>

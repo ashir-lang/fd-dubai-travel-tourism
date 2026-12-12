@@ -7,12 +7,14 @@ import {
   CalendarDays,
   Check,
   Clock,
+  Copy,
   MapPin,
   MessageCircle,
   Minus,
   Navigation,
   Plane,
   Plus,
+  SearchCheck,
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -67,7 +69,7 @@ function BookPage() {
   const [showAll, setShowAll] = useState(Boolean(preselected && !featured.includes(preselected)));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [today, setToday] = useState("");
-  const [successBookingId, setSuccessBookingId] = useState<string | null>(null);
+  const [successBooking, setSuccessBooking] = useState<{ id: string; trackingCode: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [form, setForm] = useState({
@@ -138,11 +140,9 @@ function BookPage() {
       return;
     }
 
-    const booking = {
-      id: `LM-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      status: "New" as const,
+    const payload = {
       car: `${selectedCar.brand} ${selectedCar.name}`,
+      carSlug: selectedCar.slug,
       category: selectedCar.category,
       service: trip.service,
       pickup: trip.pickup,
@@ -153,30 +153,31 @@ function BookPage() {
       luggage: trip.luggage,
       flight: trip.flight,
       fullName: trip.fullName,
+      email: trip.email,
       phone: trip.phone,
       notes: trip.notes,
       language: lang.toUpperCase(),
+      source: "whatsapp" as const,
     };
 
-    try {
-      const saved = JSON.parse(localStorage.getItem("limovia-booking-queue") || "[]") as typeof booking[];
-      localStorage.setItem("limovia-booking-queue", JSON.stringify([booking, ...saved].slice(0, 500)));
-      window.dispatchEvent(new Event("limovia-booking-updated"));
-      void createServerBooking({ data: booking }).catch(() => undefined);
-    } catch {
-      // Continue to WhatsApp even if local storage is unavailable.
-    }
-
-    void fetch("https://formsubmit.co/ajax/malik1919@danish@gmail.com", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ _subject: `New LIMOVIA booking ${booking.id}`, _template: "table", _captcha: "false", ...booking }),
-    }).catch(() => undefined);
+    void createServerBooking({ data: payload })
+      .then((res) => {
+        try {
+          const saved = JSON.parse(localStorage.getItem("limovia-my-bookings") || "[]") as Array<{ id: string; trackingCode: string }>;
+          localStorage.setItem(
+            "limovia-my-bookings",
+            JSON.stringify([{ id: res.id, trackingCode: res.trackingCode, createdAt: res.createdAt }, ...saved].slice(0, 20)),
+          );
+        } catch {
+          // Ignore storage quota errors
+        }
+      })
+      .catch(() => undefined);
 
     const url = bookingWhatsAppUrl(buildBookingMessage(trip, selectedCar, lang.toUpperCase()));
     trackWhatsApp("booking_form");
     window.open(url, "_blank", "noopener,noreferrer");
-    toast.success("Booking queued and WhatsApp opened.");
+    toast.success("Booking saved to queue and WhatsApp opened.");
   };
 
   const submitWebsiteBooking = async () => {
@@ -190,52 +191,51 @@ function BookPage() {
       return;
     }
 
-    const booking = {
-      id: `LM-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      status: "New" as const,
-      car: `${selectedCar.brand} ${selectedCar.name}`,
-      category: selectedCar.category,
-      service: trip.service,
-      pickup: trip.pickup,
-      dropoff: trip.dropoff,
-      date: trip.date,
-      time: trip.time,
-      passengers: trip.passengers,
-      luggage: trip.luggage,
-      flight: trip.flight,
-      name: trip.fullName,
-      email: trip.email,
-      phone: trip.phone,
-      notes: trip.notes,
-      language: lang.toUpperCase(),
-    };
-
     setIsSubmitting(true);
     setSubmissionError(null);
 
     try {
-      const saved = JSON.parse(localStorage.getItem("limovia-booking-queue") || "[]") as typeof booking[];
-      localStorage.setItem("limovia-booking-queue", JSON.stringify([booking, ...saved].slice(0, 500)));
-      window.dispatchEvent(new Event("limovia-booking-updated"));
-      void createServerBooking({ data: { ...booking, fullName: booking.name } }).catch(() => undefined);
-
-      const response = await fetch("https://formspree.io/f/mjyryldp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          _subject: `New LIMOVIA booking ${booking.id}`,
-          ...booking,
-        }),
+      const created = await createServerBooking({
+        data: {
+          car: `${selectedCar.brand} ${selectedCar.name}`,
+          carSlug: selectedCar.slug,
+          category: selectedCar.category,
+          service: trip.service,
+          pickup: trip.pickup,
+          dropoff: trip.dropoff,
+          date: trip.date,
+          time: trip.time,
+          passengers: trip.passengers,
+          luggage: trip.luggage,
+          flight: trip.flight,
+          fullName: trip.fullName,
+          email: trip.email,
+          phone: trip.phone,
+          notes: trip.notes,
+          language: lang.toUpperCase(),
+          source: "website",
+        },
       });
 
-      if (!response.ok) {
-        throw new Error(`Formspree returned ${response.status}`);
+      try {
+        const saved = JSON.parse(localStorage.getItem("limovia-my-bookings") || "[]") as Array<{
+          id: string;
+          trackingCode: string;
+          createdAt: string;
+        }>;
+        localStorage.setItem(
+          "limovia-my-bookings",
+          JSON.stringify(
+            [{ id: created.id, trackingCode: created.trackingCode, createdAt: created.createdAt }, ...saved].slice(0, 20),
+          ),
+        );
+      } catch {
+        // Ignore storage quota errors
       }
 
-      setSuccessBookingId(booking.id);
+      setSuccessBooking({ id: created.id, trackingCode: created.trackingCode });
     } catch {
-      setSubmissionError("We couldn’t send your booking. Please check your connection and try again, or use WhatsApp.");
+      setSubmissionError("We couldn’t save your booking. Please check your connection and try again, or use WhatsApp.");
     } finally {
       setIsSubmitting(false);
     }
@@ -546,7 +546,7 @@ function BookPage() {
                 <Row label="Service" value={form.service} />
                 <Row label="Pickup" value={form.pickup} />
                 <Row label="Drop-off" value={form.dropoff} />
-                <Row label="When" value={`${form.date} Â· ${form.time}`} />
+                <Row label="When" value={`${form.date} · ${form.time}`} />
                 <Row label="Passengers" value={String(form.passengers)} />
                 <Row label="Luggage" value={String(form.luggage)} />
                 <Row label="Car" value={selectedCar ? `${selectedCar.brand} ${selectedCar.name}` : "Not chosen yet"} />
@@ -567,10 +567,10 @@ function BookPage() {
               <button
                 type="button"
                 onClick={submitWebsiteBooking}
-                disabled={!selectedCar}
+                disabled={!selectedCar || isSubmitting}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(24,91,120,.22)] transition hover:bg-[#2a91ad] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none"
               >
-                {isSubmitting ? "Sending booking…" : "Book through website"}
+                {isSubmitting ? "Saving booking…" : "Book through website"}
               </button>
               <button
                 type="button"
@@ -641,12 +641,29 @@ function BookPage() {
                 This car seats {selectedCar.seats}. For {form.passengers} passengers, choose a larger car or we'll arrange an extra vehicle.
               </p>
             )}
-            <div className="mt-6 flex flex-col gap-4">
-              <button type="button" onClick={send} disabled={!selectedCar} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1f8a5b] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(31,138,91,.28)] transition hover:bg-[#25a06a] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none">
+            <div className="mt-6 flex flex-col gap-3">
+              <button
+                type="button"
+                onClick={submitWebsiteBooking}
+                disabled={!selectedCar || isSubmitting}
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(24,91,120,.22)] transition hover:bg-[#2a91ad] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none"
+              >
+                {isSubmitting ? "Saving booking…" : "Book through website"}
+              </button>
+              <button
+                type="button"
+                onClick={send}
+                disabled={!selectedCar || isSubmitting}
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1f8a5b] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(31,138,91,.28)] transition hover:bg-[#25a06a] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none"
+              >
                 <MessageCircle className="h-4 w-4" /> Send booking on WhatsApp
               </button>
-              <button type="button" onClick={submitWebsiteBooking} disabled={!selectedCar} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(24,91,120,.22)] transition hover:bg-[#2a91ad] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none">
-                Book through website
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-[#cfe0e6] px-5 py-3 text-sm font-semibold text-[#13292e] transition hover:border-[#185b78]"
+              >
+                <ArrowLeft className="h-4 w-4" /> Change vehicle
               </button>
             </div>
           </div>
@@ -658,19 +675,71 @@ function BookPage() {
           </div>
         )}
 
-        {successBookingId && (
+        {successBooking && (
           <div className="fixed inset-0 z-[100] grid place-items-center bg-[#13292e]/55 px-5 backdrop-blur-sm">
-            <div role="dialog" aria-modal="true" aria-labelledby="booking-success-title" className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
+            <div role="dialog" aria-modal="true" aria-labelledby="booking-success-title" className="w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl">
               <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#dff3e7] text-[#1f8a5b]">
                 <Check className="h-8 w-8" />
               </div>
-              <h2 id="booking-success-title" className="mt-5 text-2xl font-bold text-[#13292e]">Booking successful</h2>
+              <h2 id="booking-success-title" className="mt-5 text-2xl font-bold text-[#13292e]">Booking received</h2>
               <p className="mt-2 text-sm leading-6 text-[#68777b]">
-                Your booking <strong>{successBookingId}</strong> was received. The LIMOVIA team will call you to confirm.
+                Your booking is securely saved and awaiting admin approval. Keep these details to track your ride anytime:
               </p>
-              <button type="button" onClick={() => { setSuccessBookingId(null); resetBookingForm(); }} className="mt-6 w-full rounded-full bg-[#185b78] px-5 py-3.5 text-sm font-bold text-white">
-                Make a new booking
-              </button>
+
+              <div className="mt-5 space-y-2.5 rounded-2xl border border-[#185b78]/15 bg-[#f4f7f8] p-4 text-left">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7b8d93]">Booking ID</div>
+                    <div className="font-mono text-base font-bold text-[#13292e]">{successBooking.id}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(successBooking.id);
+                      toast.success("Booking ID copied");
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#185b78]/20 bg-white px-3 py-1.5 text-xs font-semibold text-[#185b78]"
+                  >
+                    <Copy className="h-3.5 w-3.5" /> Copy
+                  </button>
+                </div>
+                <div className="border-t border-[#185b78]/10 pt-2.5 flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7b8d93]">Security Tracking PIN</div>
+                    <div className="font-mono text-base font-bold text-[#b88424]">{successBooking.trackingCode}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(successBooking.trackingCode);
+                      toast.success("Tracking PIN copied");
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#185b78]/20 bg-white px-3 py-1.5 text-xs font-semibold text-[#185b78]"
+                  >
+                    <Copy className="h-3.5 w-3.5" /> Copy
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-col gap-2.5">
+                <Link
+                  to="/track"
+                  search={{ id: successBooking.id, code: successBooking.trackingCode }}
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#2a91ad]"
+                >
+                  <SearchCheck className="h-4 w-4" /> Track booking live
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSuccessBooking(null);
+                    resetBookingForm();
+                  }}
+                  className="w-full rounded-full border border-[#cfe0e6] px-5 py-3 text-sm font-semibold text-[#13292e]"
+                >
+                  Make a new booking
+                </button>
+              </div>
             </div>
           </div>
         )}
