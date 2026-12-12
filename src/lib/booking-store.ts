@@ -283,18 +283,25 @@ export const loginAdmin = createServerFn({ method: "POST" })
       };
     }
 
-    const ok = await auth.verifyAdminCredentials(data.password);
-    if (!ok) {
-      auth.recordFailedLogin();
+    try {
+      const ok = await auth.verifyAdminCredentials(data.password);
+      if (!ok) {
+        auth.recordFailedLogin();
+        return {
+          authenticated: false,
+          error: "Incorrect admin password.",
+        };
+      }
+
+      auth.clearLoginFailures();
+      await auth.issueAdminSessionCookie();
+      return { authenticated: true, error: null };
+    } catch (err) {
       return {
         authenticated: false,
-        error: "Incorrect admin password.",
+        error: err instanceof Error ? err.message : "Sign-in failed.",
       };
     }
-
-    auth.clearLoginFailures();
-    await auth.issueAdminSessionCookie();
-    return { authenticated: true, error: null };
   });
 
 export const logoutAdmin = createServerFn({ method: "POST" }).handler(async () => {

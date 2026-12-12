@@ -61,6 +61,7 @@ type ActiveTab = "bookings" | "settings";
 
 function AdminBookingsPortal() {
   const [loading, setLoading] = useState(true);
+  const [portalError, setPortalError] = useState<string | null>(null);
   const [authenticated, setAuthenticated] = useState(false);
   const [setupRequired, setSetupRequired] = useState(false);
   const [authSource, setAuthSource] = useState<"env" | "database" | "none">("none");
@@ -117,6 +118,7 @@ function AdminBookingsPortal() {
 
   const loadPortal = useCallback(async () => {
     setLoading(true);
+    setPortalError(null);
     try {
       const state = await getAdminPortalState({});
       setDatabase(state.database);
@@ -132,8 +134,10 @@ function AdminBookingsPortal() {
       setBookings(state.bookings);
       setSettings(state.settings);
       setAppsScriptTemplate(state.appsScriptTemplate);
-    } catch {
-      toast.error("Failed to connect to server database.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to connect to server database.";
+      setPortalError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -543,6 +547,11 @@ function AdminBookingsPortal() {
           </p>
 
           <form onSubmit={setupRequired ? handleInitialSetup : handleLogin} className="mt-6 space-y-3">
+            {portalError && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                {portalError}
+              </div>
+            )}
             <input
               type="password"
               value={password}

@@ -1,6 +1,22 @@
 import "@tanstack/react-start/server-only";
-import { deleteCookie, getCookie, getRequestIP, getRequestProtocol, setCookie } from "@tanstack/react-start/server";
+import {
+  deleteCookie,
+  getCookie,
+  getRequestHeader,
+  getRequestIP,
+  getRequestProtocol,
+  setCookie,
+} from "@tanstack/react-start/server";
 import { getAdminSettings, saveAdminSettings } from "@/lib/db.server";
+
+function getAuthEnv(key: string): string | undefined {
+  const fromProcess = typeof process !== "undefined" ? process.env?.[key] : undefined;
+  if (typeof fromProcess === "string" && fromProcess.trim()) return fromProcess.trim();
+  const globalEnv = (globalThis as { __env__?: Record<string, unknown> }).__env__;
+  const fromGlobal = globalEnv?.[key];
+  if (typeof fromGlobal === "string" && fromGlobal.trim()) return fromGlobal.trim();
+  return undefined;
+}
 
 export const ADMIN_SESSION_COOKIE = "limovia_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
@@ -180,7 +196,7 @@ export function clearLoginFailures(key = getClientBucketKey()): void {
 // Session & Password Management
 // ---------------------------------------------------------------------------
 async function getOrCreateSessionSecret(): Promise<string> {
-  const envSecret = process.env["SESSION_SECRET"]?.trim() || process.env["ADMIN_PASSWORD"]?.trim();
+  const envSecret = getAuthEnv("SESSION_SECRET") || getAuthEnv("ADMIN_PASSWORD");
   if (envSecret) return envSecret;
 
   const settings = await getAdminSettings();
@@ -196,7 +212,7 @@ export async function getAdminAuthInfo(): Promise<{
   setupRequired: boolean;
   authSource: "env" | "database" | "none";
 }> {
-  const envPassword = process.env["ADMIN_PASSWORD"]?.trim();
+  const envPassword = getAuthEnv("ADMIN_PASSWORD");
   const settings = await getAdminSettings();
   const authSource: "env" | "database" | "none" = envPassword
     ? "env"
@@ -230,7 +246,8 @@ export async function issueAdminSessionCookie(): Promise<void> {
   const token = await signSessionToken(secret);
   let isHttps = false;
   try {
-    isHttps = getRequestProtocol() === "https";
+    const proto = getRequestHeader("x-forwarded-proto") || getRequestProtocol();
+    isHttps = proto === "https";
   } catch {
     isHttps = false;
   }
@@ -248,7 +265,7 @@ export function clearAdminSessionCookie(): void {
 }
 
 export async function verifyAdminCredentials(password: string): Promise<boolean> {
-  const envPassword = process.env["ADMIN_PASSWORD"]?.trim();
+  const envPassword = getAuthEnv("ADMIN_PASSWORD");
   if (envPassword) {
     return timingSafeEqualText(password, envPassword);
   }
@@ -265,7 +282,7 @@ export async function requireAdminSession(): Promise<void> {
 }
 
 export async function setupInitialAdminPassword(password: string): Promise<void> {
-  const envPassword = process.env["ADMIN_PASSWORD"]?.trim();
+  const envPassword = getAuthEnv("ADMIN_PASSWORD");
   if (envPassword) {
     throw new Error("Admin password is managed by the ADMIN_PASSWORD environment secret.");
   }
@@ -284,7 +301,7 @@ export async function setupInitialAdminPassword(password: string): Promise<void>
 }
 
 export async function changeStoredAdminPassword(currentPassword: string, newPassword: string): Promise<void> {
-  const envPassword = process.env["ADMIN_PASSWORD"]?.trim();
+  const envPassword = getAuthEnv("ADMIN_PASSWORD");
   if (envPassword) {
     throw new Error("Password is locked by ADMIN_PASSWORD environment secret.");
   }

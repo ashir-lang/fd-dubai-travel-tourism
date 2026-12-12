@@ -57,7 +57,7 @@ const featured = FEATURED_CAR_SLUGS.map((slug) => cars.find((c) => c.slug === sl
 const otherCars = cars.filter((c) => !featured.includes(c));
 
 const inputClass =
-  "w-full rounded-xl border border-[#cfe0e6] bg-white py-3 pl-11 pr-4 text-[15px] text-[#13292e] outline-hidden transition placeholder:text-[#9aabb0] focus:border-[#185b78] focus:ring-3 focus:ring-[#185b78]/15";
+  "w-full min-h-[48px] rounded-xl border border-[#cfe0e6] bg-white py-3 pl-11 pr-4 text-base text-[#13292e] outline-hidden transition placeholder:text-[#9aabb0] focus:border-[#185b78] focus:ring-3 focus:ring-[#185b78]/15";
 
 function BookPage() {
   const search = Route.useSearch();
@@ -556,58 +556,29 @@ function BookPage() {
                   This car seats {selectedCar.seats}. For {form.passengers} passengers, choose a larger car or we'll arrange an extra vehicle.
                 </p>
               )}
-              <button
-                type="button"
-                onClick={send}
-                disabled={!selectedCar}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#1f8a5b] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(31,138,91,.28)] transition hover:bg-[#25a06a] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none"
-              >
-                <MessageCircle className="h-4 w-4" /> Send booking on WhatsApp
-              </button>
-              <button
-                type="button"
-                onClick={submitWebsiteBooking}
-                disabled={!selectedCar || isSubmitting}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(24,91,120,.22)] transition hover:bg-[#2a91ad] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none"
-              >
-                {isSubmitting ? "Saving booking…" : "Book through website"}
-              </button>
+              <p className="mt-4 rounded-xl bg-[#edf4f5] px-3 py-2.5 text-center text-xs font-medium text-[#185b78]">
+                Tap any vehicle card to review and confirm your booking.
+              </p>
+              {selectedCar && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep(3);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-3.5 text-sm font-bold text-white shadow-[0_12px_28px_rgba(24,91,120,.22)] transition hover:bg-[#2a91ad]"
+                >
+                  Review booking <ArrowRight className="h-4 w-4" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setStep(1)}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#cfe0e6] px-5 py-3 text-sm font-semibold text-[#13292e] transition hover:border-[#185b78]"
               >
-                <ArrowLeft className="h-4 w-4" /> Choose another car
+                <ArrowLeft className="h-4 w-4" /> Edit trip details
               </button>
-              <p className="mt-4 text-center text-xs text-[#7b8d93]">We reply on WhatsApp to confirm availability.</p>
             </aside>
-
-            {selectedCar && (
-              <div className="fixed inset-x-3 bottom-[92px] z-40 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border border-[#185b78]/20 bg-white/95 p-2.5 pl-3 shadow-[0_12px_30px_rgba(19,41,46,.22)] backdrop-blur-md md:bottom-4 lg:hidden">
-                <div className="min-w-0">
-                  <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#7b8d93]">Selected car</div>
-                  <div className="truncate text-xs font-semibold text-[#13292e]">
-                    {selectedCar.brand} {selectedCar.name}
-                  </div>
-                </div>
-                <div className="flex gap-1.5">
-                  <button
-                    type="button"
-                    onClick={submitWebsiteBooking}
-                    className="rounded-full bg-[#185b78] px-3 py-3 text-xs font-bold text-white"
-                  >
-                    Website
-                  </button>
-                  <button
-                    type="button"
-                    onClick={send}
-                    className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#1f8a5b] px-3 py-3 text-xs font-bold text-white"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         ) : (
           <div className="mt-4 rounded-2xl border border-[#185b78]/15 bg-white p-4 shadow-[0_18px_50px_rgba(19,41,46,.08)] sm:mt-6 sm:rounded-3xl sm:p-5 md:p-9">

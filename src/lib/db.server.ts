@@ -4,8 +4,17 @@ import { normalizeEmailList } from "@/lib/booking-types";
 
 const SETTINGS_KEY = "admin_settings";
 
+function getServerEnv(key: string): string | undefined {
+  const fromProcess = typeof process !== "undefined" ? process.env?.[key] : undefined;
+  if (typeof fromProcess === "string" && fromProcess.trim()) return fromProcess.trim();
+  const globalEnv = (globalThis as { __env__?: Record<string, unknown> }).__env__;
+  const fromGlobal = globalEnv?.[key];
+  if (typeof fromGlobal === "string" && fromGlobal.trim()) return fromGlobal.trim();
+  return undefined;
+}
+
 function defaultSettings(): StoredAdminSettings {
-  const envEmails = (process.env["ADMIN_NOTIFICATION_EMAILS"] ?? "")
+  const envEmails = (getServerEnv("ADMIN_NOTIFICATION_EMAILS") ?? "")
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
@@ -21,30 +30,32 @@ function defaultSettings(): StoredAdminSettings {
 }
 
 function getTursoConfig() {
-  const rawUrl = process.env["TURSO_DATABASE_URL"]?.trim();
-  const authToken = process.env["TURSO_AUTH_TOKEN"]?.trim();
+  const rawUrl = getServerEnv("TURSO_DATABASE_URL");
+  const authToken = getServerEnv("TURSO_AUTH_TOKEN");
   if (!rawUrl || !authToken) return null;
   const httpUrl = rawUrl.replace(/^libsql:\/\//i, "https://").replace(/\/$/, "");
   return { httpUrl, authToken };
 }
 
 function getUpstashConfig() {
-  const url = process.env["UPSTASH_REDIS_REST_URL"]?.trim();
-  const token = process.env["UPSTASH_REDIS_REST_TOKEN"]?.trim();
+  const url = getServerEnv("UPSTASH_REDIS_REST_URL") || getServerEnv("KV_REST_API_URL");
+  const token = getServerEnv("UPSTASH_REDIS_REST_TOKEN") || getServerEnv("KV_REST_API_TOKEN");
   if (!url || !token) return null;
   return { url: url.replace(/\/$/, ""), token };
 }
 
 function getMongoConfig() {
-  const url = process.env["MONGODB_DATA_API_URL"]?.trim();
-  const apiKey = process.env["MONGODB_DATA_API_KEY"]?.trim();
-  const dataSource = process.env["MONGODB_DATA_SOURCE"]?.trim();
+  const url = getServerEnv("MONGODB_DATA_API_URL");
+  const apiKey = getServerEnv("MONGODB_DATA_API_KEY");
+  const dataSource = getServerEnv("MONGODB_DATA_SOURCE");
   if (!url || !apiKey || !dataSource) return null;
   return { url: url.replace(/\/$/, ""), apiKey, dataSource };
 }
 
+let localFsUnavailable = false;
+
 function canUseNodeFs(): boolean {
-  return typeof process !== "undefined" && Boolean(process.versions?.node);
+  return !localFsUnavailable && typeof process !== "undefined" && Boolean(process.versions?.node);
 }
 
 export function getDatabaseInfo(): DatabaseInfo {
@@ -52,7 +63,7 @@ export function getDatabaseInfo(): DatabaseInfo {
     return { provider: "turso", label: "Turso Edge SQLite", persistent: true };
   }
   if (getUpstashConfig()) {
-    return { provider: "upstash", label: "Upstash Redis Cloud", persistent: true };
+    return { provider: "upstash", label: "Upstash / Vercel KV Redis", persistent: true };
   }
   if (getMongoConfig()) {
     return { provider: "mongodb", label: "MongoDB Atlas", persistent: true };
@@ -60,7 +71,7 @@ export function getDatabaseInfo(): DatabaseInfo {
   if (canUseNodeFs()) {
     return { provider: "local-file", label: "Local Server Database (.data/limovia-db.json)", persistent: true };
   }
-  return { provider: "memory", label: "Temporary Memory (Add Turso or Upstash for cloud persistence)", persistent: false };
+  return { provider: "memory", label: "Server Memory (Connect Turso or Upstash/Vercel KV for cloud persistence)", persistent: false };
 }
 
 // ---------------------------------------------------------------------------
@@ -242,51 +253,70 @@ function withFileLock<T>(fn: () => Promise<T>): Promise<T> {
 
 async function getLocalDataFilePath(): Promise<string> {
   const path = await import("node:path");
-  const customDir = process.env["LIMOVIA_DATA_DIR"]?.trim();
-  const baseDir = customDir || path.join(process.cwd(), ".data");
-  return path.join(baseDir, "limovia-db.json");
+  const os = await import("node:os");
+  const customDir = getServerEnv("LIMOVIA_DATA_DIR");
+  if (customDir) return path.join(customDir, "limovia-db.json");
+  // On Vercel / read-only serverless environments, /var/task is read-only; use /tmp
+  if (getServerEnv("VERCEL")) {
+    return path.join(os.tmpdir(), "limovia-db.json");
+  }
+  return path.join(process.cwd(), ".data", "limovia-db.json");
+}
+
+function getMemoryDb(): LocalDbShape {
+  if (!memoryDb) memoryDb = { bookings: [], settings: defaultSettings() };
+  return memoryDb;
 }
 
 async function readLocalDb(): Promise<LocalDbShape> {
   if (!canUseNodeFs()) {
-    if (!memoryDb) memoryDb = { bookings: [], settings: defaultSettings() };
-    return memoryDb;
+    return getMemoryDb();
   }
-  const fs = await import("node:fs/promises");
-  const path = await import("node:path");
-  const filePath = await getLocalDataFilePath();
-
   try {
-    const raw = await fs.readFile(filePath, "utf8");
-    const parsed = JSON.parse(raw) as Partial<LocalDbShape>;
-    return {
-      bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
-      settings: { ...defaultSettings(), ...(parsed.settings ?? {}) },
-    };
-  } catch (err) {
-    const code = (err as { code?: string }).code;
-    if (code === "ENOENT") {
-      await fs.mkdir(path.dirname(filePath), { recursive: true });
-      const initial: LocalDbShape = { bookings: [], settings: defaultSettings() };
-      await fs.writeFile(filePath, JSON.stringify(initial, null, 2), "utf8");
-      return initial;
+    const fs = await import("node:fs/promises");
+    const path = await import("node:path");
+    const filePath = await getLocalDataFilePath();
+
+    try {
+      const raw = await fs.readFile(filePath, "utf8");
+      const parsed = JSON.parse(raw) as Partial<LocalDbShape>;
+      return {
+        bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+        settings: { ...defaultSettings(), ...(parsed.settings ?? {}) },
+      };
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      if (code === "ENOENT") {
+        await fs.mkdir(path.dirname(filePath), { recursive: true });
+        const initial: LocalDbShape = { bookings: [], settings: defaultSettings() };
+        await fs.writeFile(filePath, JSON.stringify(initial, null, 2), "utf8");
+        return initial;
+      }
+      throw err;
     }
-    throw err;
+  } catch {
+    // Edge / read-only filesystem fallback (Cloudflare Workers, Vercel read-only mounts)
+    localFsUnavailable = true;
+    return getMemoryDb();
   }
 }
 
 async function writeLocalDb(data: LocalDbShape): Promise<void> {
+  memoryDb = data;
   if (!canUseNodeFs()) {
-    memoryDb = data;
     return;
   }
-  const fs = await import("node:fs/promises");
-  const path = await import("node:path");
-  const filePath = await getLocalDataFilePath();
-  await fs.mkdir(path.dirname(filePath), { recursive: true });
-  const tempPath = `${filePath}.${Date.now()}.tmp`;
-  await fs.writeFile(tempPath, JSON.stringify(data, null, 2), "utf8");
-  await fs.rename(tempPath, filePath);
+  try {
+    const fs = await import("node:fs/promises");
+    const path = await import("node:path");
+    const filePath = await getLocalDataFilePath();
+    await fs.mkdir(path.dirname(filePath), { recursive: true });
+    const tempPath = `${filePath}.${Date.now()}.tmp`;
+    await fs.writeFile(tempPath, JSON.stringify(data, null, 2), "utf8");
+    await fs.rename(tempPath, filePath);
+  } catch {
+    localFsUnavailable = true;
+  }
 }
 
 // ---------------------------------------------------------------------------
