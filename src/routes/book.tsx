@@ -643,8 +643,8 @@ function BookPage() {
                           : `Seats ${car.seats} — we will arrange an extra vehicle if needed`}
                       </div>
 
-                      {/* Price & Discount */}
-                      <div className="mt-4 flex items-end justify-between border-t border-[#e8eff2] pt-4">
+                      {/* Included Perks Toggle */}
+                      <div className="mt-4 border-t border-[#e8eff2] pt-4">
                         <button
                           type="button"
                           onClick={(e) => {
@@ -658,20 +658,6 @@ function BookPage() {
                             className={`h-4 w-4 transition-transform ${isExpanded ? "" : "rotate-180"}`}
                           />
                         </button>
-
-                        <div className="text-right">
-                          <div className="flex items-center justify-end gap-2 text-xs">
-                            <span className="rounded-full bg-[#dff3e7] px-2.5 py-0.5 font-bold text-[#1f8a5b]">
-                              Save {quote.discountPercent}%
-                            </span>
-                            <span className="text-[#9aabb0] line-through">AED {quote.originalAed}</span>
-                          </div>
-                          <div className="mt-1 text-2xl font-extrabold text-[#b91c1c]">
-                            <span className="mr-1 text-xs font-bold text-[#13292e]">AED</span>
-                            {quote.priceAed}
-                          </div>
-                          <div className="text-[11px] text-[#7b8d93]">Includes all fees &amp; chauffeur</div>
-                        </div>
                       </div>
 
                       {/* Included Perks */}
@@ -697,10 +683,6 @@ function BookPage() {
 
                       {/* Card Footer Action */}
                       <div className="mt-auto border-t border-[#e8eff2] pt-4">
-                        <div className="mb-3 flex items-center justify-between text-sm">
-                          <span className="text-[#68777b]">Chauffeur &amp; taxes included</span>
-                          <span className="font-bold text-[#13292e]">AED {quote.priceAed}</span>
-                        </div>
                         <button
                           type="button"
                           onClick={(e) => {
@@ -746,12 +728,9 @@ function BookPage() {
                 <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#b88424]">Final Review</div>
                 <h2 className="mt-1 text-2xl font-bold text-[#13292e]">Confirm all booking details</h2>
               </div>
-              {selectedQuote && (
-                <div className="text-right">
-                  <div className="text-xs text-[#7b8d93]">Estimated Fare</div>
-                  <div className="text-2xl font-extrabold text-[#185b78]">AED {selectedQuote.priceAed}</div>
-                </div>
-              )}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dff3e7] px-3.5 py-1.5 text-xs font-bold text-[#1f8a5b]">
+                <ShieldCheck className="h-4 w-4" /> Free 24h cancellation
+              </span>
             </div>
 
             {selectedCar && (
