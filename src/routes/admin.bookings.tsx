@@ -595,7 +595,7 @@ function AdminBookingsPortal() {
 
   return (
     <section className="min-h-screen bg-[#f4f7f8] px-4 pb-28 pt-32 md:px-8 md:pt-40">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-7xl">
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -799,185 +799,175 @@ function AdminBookingsPortal() {
                 No bookings match this filter yet.
               </div>
             ) : (
-              <div className="mt-6 grid gap-4">
-                {filteredBookings.map((booking) => {
-                  const draft = getDraftFor(booking);
-                  const isBusy = busyId === booking.id;
-                  const lastLog = booking.emailLogs?.[0];
-                  return (
-                    <article
-                      key={booking.id}
-                      className="rounded-3xl border border-[#185b78]/15 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(24,91,120,.5)] md:p-6"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[#b88424]">
-                            <span className="font-mono">{booking.id}</span>
-                            <span>·</span>
-                            <span>PIN: {booking.trackingCode}</span>
-                            <span>·</span>
-                            <span>{booking.source === "whatsapp" ? "WhatsApp + DB" : "Website"}</span>
-                            <span>·</span>
-                            <span>{new Date(booking.createdAt).toLocaleString()}</span>
+              <div className="mt-6 overflow-hidden rounded-3xl border border-[#185b78]/15 bg-white shadow-[0_12px_34px_-22px_rgba(24,91,120,.45)]">
+                {/* Desktop Horizontal Column Headers */}
+                <div className="hidden border-b border-[#e5eef1] bg-[#f7fafb] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[#60757c] lg:grid lg:grid-cols-[185px_190px_195px_minmax(0,1fr)_240px] lg:items-center lg:gap-4">
+                  <div>Booking &amp; Status</div>
+                  <div>Customer</div>
+                  <div>Vehicle &amp; Service</div>
+                  <div>Route &amp; Schedule</div>
+                  <div className="text-right">Actions</div>
+                </div>
+
+                <div className="divide-y divide-[#e5eef1]">
+                  {filteredBookings.map((booking) => {
+                    const draft = getDraftFor(booking);
+                    const isBusy = busyId === booking.id;
+                    const lastLog = booking.emailLogs?.[0];
+                    return (
+                      <article key={booking.id} className="p-4 transition hover:bg-[#fafcfd] md:p-5">
+                        {/* Main Horizontal Row */}
+                        <div className="grid gap-4 lg:grid-cols-[185px_190px_195px_minmax(0,1fr)_240px] lg:items-center">
+                          {/* Column 1: ID, PIN, Status */}
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-sm font-bold text-[#13292e]">{booking.id}</span>
+                              <span
+                                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                  booking.status === "Confirmed"
+                                    ? "bg-[#dff3e7] text-[#1f8a5b]"
+                                    : booking.status === "Cancelled"
+                                      ? "bg-[#fde8e8] text-[#b91c1c]"
+                                      : booking.status === "Called"
+                                        ? "bg-[#e3eff7] text-[#185b78]"
+                                        : "bg-[#fbf4e4] text-[#8a6316]"
+                                }`}
+                              >
+                                {bookingStatusLabel(booking.status)}
+                              </span>
+                            </div>
+                            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#b88424]">
+                              <span className="font-mono">PIN: {booking.trackingCode}</span>
+                              <span>·</span>
+                              <span>{booking.source === "whatsapp" ? "WhatsApp" : "Website"}</span>
+                            </div>
+                            <div className="mt-0.5 text-[11px] text-[#7b8d93]">
+                              {new Date(booking.createdAt).toLocaleString()}
+                            </div>
                           </div>
-                          <h2 className="mt-1 text-xl font-bold text-[#13292e]">{booking.fullName}</h2>
-                          <div className="mt-0.5 text-sm text-[#68777b]">
-                            {booking.car} ({booking.category}) · {booking.service}
+
+                          {/* Column 2: Customer */}
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-bold text-[#13292e]">{booking.fullName}</div>
+                            <a
+                              href={`tel:${booking.phone}`}
+                              className="mt-0.5 block truncate text-xs font-semibold text-[#185b78] hover:underline"
+                            >
+                              {booking.phone}
+                            </a>
+                            <div className="mt-0.5 truncate text-xs text-[#68777b]">{booking.email}</div>
+                          </div>
+
+                          {/* Column 3: Vehicle & Service */}
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-bold text-[#13292e]">{booking.car}</div>
+                            <div className="mt-0.5 truncate text-xs font-medium text-[#185b78]">{booking.service}</div>
+                            <div className="mt-0.5 text-xs text-[#7b8d93]">
+                              {booking.passengers} pax · {booking.luggage} bags
+                              {booking.flight ? ` · ${booking.flight}` : ""}
+                            </div>
+                          </div>
+
+                          {/* Column 4: Route & Schedule */}
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-[#13292e]">
+                              <span className="text-[#185b78]">{booking.pickup}</span>
+                              <span className="mx-1.5 text-[#b88424]">→</span>
+                              <span>{booking.dropoff}</span>
+                            </div>
+                            <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#edf4f5] px-2.5 py-0.5 text-xs font-bold text-[#13292e]">
+                              {booking.date} · {booking.time}
+                            </div>
+                            {booking.notes && (
+                              <div className="mt-1 truncate text-xs text-[#53666d]" title={booking.notes}>
+                                Note: {booking.notes}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Column 5: Actions */}
+                          <div className="flex flex-wrap items-center gap-1.5 lg:justify-end">
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => void handleStatusUpdate(booking, "Confirmed")}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#1f8a5b] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#19724b] disabled:opacity-50"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              {booking.status === "Confirmed" ? "Save" : "Approve"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => void handleStatusUpdate(booking, "Called")}
+                              className="inline-flex items-center gap-1 rounded-full border border-[#185b78]/25 px-3 py-2 text-xs font-bold text-[#185b78] hover:border-[#185b78] disabled:opacity-50"
+                            >
+                              <Clock3 className="h-3.5 w-3.5" /> Called
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openEmailModal(booking)}
+                              className="inline-flex items-center gap-1 rounded-full border border-[#b88424]/40 bg-[#fbf4e4]/70 px-3 py-2 text-xs font-bold text-[#7a5a14] hover:border-[#b88424]"
+                            >
+                              <Mail className="h-3.5 w-3.5" /> Email
+                            </button>
+                            <a
+                              href={`tel:${booking.phone}`}
+                              aria-label={`Call ${booking.fullName}`}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#185b78] px-3 py-2 text-xs font-bold text-white"
+                            >
+                              <Phone className="h-3.5 w-3.5" /> Call
+                            </a>
+                            {booking.status !== "Cancelled" && (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => void handleStatusUpdate(booking, "Cancelled")}
+                                aria-label="Cancel booking"
+                                className="inline-flex items-center gap-1 rounded-full border border-amber-300 px-2.5 py-2 text-xs font-bold text-amber-800 disabled:opacity-50"
+                              >
+                                <XCircle className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => setDeleteTarget(booking)}
+                              aria-label="Delete booking"
+                              className="inline-flex items-center gap-1 rounded-full border border-red-200 px-2.5 py-2 text-xs font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
                           </div>
                         </div>
 
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold ${
-                            booking.status === "Confirmed"
-                              ? "bg-[#dff3e7] text-[#1f8a5b]"
-                              : booking.status === "Cancelled"
-                                ? "bg-[#fde8e8] text-[#b91c1c]"
-                                : booking.status === "Called"
-                                  ? "bg-[#e3eff7] text-[#185b78]"
-                                  : "bg-[#fbf4e4] text-[#8a6316]"
-                          }`}
-                        >
-                          {bookingStatusLabel(booking.status)}
-                        </span>
-                      </div>
-
-                      <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-                        <div>
-                          <dt className="text-xs text-[#7b8d93]">Phone / WhatsApp</dt>
-                          <dd className="mt-0.5 font-semibold text-[#13292e]">{booking.phone}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs text-[#7b8d93]">Customer Email</dt>
-                          <dd className="mt-0.5 break-all font-semibold text-[#13292e]">{booking.email}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs text-[#7b8d93]">Pickup</dt>
-                          <dd className="mt-0.5 font-semibold text-[#13292e]">{booking.pickup}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs text-[#7b8d93]">Drop-off</dt>
-                          <dd className="mt-0.5 font-semibold text-[#13292e]">{booking.dropoff}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs text-[#7b8d93]">Date &amp; Time</dt>
-                          <dd className="mt-0.5 font-semibold text-[#13292e]">
-                            {booking.date} · {booking.time}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs text-[#7b8d93]">Passengers / Luggage</dt>
-                          <dd className="mt-0.5 font-semibold text-[#13292e]">
-                            {booking.passengers} / {booking.luggage}
-                          </dd>
-                        </div>
-                        {booking.flight && (
-                          <div>
-                            <dt className="text-xs text-[#7b8d93]">Flight</dt>
-                            <dd className="mt-0.5 font-semibold text-[#13292e]">{booking.flight}</dd>
-                          </div>
-                        )}
-                        {booking.notes && (
-                          <div className="sm:col-span-2">
-                            <dt className="text-xs text-[#7b8d93]">Customer Notes</dt>
-                            <dd className="mt-0.5 font-semibold text-[#13292e]">{booking.notes}</dd>
-                          </div>
-                        )}
-                      </dl>
-
-                      {/* Dispatch & Customer Tracker Note Inputs */}
-                      <div className="mt-4 grid gap-3 rounded-2xl bg-[#f7f9fa] p-3.5 sm:grid-cols-2">
-                        <label className="block">
-                          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#53666d]">
-                            Chauffeur / Vehicle Dispatch (visible on tracker)
-                          </span>
+                        {/* Secondary Horizontal Dispatch & Email Log Strip */}
+                        <div className="mt-3 grid gap-2 rounded-2xl bg-[#f7f9fa] p-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] lg:items-center">
                           <input
                             value={draft.chauffeurInfo}
                             onChange={(e) => setDraftField(booking.id, "chauffeurInfo", e.target.value, booking)}
-                            placeholder="e.g. Chauffeur Ahmed · +971 50 ... · Plate DXB-1234"
-                            className="mt-1 w-full rounded-xl border border-[#cfe0e6] bg-white px-3 py-2 text-xs text-[#13292e] outline-none focus:border-[#185b78]"
+                            placeholder="Chauffeur / Plate (visible on tracker)"
+                            className="w-full rounded-xl border border-[#cfe0e6] bg-white px-3 py-1.5 text-xs text-[#13292e] outline-none focus:border-[#185b78]"
                           />
-                        </label>
-                        <label className="block">
-                          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#53666d]">
-                            Confirmation / Status Note
-                          </span>
                           <input
                             value={draft.adminNote}
                             onChange={(e) => setDraftField(booking.id, "adminNote", e.target.value, booking)}
-                            placeholder="e.g. Meet & greet at Terminal 3 Arrivals Gate"
-                            className="mt-1 w-full rounded-xl border border-[#cfe0e6] bg-white px-3 py-2 text-xs text-[#13292e] outline-none focus:border-[#185b78]"
+                            placeholder="Confirmation / Meet & greet note"
+                            className="w-full rounded-xl border border-[#cfe0e6] bg-white px-3 py-1.5 text-xs text-[#13292e] outline-none focus:border-[#185b78]"
                           />
-                        </label>
-                      </div>
-
-                      {lastLog && (
-                        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#53666d]">
-                          <MailCheck className="h-3.5 w-3.5 text-[#185b78]" />
-                          <span>
-                            Last email ({lastLog.status} via {lastLog.provider}): {lastLog.to.join(", ")} ·{" "}
-                            {new Date(lastLog.sentAt).toLocaleString()}
-                          </span>
+                          <div className="flex items-center gap-1.5 text-[11px] text-[#5c6f75]">
+                            <MailCheck className="h-3.5 w-3.5 shrink-0 text-[#185b78]" />
+                            <span className="truncate">
+                              {lastLog
+                                ? `Email ${lastLog.status} (${lastLog.provider})`
+                                : "No email sent yet"}
+                            </span>
+                          </div>
                         </div>
-                      )}
-
-                      <div className="mt-5 flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => void handleStatusUpdate(booking, "Confirmed")}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#1f8a5b] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#19724b] disabled:opacity-50"
-                        >
-                          <CheckCircle2 className="h-4 w-4" />{" "}
-                          {booking.status === "Confirmed" ? "Update Approved Note" : "Approve Booking"}
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => void handleStatusUpdate(booking, "Called")}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#185b78]/25 px-4 py-2.5 text-xs font-bold text-[#185b78] hover:border-[#185b78] disabled:opacity-50"
-                        >
-                          <Clock3 className="h-4 w-4" /> Mark Called
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => openEmailModal(booking)}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#b88424]/40 bg-[#fbf4e4]/60 px-4 py-2.5 text-xs font-bold text-[#7a5a14] hover:border-[#b88424]"
-                        >
-                          <Mail className="h-4 w-4" /> Send via Email
-                        </button>
-
-                        <a
-                          href={`tel:${booking.phone}`}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#185b78] px-4 py-2.5 text-xs font-bold text-white"
-                        >
-                          <Phone className="h-4 w-4" /> Call
-                        </a>
-
-                        {booking.status !== "Cancelled" && (
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => void handleStatusUpdate(booking, "Cancelled")}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 px-4 py-2.5 text-xs font-bold text-amber-800 disabled:opacity-50"
-                          >
-                            <XCircle className="h-4 w-4" /> Cancel
-                          </button>
-                        )}
-
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => setDeleteTarget(booking)}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-red-200 px-4 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
-                        >
-                          <Trash2 className="h-4 w-4" /> Delete
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
+                      </article>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </>

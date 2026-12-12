@@ -6,16 +6,23 @@ import {
   Briefcase,
   CalendarDays,
   Check,
+  ChevronUp,
   Clock,
   Copy,
+  Droplets,
   MapPin,
   MessageCircle,
   Minus,
+  Music2,
   Navigation,
   Plane,
   Plus,
   SearchCheck,
+  ShieldCheck,
+  Usb,
+  UserCheck,
   Users,
+  Wifi,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cars, type Car } from "@/lib/cars";
@@ -26,6 +33,7 @@ import {
   SERVICES,
   bookingWhatsAppUrl,
   buildBookingMessage,
+  getCarBookingQuote,
   tripSchema,
   type Trip,
 } from "@/lib/booking";
@@ -43,7 +51,7 @@ export const Route = createFileRoute("/book")({
     buildPageMeta({
       title: "Book a Chauffeur in Dubai & Abu Dhabi",
       description:
-        "Tell us your pickup, drop-off, passengers and luggage, choose your car and send your LIMOVIA Tourism booking on WhatsApp.",
+        "Tell us your pickup, drop-off, passengers and luggage, choose your car and confirm your LIMOVIA Tourism booking.",
       path: "/book",
     }),
   component: BookPage,
@@ -59,14 +67,23 @@ const otherCars = cars.filter((c) => !featured.includes(c));
 const inputClass =
   "w-full min-h-[48px] rounded-xl border border-[#cfe0e6] bg-white py-3 pl-11 pr-4 text-base text-[#13292e] outline-hidden transition placeholder:text-[#9aabb0] focus:border-[#185b78] focus:ring-3 focus:ring-[#185b78]/15";
 
+const PERK_ICONS: Record<string, React.ReactNode> = {
+  "Meet & Greet": <UserCheck className="h-3.5 w-3.5 text-[#1f8a5b]" />,
+  WiFi: <Wifi className="h-3.5 w-3.5 text-[#185b78]" />,
+  "Bottled water": <Droplets className="h-3.5 w-3.5 text-[#185b78]" />,
+  "Premium audio": <Music2 className="h-3.5 w-3.5 text-[#185b78]" />,
+  "USB chargers": <Usb className="h-3.5 w-3.5 text-[#185b78]" />,
+};
+
 function BookPage() {
   const search = Route.useSearch();
   const { lang } = useLanguage();
   const preselected = cars.find((c) => c.slug === search.car);
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [carSlug, setCarSlug] = useState<string | undefined>(preselected?.slug);
+  const [carSlug, setCarSlug] = useState<string | undefined>(preselected?.slug ?? featured[0]?.slug);
   const [showAll, setShowAll] = useState(Boolean(preselected && !featured.includes(preselected)));
+  const [expandedIncluded, setExpandedIncluded] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<FieldErrors>({});
   const [today, setToday] = useState("");
   const [successBooking, setSuccessBooking] = useState<{ id: string; trackingCode: string } | null>(null);
@@ -92,6 +109,28 @@ function BookPage() {
     setToday(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
   }, []);
 
+  const selectedCar = useMemo(() => cars.find((c) => c.slug === carSlug), [carSlug]);
+  const visibleCars = showAll ? [...featured, ...otherCars] : featured;
+  const selectedQuote = useMemo(
+    () => (selectedCar ? getCarBookingQuote(selectedCar, form.service) : null),
+    [selectedCar, form.service],
+  );
+
+  // Allow pressing Enter in Step 2 to advance to Review when a car is selected
+  useEffect(() => {
+    if (step !== 2 || !selectedCar) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Enter") return;
+      const tag = (event.target as HTMLElement | null)?.tagName;
+      if (tag === "BUTTON" || tag === "A" || tag === "INPUT" || tag === "TEXTAREA") return;
+      event.preventDefault();
+      setStep(3);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [step, selectedCar]);
+
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
     setErrors((e) => {
@@ -100,9 +139,6 @@ function BookPage() {
       return rest;
     });
   };
-
-  const selectedCar = useMemo(() => cars.find((c) => c.slug === carSlug), [carSlug]);
-  const visibleCars = showAll ? [...featured, ...otherCars] : featured;
 
   const validate = (): Trip | null => {
     const result = tripSchema.safeParse(form);
@@ -163,7 +199,10 @@ function BookPage() {
     void createServerBooking({ data: payload })
       .then((res) => {
         try {
-          const saved = JSON.parse(localStorage.getItem("limovia-my-bookings") || "[]") as Array<{ id: string; trackingCode: string }>;
+          const saved = JSON.parse(localStorage.getItem("limovia-my-bookings") || "[]") as Array<{
+            id: string;
+            trackingCode: string;
+          }>;
           localStorage.setItem(
             "limovia-my-bookings",
             JSON.stringify([{ id: res.id, trackingCode: res.trackingCode, createdAt: res.createdAt }, ...saved].slice(0, 20)),
@@ -177,7 +216,7 @@ function BookPage() {
     const url = bookingWhatsAppUrl(buildBookingMessage(trip, selectedCar, lang.toUpperCase()));
     trackWhatsApp("booking_form");
     window.open(url, "_blank", "noopener,noreferrer");
-    toast.success("Booking saved to queue and WhatsApp opened.");
+    toast.success("Booking saved and WhatsApp opened.");
   };
 
   const submitWebsiteBooking = async () => {
@@ -258,7 +297,7 @@ function BookPage() {
       phone: "",
       notes: "",
     });
-    setCarSlug(preselected?.slug);
+    setCarSlug(preselected?.slug ?? featured[0]?.slug);
     setErrors({});
     setStep(1);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -267,28 +306,39 @@ function BookPage() {
   return (
     <div className="min-h-screen bg-[#f4f7f8] px-4 pb-32 pt-32 md:px-8 md:pt-40">
       <div className="mx-auto max-w-5xl">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium text-[#185b78] hover:underline">
-          <ArrowLeft className="h-4 w-4" /> Back to home
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium text-[#185b78] hover:underline">
+            <ArrowLeft className="h-4 w-4" /> Back to home
+          </Link>
+          {step > 1 && (
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="rounded-full border border-[#185b78]/20 bg-white px-4 py-1.5 text-xs font-semibold text-[#185b78] shadow-xs"
+            >
+              {form.service} · {form.date} · {form.time} · {form.passengers} pax (Edit)
+            </button>
+          )}
+        </div>
 
         <div className="mt-5">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#b88424]">Book your chauffeur</p>
           <h1 className="mt-2 text-3xl text-[#13292e] md:text-[2.6rem]">
-            {step === 1 ? "Tell us about your trip" : step === 2 ? "Choose your car" : "Review your booking"}
+            {step === 1 ? "Tell us about your trip" : step === 2 ? "Choose your vehicle" : "Review & confirm booking"}
           </h1>
         </div>
 
         <ol className="mt-6 grid grid-cols-3 gap-2 sm:gap-3" aria-label="Booking steps">
-          {(["Trip details", "Choose your car", "Review booking"] as const).map((label, i) => {
-            const n = i + 1;
+          {(["Trip details", "Choose vehicle", "Review & book"] as const).map((label, i) => {
+            const n = (i + 1) as 1 | 2 | 3;
             const active = step === n;
             const done = step > n;
             return (
               <li
                 key={label}
                 aria-current={active ? "step" : undefined}
-                className={`flex min-w-0 items-center gap-3 rounded-2xl border px-3 py-3 sm:px-4 ${
-                  active ? "border-[#185b78] bg-white shadow-[0_8px_24px_rgba(24,91,120,.12)]" : "border-[#185b78]/15 bg-white/60"
+                className={`flex min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-3 sm:px-4 ${
+                  active ? "border-[#185b78] bg-white shadow-[0_8px_24px_rgba(24,91,120,.12)]" : "border-[#185b78]/15 bg-white/70"
                 }`}
               >
                 <span
@@ -300,7 +350,7 @@ function BookPage() {
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#7b8d93]">Step {n}</span>
-                  <span className="block truncate text-sm font-semibold text-[#13292e]">{label}</span>
+                  <span className="block truncate text-xs font-semibold text-[#13292e] sm:text-sm">{label}</span>
                 </span>
               </li>
             );
@@ -308,351 +358,520 @@ function BookPage() {
         </ol>
 
         {step === 1 ? (
-          <form onSubmit={goNext} noValidate className="mt-4 rounded-2xl border border-[#185b78]/15 bg-white p-4 shadow-[0_18px_50px_rgba(19,41,46,.08)] sm:mt-6 sm:rounded-3xl sm:p-5 md:p-9">
-            {selectedCar ? (
-              <div className="mb-6 flex items-center gap-4 rounded-2xl border border-[#185b78]/15 bg-[#edf4f5] p-3">
-                <img src={selectedCar.image} alt={`${selectedCar.brand} ${selectedCar.name}`} className="h-16 w-24 shrink-0 rounded-xl object-cover" />
+          <form
+            onSubmit={goNext}
+            noValidate
+            className="mt-5 space-y-6 rounded-3xl border border-[#185b78]/15 bg-white p-4 shadow-[0_18px_50px_rgba(19,41,46,.08)] sm:p-6 md:p-9"
+          >
+            {preselected && (
+              <div className="flex items-center gap-4 rounded-2xl border border-[#185b78]/15 bg-[#edf4f5] p-3">
+                <img
+                  src={preselected.image}
+                  alt={`${preselected.brand} ${preselected.name}`}
+                  className="h-16 w-24 shrink-0 rounded-xl object-cover"
+                />
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#185b78]">You selected</div>
+                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#185b78]">Pre-selected car</div>
                   <div className="truncate font-semibold text-[#13292e]">
-                    {selectedCar.brand} {selectedCar.name}
+                    {preselected.brand} {preselected.name}
                   </div>
-                  <div className="text-xs text-[#53666d]">{selectedCar.category} · {selectedCar.seats} seats</div>
+                  <div className="text-xs text-[#53666d]">
+                    {preselected.category} · {preselected.seats} seats
+                  </div>
                 </div>
               </div>
-            ) : preselected ? (
-              <div className="mb-6 flex items-center gap-4 rounded-2xl border border-[#185b78]/15 bg-[#edf4f5] p-3">
-                <img src={preselected.image} alt={`${preselected.brand} ${preselected.name}`} className="h-16 w-24 shrink-0 rounded-xl object-cover" />
-                <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#185b78]">You selected</div>
-                  <div className="truncate font-semibold text-[#13292e]">{preselected.brand} {preselected.name}</div>
+            )}
+
+            {/* Section 1: Service & Route */}
+            <div className="rounded-2xl border border-[#e5eef1] bg-[#f9fbfb] p-4 sm:p-5">
+              <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#185b78]">1. Service &amp; Route</div>
+              <fieldset className="mt-3">
+                <legend className="sr-only">Service</legend>
+                <div className="flex flex-wrap gap-2">
+                  {SERVICES.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      aria-pressed={form.service === s}
+                      onClick={() => set("service", s)}
+                      className={`rounded-full border px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
+                        form.service === s
+                          ? "border-[#185b78] bg-[#185b78] text-white shadow-xs"
+                          : "border-[#cfe0e6] bg-white text-[#13292e] hover:border-[#185b78]"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
                 </div>
-              </div>
-            ) : null}
+              </fieldset>
 
-            <fieldset>
-              <legend className="text-xs font-bold uppercase tracking-[0.18em] text-[#53666d]">Service</legend>
-              <input type="hidden" name="service" value={form.service} />
-              <div className="mt-3 flex flex-wrap gap-2">
-                {SERVICES.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    aria-pressed={form.service === s}
-                    onClick={() => set("service", s)}
-                    className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                      form.service === s
-                        ? "border-[#185b78] bg-[#185b78] text-white"
-                        : "border-[#cfe0e6] bg-white text-[#13292e] hover:border-[#185b78]"
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <Field label="Pickup location" error={errors.pickup} icon={<MapPin className="h-4 w-4" />}>
+                  <input
+                    name="pickup"
+                    required
+                    value={form.pickup}
+                    onChange={(e) => set("pickup", e.target.value)}
+                    placeholder="DXB Airport Terminal 3"
+                    maxLength={160}
+                    autoComplete="off"
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label="Drop-off location" error={errors.dropoff} icon={<Navigation className="h-4 w-4" />}>
+                  <input
+                    name="dropoff"
+                    required
+                    value={form.dropoff}
+                    onChange={(e) => set("dropoff", e.target.value)}
+                    placeholder="Palm Jumeirah / Abu Dhabi"
+                    maxLength={160}
+                    autoComplete="off"
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label="Date" error={errors.date} icon={<CalendarDays className="h-4 w-4" />}>
+                  <input
+                    name="date"
+                    type="date"
+                    required
+                    min={today || undefined}
+                    value={form.date}
+                    onChange={(e) => set("date", e.target.value)}
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label="Pickup time" error={errors.time} icon={<Clock className="h-4 w-4" />}>
+                  <input
+                    name="time"
+                    type="time"
+                    required
+                    value={form.time}
+                    onChange={(e) => set("time", e.target.value)}
+                    className={inputClass}
+                  />
+                </Field>
               </div>
-            </fieldset>
-
-            <div className="mt-7 grid gap-5 md:grid-cols-2">
-              <Field label="Pickup location" error={errors.pickup} icon={<MapPin className="h-4 w-4" />}>
-                <input
-                  name="pickup"
-                  required
-                  value={form.pickup}
-                  onChange={(e) => set("pickup", e.target.value)}
-                  placeholder="DXB Airport Terminal 3"
-                  maxLength={160}
-                  autoComplete="off"
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Drop-off location" error={errors.dropoff} icon={<Navigation className="h-4 w-4" />}>
-                <input
-                  name="dropoff"
-                  required
-                  value={form.dropoff}
-                  onChange={(e) => set("dropoff", e.target.value)}
-                  placeholder="Palm Jumeirah / Abu Dhabi"
-                  maxLength={160}
-                  autoComplete="off"
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Date" error={errors.date} icon={<CalendarDays className="h-4 w-4" />}>
-                <input name="date" type="date" required min={today || undefined} value={form.date} onChange={(e) => set("date", e.target.value)} className={inputClass} />
-              </Field>
-              <Field label="Pickup time" error={errors.time} icon={<Clock className="h-4 w-4" />}>
-                <input name="time" type="time" required value={form.time} onChange={(e) => set("time", e.target.value)} className={inputClass} />
-              </Field>
             </div>
 
-            <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <Counter
-                label="Passengers"
-                icon={<Users className="h-4 w-4" />}
-                value={form.passengers}
-                min={1}
-                max={MAX_PASSENGERS}
-                onChange={(v) => set("passengers", v)}
-              />
-              <Counter
-                label="Luggage"
-                hint="Suitcases and large bags"
-                icon={<Briefcase className="h-4 w-4" />}
-                value={form.luggage}
-                min={0}
-                max={MAX_LUGGAGE}
-                onChange={(v) => set("luggage", v)}
-              />
+            {/* Section 2: Capacity & Flight */}
+            <div className="rounded-2xl border border-[#e5eef1] bg-[#f9fbfb] p-4 sm:p-5">
+              <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#185b78]">
+                2. Passengers, Luggage &amp; Flight
+              </div>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <Counter
+                  label="Passengers"
+                  icon={<Users className="h-4 w-4" />}
+                  value={form.passengers}
+                  min={1}
+                  max={MAX_PASSENGERS}
+                  onChange={(v) => set("passengers", v)}
+                />
+                <Counter
+                  label="Luggage"
+                  hint="Suitcases and large bags"
+                  icon={<Briefcase className="h-4 w-4" />}
+                  value={form.luggage}
+                  min={0}
+                  max={MAX_LUGGAGE}
+                  onChange={(v) => set("luggage", v)}
+                />
+              </div>
+              <div className="mt-4">
+                <Field label="Flight number" optional error={errors.flight} icon={<Plane className="h-4 w-4" />}>
+                  <input
+                    name="flight"
+                    value={form.flight}
+                    onChange={(e) => set("flight", e.target.value)}
+                    placeholder="EK203 (for automatic flight tracking)"
+                    maxLength={20}
+                    autoComplete="off"
+                    className={inputClass}
+                  />
+                </Field>
+              </div>
             </div>
 
-            <div className="mt-5 grid gap-5 md:grid-cols-2">
-              <Field label="Full name" error={errors.fullName}>
-                <input
-                  name="name"
-                  required
-                  value={form.fullName}
-                  onChange={(e) => set("fullName", e.target.value)}
-                  placeholder="Your name"
-                  maxLength={80}
-                  autoComplete="name"
-                  className={`${inputClass} !pl-4`}
-                />
-              </Field>
-              <Field label="Email" error={errors.email}>
-                <input
-                  name="email"
-                  type="email"
-                  required
-                  value={form.email}
-                  onChange={(e) => set("email", e.target.value)}
-                  placeholder="you@example.com"
-                  maxLength={120}
-                  autoComplete="email"
-                  className={`${inputClass} !pl-4`}
-                />
-              </Field>
-              <Field label="Phone / WhatsApp" error={errors.phone}>
-                <input
-                  name="phone"
-                  type="tel"
-                  required
-                  value={form.phone}
-                  onChange={(e) => set("phone", e.target.value)}
-                  placeholder="+971 50 000 0000"
-                  maxLength={20}
-                  autoComplete="tel"
-                  className={`${inputClass} !pl-4`}
-                />
-              </Field>
-              <Field label="Flight number" optional error={errors.flight} icon={<Plane className="h-4 w-4" />}>
-                <input
-                  name="flight"
-                  value={form.flight}
-                  onChange={(e) => set("flight", e.target.value)}
-                  placeholder="EK203"
-                  maxLength={20}
-                  autoComplete="off"
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Special requests" optional error={errors.notes}>
-                <input
-                  name="notes"
-                  value={form.notes}
-                  onChange={(e) => set("notes", e.target.value)}
-                  placeholder="Child seat, extra stop, meet & greet"
-                  maxLength={400}
-                  autoComplete="off"
-                  className={`${inputClass} !pl-4`}
-                />
-              </Field>
+            {/* Section 3: Passenger Contact */}
+            <div className="rounded-2xl border border-[#e5eef1] bg-[#f9fbfb] p-4 sm:p-5">
+              <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#185b78]">3. Contact Details</div>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <Field label="Full name" error={errors.fullName}>
+                  <input
+                    name="name"
+                    required
+                    value={form.fullName}
+                    onChange={(e) => set("fullName", e.target.value)}
+                    placeholder="Your full name"
+                    maxLength={80}
+                    autoComplete="name"
+                    className={`${inputClass} !pl-4`}
+                  />
+                </Field>
+                <Field label="Email" error={errors.email}>
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={(e) => set("email", e.target.value)}
+                    placeholder="you@example.com"
+                    maxLength={120}
+                    autoComplete="email"
+                    className={`${inputClass} !pl-4`}
+                  />
+                </Field>
+                <Field label="Phone / WhatsApp" error={errors.phone}>
+                  <input
+                    name="phone"
+                    type="tel"
+                    required
+                    value={form.phone}
+                    onChange={(e) => set("phone", e.target.value)}
+                    placeholder="+971 50 000 0000"
+                    maxLength={20}
+                    autoComplete="tel"
+                    className={`${inputClass} !pl-4`}
+                  />
+                </Field>
+                <Field label="Special requests" optional error={errors.notes}>
+                  <input
+                    name="notes"
+                    value={form.notes}
+                    onChange={(e) => set("notes", e.target.value)}
+                    placeholder="Child seat, extra stop, meet & greet"
+                    maxLength={400}
+                    autoComplete="off"
+                    className={`${inputClass} !pl-4`}
+                  />
+                </Field>
+              </div>
             </div>
 
             <button
               type="submit"
-              className="mt-8 flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-6 py-4 text-sm font-bold uppercase tracking-[0.16em] text-white shadow-[0_12px_28px_rgba(24,91,120,.28)] transition hover:bg-[#2a91ad]"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-6 py-4 text-sm font-bold uppercase tracking-[0.16em] text-white shadow-[0_12px_28px_rgba(24,91,120,.28)] transition hover:bg-[#2a91ad]"
             >
-              Next: choose your car <ArrowRight className="h-4 w-4" />
+              Next: Choose your car <ArrowRight className="h-4 w-4" />
             </button>
           </form>
         ) : step === 2 ? (
-          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <div>
-              <div role="radiogroup" aria-label="Choose your car" className="grid gap-4 sm:grid-cols-2">
-                {visibleCars.map((car) => {
-                  const selected = car.slug === carSlug;
-                  return (
-                    <button
-                      key={car.slug}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => {
+          <div className="mt-6">
+            <div role="radiogroup" aria-label="Choose your vehicle" className="grid gap-5 md:grid-cols-2">
+              {visibleCars.map((car) => {
+                const selected = car.slug === carSlug;
+                const quote = getCarBookingQuote(car, form.service);
+                const fits = form.passengers <= car.seats;
+                const isExpanded = expandedIncluded[car.slug] ?? true;
+
+                return (
+                  <div
+                    key={car.slug}
+                    role="radio"
+                    aria-checked={selected}
+                    tabIndex={0}
+                    onClick={() => setCarSlug(car.slug)}
+                    onKeyDown={(e) => {
+                      if (e.key === " ") {
+                        e.preventDefault();
+                        setCarSlug(car.slug);
+                      } else if (e.key === "Enter") {
+                        e.preventDefault();
                         setCarSlug(car.slug);
                         setStep(3);
                         window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
-                      className={`group relative overflow-hidden rounded-2xl border bg-white text-left transition ${
-                        selected
-                          ? "border-[#185b78] shadow-[0_14px_32px_rgba(24,91,120,.22)] ring-3 ring-[#185b78]/20"
-                          : "border-[#185b78]/15 shadow-[0_6px_18px_rgba(19,41,46,.06)] hover:border-[#185b78]/50"
-                      }`}
-                    >
-                      <div className="relative aspect-[16/10] overflow-hidden bg-[#edf4f5]">
-                        <img
-                          src={car.image}
-                          alt={`${car.brand} ${car.name}`}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                        />
-                        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#185b78]">
-                          {car.category}
+                      }
+                    }}
+                    className={`flex cursor-pointer flex-col overflow-hidden rounded-3xl border bg-white text-left transition ${
+                      selected
+                        ? "border-[#1f8a5b] shadow-[0_18px_40px_rgba(31,138,91,.16)] ring-2 ring-[#1f8a5b]/25"
+                        : "border-[#185b78]/15 shadow-[0_8px_24px_rgba(19,41,46,.06)] hover:border-[#185b78]/45"
+                    }`}
+                  >
+                    {/* Top Image & Selected Badge */}
+                    <div className="relative aspect-[16/9] overflow-hidden bg-[#edf4f5]">
+                      <img
+                        src={car.image}
+                        alt={`${car.brand} ${car.name}`}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                      />
+                      {selected && (
+                        <span className="absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#1f8a5b] px-3 py-1 text-xs font-bold text-white shadow-sm">
+                          <Check className="h-3.5 w-3.5" /> Selected
                         </span>
-                        {selected && (
-                          <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[#185b78] text-white">
-                            <Check className="h-4 w-4" />
-                          </span>
-                        )}
+                      )}
+                      <span className="absolute right-3.5 top-3.5 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#185b78]">
+                        {car.category}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-1 flex-col p-5">
+                      {/* Title & Subtitle */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-2xl font-bold text-[#13292e]">{car.name}</h2>
+                        <span className="rounded-full bg-[#edf4f5] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#53666d]">
+                          {car.brand}
+                        </span>
                       </div>
-                      <div className="p-4">
-                        <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#b88424]">{car.brand}</div>
-                        <div className="mt-1 text-xl font-semibold text-[#13292e]">{car.name}</div>
-                        <p className="mt-1 text-sm text-[#53666d]">{car.tagline}</p>
-                        <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-[#13292e]">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef4f6] px-3 py-1.5">
-                            <Users className="h-3.5 w-3.5" /> {car.seats} seats
-                          </span>
-                          <span className="rounded-full bg-[#eef4f6] px-3 py-1.5">{car.engine}</span>
+                      <p className="mt-1 text-sm text-[#68777b]">
+                        {car.brand} {car.name} or similar · {car.tagline}
+                      </p>
+
+                      {/* Capacity & Fit */}
+                      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#53666d]">
+                        <span className="inline-flex items-center gap-1 font-semibold text-[#13292e]">
+                          <Users className="h-3.5 w-3.5 text-[#185b78]" /> Up to {car.seats}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-semibold text-[#13292e]">
+                          <Briefcase className="h-3.5 w-3.5 text-[#185b78]" /> {quote.luggageCapacity}
+                        </span>
+                        <span>·</span>
+                        <span>{quote.unitLabel}</span>
+                      </div>
+
+                      <div
+                        className={`mt-2 inline-flex items-center gap-1.5 text-xs font-semibold ${
+                          fits ? "text-[#1f8a5b]" : "text-[#8a6316]"
+                        }`}
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                        {fits
+                          ? `Fits your ${form.passengers} passenger${form.passengers > 1 ? "s" : ""}`
+                          : `Seats ${car.seats} — we will arrange an extra vehicle if needed`}
+                      </div>
+
+                      {/* Price & Discount */}
+                      <div className="mt-4 flex items-end justify-between border-t border-[#e8eff2] pt-4">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setExpandedIncluded((prev) => ({ ...prev, [car.slug]: !isExpanded }));
+                          }}
+                          className="inline-flex items-center gap-1 text-sm font-bold text-[#1f8a5b]"
+                        >
+                          Included
+                          <ChevronUp
+                            className={`h-4 w-4 transition-transform ${isExpanded ? "" : "rotate-180"}`}
+                          />
+                        </button>
+
+                        <div className="text-right">
+                          <div className="flex items-center justify-end gap-2 text-xs">
+                            <span className="rounded-full bg-[#dff3e7] px-2.5 py-0.5 font-bold text-[#1f8a5b]">
+                              Save {quote.discountPercent}%
+                            </span>
+                            <span className="text-[#9aabb0] line-through">AED {quote.originalAed}</span>
+                          </div>
+                          <div className="mt-1 text-2xl font-extrabold text-[#b91c1c]">
+                            <span className="mr-1 text-xs font-bold text-[#13292e]">AED</span>
+                            {quote.priceAed}
+                          </div>
+                          <div className="text-[11px] text-[#7b8d93]">Includes all fees &amp; chauffeur</div>
                         </div>
                       </div>
-                    </button>
-                  );
-                })}
-              </div>
+
+                      {/* Included Perks */}
+                      {isExpanded && (
+                        <div className="mt-3 space-y-2.5">
+                          <div className="flex flex-wrap gap-2">
+                            {quote.included.map((perk) => (
+                              <span
+                                key={perk}
+                                className="inline-flex items-center gap-1.5 rounded-full bg-[#f4f7f8] px-3 py-1.5 text-xs font-medium text-[#13292e]"
+                              >
+                                {PERK_ICONS[perk]}
+                                {perk}
+                              </span>
+                            ))}
+                          </div>
+                          <div className="flex items-center gap-1.5 text-xs font-medium text-[#1f8a5b]">
+                            <ShieldCheck className="h-4 w-4 shrink-0" />
+                            Free cancellation up to 24 hours before pickup
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Card Footer Action */}
+                      <div className="mt-auto border-t border-[#e8eff2] pt-4">
+                        <div className="mb-3 flex items-center justify-between text-sm">
+                          <span className="text-[#68777b]">Chauffeur &amp; taxes included</span>
+                          <span className="font-bold text-[#13292e]">AED {quote.priceAed}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setCarSlug(car.slug);
+                            setStep(3);
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1f8a5b] px-5 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(31,138,91,.22)] transition hover:bg-[#19724b]"
+                        >
+                          Continue <ArrowRight className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
               {!showAll && (
                 <button
                   type="button"
                   onClick={() => setShowAll(true)}
-                  className="mt-5 w-full rounded-full border border-[#185b78]/30 bg-white px-5 py-3 text-sm font-semibold text-[#185b78] transition hover:border-[#185b78]"
+                  className="rounded-full border border-[#185b78]/30 bg-white px-6 py-3 text-sm font-semibold text-[#185b78] transition hover:border-[#185b78]"
                 >
                   Show all {cars.length} vehicles
-                </button>
-              )}
-            </div>
-
-            <aside className="h-fit rounded-3xl border border-[#185b78]/15 bg-white p-5 shadow-[0_18px_50px_rgba(19,41,46,.08)] lg:sticky lg:top-32">
-              <h2 className="text-lg font-semibold text-[#13292e]">Your booking</h2>
-              <dl className="mt-4 space-y-3 text-sm">
-                <Row label="Service" value={form.service} />
-                <Row label="Pickup" value={form.pickup} />
-                <Row label="Drop-off" value={form.dropoff} />
-                <Row label="When" value={`${form.date} · ${form.time}`} />
-                <Row label="Passengers" value={String(form.passengers)} />
-                <Row label="Luggage" value={String(form.luggage)} />
-                <Row label="Car" value={selectedCar ? `${selectedCar.brand} ${selectedCar.name}` : "Not chosen yet"} />
-              </dl>
-              {tooManySeats && selectedCar && (
-                <p role="status" className="mt-4 rounded-xl border border-[#b88424]/40 bg-[#fbf4e4] px-3 py-2 text-xs text-[#7a5a14]">
-                  This car seats {selectedCar.seats}. For {form.passengers} passengers, choose a larger car or we'll arrange an extra vehicle.
-                </p>
-              )}
-              <p className="mt-4 rounded-xl bg-[#edf4f5] px-3 py-2.5 text-center text-xs font-medium text-[#185b78]">
-                Tap any vehicle card to review and confirm your booking.
-              </p>
-              {selectedCar && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStep(3);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-3.5 text-sm font-bold text-white shadow-[0_12px_28px_rgba(24,91,120,.22)] transition hover:bg-[#2a91ad]"
-                >
-                  Review booking <ArrowRight className="h-4 w-4" />
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#cfe0e6] px-5 py-3 text-sm font-semibold text-[#13292e] transition hover:border-[#185b78]"
+                className="inline-flex items-center gap-2 rounded-full border border-[#cfe0e6] bg-white px-5 py-3 text-sm font-semibold text-[#13292e] transition hover:border-[#185b78]"
               >
-                <ArrowLeft className="h-4 w-4" /> Edit trip details
+                <ArrowLeft className="h-4 w-4" /> Back to trip details
               </button>
-            </aside>
+            </div>
           </div>
         ) : (
-          <div className="mt-4 rounded-2xl border border-[#185b78]/15 bg-white p-4 shadow-[0_18px_50px_rgba(19,41,46,.08)] sm:mt-6 sm:rounded-3xl sm:p-5 md:p-9">
-            <h2 className="text-xl font-semibold text-[#13292e]">Review your booking</h2>
-            {selectedCar && (
-              <div className="mt-5 flex items-center gap-4 rounded-2xl border border-[#185b78]/15 bg-[#edf4f5] p-3">
-                <img src={selectedCar.image} alt={`${selectedCar.brand} ${selectedCar.name}`} className="h-16 w-24 shrink-0 rounded-xl object-cover" />
-                <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#185b78]">Selected vehicle</div>
-                  <div className="truncate font-bold text-[#13292e]">{selectedCar.brand} {selectedCar.name}</div>
-                  <div className="text-xs text-[#53666d]">{selectedCar.category} · {selectedCar.seats} seats</div>
+          <div className="mt-5 rounded-3xl border border-[#185b78]/15 bg-white p-5 shadow-[0_18px_50px_rgba(19,41,46,.08)] md:p-9">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5eef1] pb-4">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#b88424]">Final Review</div>
+                <h2 className="mt-1 text-2xl font-bold text-[#13292e]">Confirm all booking details</h2>
+              </div>
+              {selectedQuote && (
+                <div className="text-right">
+                  <div className="text-xs text-[#7b8d93]">Estimated Fare</div>
+                  <div className="text-2xl font-extrabold text-[#185b78]">AED {selectedQuote.priceAed}</div>
                 </div>
+              )}
+            </div>
+
+            {selectedCar && (
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#185b78]/15 bg-[#edf4f5] p-4">
+                <div className="flex items-center gap-4">
+                  <img
+                    src={selectedCar.image}
+                    alt={`${selectedCar.brand} ${selectedCar.name}`}
+                    className="h-16 w-24 shrink-0 rounded-xl object-cover"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#185b78]">
+                      Selected vehicle
+                    </div>
+                    <div className="truncate text-lg font-bold text-[#13292e]">
+                      {selectedCar.brand} {selectedCar.name}
+                    </div>
+                    <div className="text-xs text-[#53666d]">
+                      {selectedCar.category} · {selectedCar.seats} seats · {selectedQuote?.unitLabel}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className="rounded-full border border-[#185b78]/25 bg-white px-4 py-2 text-xs font-bold text-[#185b78]"
+                >
+                  Change car
+                </button>
               </div>
             )}
-            <div className="mt-6 grid gap-4">
-              <Row label="Service" value={form.service} />
-              <Row label="Pickup" value={form.pickup} />
-              <Row label="Drop-off" value={form.dropoff} />
-              <Row label="Date" value={form.date} />
-              <Row label="Time" value={form.time} />
-              <Row label="Passengers" value={String(form.passengers)} />
-              <Row label="Luggage" value={String(form.luggage)} />
-              <Row label="Name" value={form.fullName} />
-              <Row label="Email" value={form.email} />
-              <Row label="Phone / WhatsApp" value={form.phone} />
-              {form.flight && <Row label="Flight" value={form.flight} />}
-              {form.notes && <Row label="Notes" value={form.notes} />}
+
+            <div className="mt-6 grid gap-5 md:grid-cols-2">
+              <div className="rounded-2xl border border-[#e5eef1] bg-[#f9fbfb] p-4">
+                <div className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#185b78]">
+                  Trip Itinerary
+                </div>
+                <dl className="space-y-2.5 text-sm">
+                  <Row label="Service" value={form.service} />
+                  <Row label="Pickup" value={form.pickup} />
+                  <Row label="Drop-off" value={form.dropoff} />
+                  <Row label="Date & Time" value={`${form.date} · ${form.time}`} />
+                  <Row label="Capacity" value={`${form.passengers} passengers · ${form.luggage} bags`} />
+                  {form.flight && <Row label="Flight" value={form.flight} />}
+                </dl>
+              </div>
+
+              <div className="rounded-2xl border border-[#e5eef1] bg-[#f9fbfb] p-4">
+                <div className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#185b78]">
+                  Passenger &amp; Contact
+                </div>
+                <dl className="space-y-2.5 text-sm">
+                  <Row label="Name" value={form.fullName} />
+                  <Row label="Email" value={form.email} />
+                  <Row label="Phone" value={form.phone} />
+                  {form.notes && <Row label="Notes" value={form.notes} />}
+                </dl>
+              </div>
             </div>
+
             {tooManySeats && selectedCar && (
-              <p role="status" className="mt-4 rounded-xl border border-[#b88424]/40 bg-[#fbf4e4] px-3 py-2 text-xs text-[#7a5a14]">
-                This car seats {selectedCar.seats}. For {form.passengers} passengers, choose a larger car or we'll arrange an extra vehicle.
+              <p
+                role="status"
+                className="mt-4 rounded-xl border border-[#b88424]/40 bg-[#fbf4e4] px-3 py-2 text-xs text-[#7a5a14]"
+              >
+                This car seats {selectedCar.seats}. For {form.passengers} passengers, choose a larger car or we&apos;ll arrange an extra vehicle.
               </p>
             )}
+
             <div className="mt-6 flex flex-col gap-3">
               <button
                 type="button"
                 onClick={submitWebsiteBooking}
                 disabled={!selectedCar || isSubmitting}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(24,91,120,.22)] transition hover:bg-[#2a91ad] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(24,91,120,.24)] transition hover:bg-[#2a91ad] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none"
               >
-                {isSubmitting ? "Saving booking…" : "Book through website"}
+                {isSubmitting ? "Confirming booking…" : "Confirm & Book Through Website"}
               </button>
               <button
                 type="button"
                 onClick={send}
                 disabled={!selectedCar || isSubmitting}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1f8a5b] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(31,138,91,.28)] transition hover:bg-[#25a06a] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1f8a5b] px-5 py-4 text-sm font-bold text-white shadow-[0_12px_28px_rgba(31,138,91,.25)] transition hover:bg-[#25a06a] disabled:cursor-not-allowed disabled:bg-[#b9c7cb] disabled:shadow-none"
               >
                 <MessageCircle className="h-4 w-4" /> Send booking on WhatsApp
               </button>
               <button
                 type="button"
-                onClick={() => setStep(2)}
+                onClick={() => setStep(1)}
                 className="flex w-full items-center justify-center gap-2 rounded-full border border-[#cfe0e6] px-5 py-3 text-sm font-semibold text-[#13292e] transition hover:border-[#185b78]"
               >
-                <ArrowLeft className="h-4 w-4" /> Change vehicle
+                <ArrowLeft className="h-4 w-4" /> Edit trip details
               </button>
             </div>
           </div>
         )}
 
         {submissionError && (
-          <div role="alert" className="fixed bottom-4 left-1/2 z-[90] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-2xl border border-[#c0392b]/25 bg-white px-4 py-3 text-sm font-medium text-[#8f2d24] shadow-[0_12px_32px_rgba(19,41,46,.18)]">
+          <div
+            role="alert"
+            className="fixed bottom-4 left-1/2 z-[90] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-2xl border border-[#c0392b]/25 bg-white px-4 py-3 text-sm font-medium text-[#8f2d24] shadow-[0_12px_32px_rgba(19,41,46,.18)]"
+          >
             {submissionError}
           </div>
         )}
 
         {successBooking && (
           <div className="fixed inset-0 z-[100] grid place-items-center bg-[#13292e]/55 px-5 backdrop-blur-sm">
-            <div role="dialog" aria-modal="true" aria-labelledby="booking-success-title" className="w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="booking-success-title"
+              className="w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl"
+            >
               <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#dff3e7] text-[#1f8a5b]">
                 <Check className="h-8 w-8" />
               </div>
-              <h2 id="booking-success-title" className="mt-5 text-2xl font-bold text-[#13292e]">Booking received</h2>
+              <h2 id="booking-success-title" className="mt-5 text-2xl font-bold text-[#13292e]">
+                Booking received
+              </h2>
               <p className="mt-2 text-sm leading-6 text-[#68777b]">
                 Your booking is securely saved and awaiting admin approval. Keep these details to track your ride anytime:
               </p>
@@ -674,9 +893,11 @@ function BookPage() {
                     <Copy className="h-3.5 w-3.5" /> Copy
                   </button>
                 </div>
-                <div className="border-t border-[#185b78]/10 pt-2.5 flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2 border-t border-[#185b78]/10 pt-2.5">
                   <div>
-                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7b8d93]">Security Tracking PIN</div>
+                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7b8d93]">
+                      Security Tracking PIN
+                    </div>
                     <div className="font-mono text-base font-bold text-[#b88424]">{successBooking.trackingCode}</div>
                   </div>
                   <button
@@ -736,10 +957,16 @@ function Field({
     <label className="block">
       <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#53666d]">
         {label}
-        {optional ? <span className="ml-1 font-medium normal-case tracking-normal text-[#9aabb0]">(optional)</span> : <span className="text-[#c0392b]"> *</span>}
+        {optional ? (
+          <span className="ml-1 font-medium normal-case tracking-normal text-[#9aabb0]">(optional)</span>
+        ) : (
+          <span className="text-[#c0392b]"> *</span>
+        )}
       </span>
       <span className={`relative mt-2 block ${error ? "[&_input]:border-[#c0392b]" : ""}`}>
-        {icon && <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#185b78]">{icon}</span>}
+        {icon && (
+          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#185b78]">{icon}</span>
+        )}
         {children}
       </span>
       {error && (
@@ -805,9 +1032,9 @@ function Counter({
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="grid grid-cols-[88px_minmax(0,1fr)] gap-3">
+    <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-3">
       <dt className="text-[#7b8d93]">{label}</dt>
-      <dd className="break-words font-medium text-[#13292e]">{value}</dd>
+      <dd className="break-words font-semibold text-[#13292e]">{value}</dd>
     </div>
   );
 }

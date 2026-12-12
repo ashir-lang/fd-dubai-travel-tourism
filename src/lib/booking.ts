@@ -67,3 +67,64 @@ export function buildBookingMessage(trip: Trip, car: Pick<Car, "brand" | "name" 
 export function bookingWhatsAppUrl(message: string) {
   return `https://wa.me/${BOOKING_WHATSAPP}?text=${encodeURIComponent(message)}`;
 }
+
+export type CarQuote = {
+  priceAed: number;
+  originalAed: number;
+  discountPercent: number;
+  luggageCapacity: number;
+  unitLabel: string;
+  included: string[];
+};
+
+const CATEGORY_BASE_AED: Record<string, number> = {
+  "VIP Van": 390,
+  "VIP Airport SUV": 490,
+  "VIP Chauffeur": 450,
+  "Family SUV": 420,
+  "Family MPV": 340,
+  "Group Coach": 790,
+  "Executive Sedan": 350,
+  "Luxury SUV": 550,
+  "Ultra Luxury": 1150,
+  "Super Luxury": 1250,
+  "Supercar": 1650,
+  "Sports GT": 1350,
+};
+
+export function getCarBookingQuote(
+  car: Pick<Car, "category" | "seats" | "name">,
+  service: string,
+): CarQuote {
+  const base = CATEGORY_BASE_AED[car.category] ?? 450;
+  const serviceMultiplier =
+    service === "Dubai–Abu Dhabi"
+      ? 1.8
+      : service === "Private tour"
+        ? 1.5
+        : service === "Wedding transfer"
+          ? 1.4
+          : service === "Hourly chauffeur"
+            ? 1.25
+            : 1;
+
+  const priceAed = Math.round((base * serviceMultiplier) / 10) * 10;
+  const discountPercent = 20;
+  const originalAed = Math.round(priceAed / (1 - discountPercent / 100) / 10) * 10;
+  const luggageCapacity = car.seats >= 10 ? 20 : car.seats >= 7 ? 6 : car.seats >= 4 ? 3 : 2;
+  const unitLabel =
+    service === "Hourly chauffeur"
+      ? "Min. 3 hours · Chauffeur & fuel incl."
+      : service === "Airport transfer"
+        ? "One-way · 60 min free waiting"
+        : "Private chauffeur · All fees incl.";
+
+  return {
+    priceAed,
+    originalAed,
+    discountPercent,
+    luggageCapacity,
+    unitLabel,
+    included: ["Meet & Greet", "WiFi", "Bottled water", "Premium audio", "USB chargers"],
+  };
+}
