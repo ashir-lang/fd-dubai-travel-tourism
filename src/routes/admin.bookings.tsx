@@ -26,9 +26,11 @@ import { toast } from "sonner";
 import { buildPageMeta } from "@/lib/seo";
 import {
   deleteServerBooking,
+  deleteServerInquiry,
   getAdminPortalState,
   loginAdmin,
   logoutAdmin,
+  replyToInquiryFromAdmin,
   saveAdminNotificationSettings,
   sendBookingEmailFromAdmin,
   sendTestNotificationEmail,
@@ -42,6 +44,7 @@ import {
   type BookingRecord,
   type BookingStatus,
   type DatabaseInfo,
+  type InquiryRecord,
   type PublicAdminSettings,
 } from "@/lib/booking-types";
 
@@ -57,7 +60,7 @@ export const Route = createFileRoute("/admin/bookings")({
 });
 
 type StatusFilter = "all" | "pending" | "approved" | "cancelled";
-type ActiveTab = "bookings" | "settings";
+type ActiveTab = "bookings" | "inquiries" | "settings";
 
 function AdminBookingsPortal() {
   const [loading, setLoading] = useState(true);
@@ -73,6 +76,11 @@ function AdminBookingsPortal() {
   const [authBusy, setAuthBusy] = useState(false);
 
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
+  const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
+  const [replyInquiry, setReplyInquiry] = useState<InquiryRecord | null>(null);
+  const [replySubject, setReplySubject] = useState("");
+  const [replyText, setReplyText] = useState("");
+  const [sendingReply, setSendingReply] = useState(false);
   const [settings, setSettings] = useState<PublicAdminSettings>({
     notificationEmails: [],
     hasEmailWebhookUrl: false,
@@ -132,6 +140,7 @@ function AdminBookingsPortal() {
 
       setAuthenticated(true);
       setBookings(state.bookings);
+      setInquiries(state.inquiries ?? []);
       setSettings(state.settings);
       setAppsScriptTemplate(state.appsScriptTemplate);
     } catch (err) {
@@ -156,6 +165,7 @@ function AdminBookingsPortal() {
         .then((state) => {
           if (state.authenticated) {
             setBookings(state.bookings);
+            setInquiries(state.inquiries ?? []);
           }
         })
         .catch(() => undefined);
@@ -298,21 +308,52 @@ function AdminBookingsPortal() {
     const id = deleteTarget.id;
     setBusyId(id);
     try {
-      const res = await deleteServerBooking({ data: { id } });
+      await deleteServerBooking({ data: { id } });
       setBookings((prev) => prev.filter((item) => item.id !== id));
       setDeleteTarget(null);
-      toast.success(
-        res.emailSent
-          ? `Booking ${id} deleted & client notified by email.`
-          : `Booking ${id} deleted permanently.`,
-      );
-      if (!res.emailSent && res.emailDetail) {
-        toast.error(`Client email not sent: ${res.emailDetail}`);
-      }
+      toast.success(`Booking ${id} deleted permanently.`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to delete booking.");
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const openReplyModal = (inquiry: InquiryRecord) => {
+    setReplyInquiry(inquiry);
+    setReplySubject(`Re: Your question to LIMOVIA TOURISM (${inquiry.id})`);
+    setReplyText(inquiry.replyText ?? "");
+  };
+
+  const handleSendInquiryReply = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!replyInquiry) return;
+    setSendingReply(true);
+    try {
+      const res = await replyToInquiryFromAdmin({
+        data: { id: replyInquiry.id, subject: replySubject, replyText },
+      });
+      setInquiries((prev) => prev.map((item) => (item.id === replyInquiry.id ? res.inquiry : item)));
+      if (res.ok) {
+        toast.success(`Reply sent to ${replyInquiry.email}.`);
+        setReplyInquiry(null);
+      } else {
+        toast.error(res.detail || "Could not send reply.");
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to send reply.");
+    } finally {
+      setSendingReply(false);
+    }
+  };
+
+  const handleDeleteInquiry = async (id: string) => {
+    try {
+      await deleteServerInquiry({ data: { id } });
+      setInquiries((prev) => prev.filter((item) => item.id !== id));
+      toast.success(`Inquiry ${id} deleted.`);
+    } catch {
+      toast.error("Failed to delete inquiry.");
     }
   };
 
@@ -762,6 +803,17 @@ function AdminBookingsPortal() {
           </button>
           <button
             type="button"
+            onClick={() => setActiveTab("inquiries")}
+            className={`rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] transition ${
+              activeTab === "inquiries"
+                ? "bg-[#185b78] text-white"
+                : "bg-white text-[#53666d] hover:text-[#13292e]"
+            }`}
+          >
+            Inquiries ({inquiries.length})
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab("settings")}
             className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] transition ${
               activeTab === "settings"
@@ -1005,6 +1057,62 @@ function AdminBookingsPortal() {
               </div>
             )}
           </>
+        ) : activeTab === "inquiries" ? (
+          <div className="mt-6">
+            {inquiries.length === 0 ? (
+              <div className="rounded-2xl border border-[#185b78]/10 bg-white p-10 text-center text-sm text-[#68777b]">
+                No customer inquiries yet. Questions from the Ask / Help widget and Contact page will appear here.
+              </div>
+            ) : (
+              <div className="overflow-hidden rounded-3xl border border-[#185b78]/15 bg-white shadow-[0_12px_34px_-22px_rgba(24,91,120,.45)]">
+                <div className="divide-y divide-[#e5eef1]">
+                  {inquiries.map((inq) => (
+                    <article key={inq.id} className="grid gap-4 p-5 lg:grid-cols-[200px_minmax(0,1fr)_auto] lg:items-center">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-bold text-[#13292e]">{inq.id}</span>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                              inq.status === "Replied" ? "bg-[#dff3e7] text-[#1f8a5b]" : "bg-[#fbf4e4] text-[#8a6316]"
+                            }`}
+                          >
+                            {inq.status}
+                          </span>
+                        </div>
+                        <div className="mt-1 text-sm font-bold text-[#13292e]">{inq.name}</div>
+                        <div className="text-xs font-medium text-[#185b78]">{inq.email}</div>
+                        <div className="mt-0.5 text-[11px] text-[#7b8d93]">{new Date(inq.createdAt).toLocaleString()}</div>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm text-[#13292e]">{inq.message}</p>
+                        {inq.replyText && (
+                          <p className="mt-1.5 rounded-xl bg-[#f4f7f8] px-3 py-2 text-xs text-[#53666d]">
+                            <strong>Your reply:</strong> {inq.replyText}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-2 lg:justify-end">
+                        <button
+                          type="button"
+                          onClick={() => openReplyModal(inq)}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#185b78] px-4 py-2 text-xs font-bold text-white"
+                        >
+                          <Mail className="h-3.5 w-3.5" /> Reply via Email
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteInquiry(inq.id)}
+                          className="inline-flex items-center gap-1 rounded-full border border-red-200 px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         ) : (
           /* Unlimited Emails & Security Tab */
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -1237,6 +1345,38 @@ function AdminBookingsPortal() {
           </div>
         )}
       </div>
+
+      {/* Reply to Inquiry Modal */}
+      {replyInquiry && (
+        <div className="fixed inset-0 z-[100] grid place-items-center bg-[#13292e]/55 px-4 backdrop-blur-sm">
+          <form onSubmit={handleSendInquiryReply} role="dialog" aria-modal="true" className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#b88424]">{replyInquiry.id}</div>
+                <h3 className="mt-1 text-xl font-bold text-[#13292e]">Reply to {replyInquiry.name}</h3>
+                <p className="text-xs text-[#185b78]">{replyInquiry.email}</p>
+              </div>
+              <button type="button" onClick={() => setReplyInquiry(null)} aria-label="Close" className="p-1 text-[#7b8d93] hover:text-[#13292e]">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="mt-3 rounded-xl bg-[#f4f7f8] p-3 text-xs text-[#53666d]">
+              <strong>Question:</strong> {replyInquiry.message}
+            </div>
+            <label className="mt-4 block">
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#53666d]">Subject</span>
+              <input value={replySubject} onChange={(e) => setReplySubject(e.target.value)} required className="mt-1.5 w-full rounded-xl border border-[#cfe0e6] px-3 py-2.5 text-sm outline-none focus:border-[#185b78]" />
+            </label>
+            <label className="mt-4 block">
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#53666d]">Your Reply</span>
+              <textarea value={replyText} onChange={(e) => setReplyText(e.target.value)} required rows={4} placeholder="Write your answer..." className="mt-1.5 w-full rounded-xl border border-[#cfe0e6] px-3 py-2.5 text-sm outline-none focus:border-[#185b78]" />
+            </label>
+            <button type="submit" disabled={sendingReply} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-3 text-xs font-bold text-white disabled:opacity-60">
+              <Send className="h-3.5 w-3.5" /> {sendingReply ? "Sending…" : "Send Reply Email"}
+            </button>
+          </form>
+        </div>
+      )}
 
       {/* Delete Confirmation Dialog */}
       {deleteTarget && (

@@ -3,11 +3,14 @@ import { z } from "zod";
 import {
   type BookingEmailLog,
   type BookingRecord,
+  type InquiryRecord,
   type PublicAdminSettings,
   createBookingInputSchema,
+  createInquiryInputSchema,
   maskSecretUrl,
   normalizeEmailList,
   normalizePhoneDigits,
+  replyInquiryInputSchema,
   sendBookingEmailInputSchema,
   toPublicTrackedBooking,
   trackBookingInputSchema,
@@ -238,7 +241,11 @@ export const getAdminPortalState = createServerFn({ method: "GET" }).handler(asy
     };
   }
 
-  const [bookings, settings] = await Promise.all([db.listBookings(), db.getAdminSettings()]);
+  const [bookings, inquiries, settings] = await Promise.all([
+    db.listBookings(),
+    db.listInquiries(),
+    db.getAdminSettings(),
+  ]);
 
   return {
     authenticated: true as const,
@@ -246,6 +253,7 @@ export const getAdminPortalState = createServerFn({ method: "GET" }).handler(asy
     authSource: authInfo.authSource,
     database,
     bookings,
+    inquiries,
     settings: toPublicSettings(settings),
     appsScriptTemplate: mailer.GOOGLE_APPS_SCRIPT_TEMPLATE,
   };
@@ -338,13 +346,8 @@ export const updateServerBooking = createServerFn({ method: "POST" })
     const settings = await db.getAdminSettings();
     const newLogs: BookingEmailLog[] = [];
 
-    if (data.sendNotificationEmail) {
-      const kind =
-        data.status === "Confirmed"
-          ? "approved"
-          : data.status === "Cancelled"
-            ? "cancelled"
-            : "status_update";
+    if (data.sendNotificationEmail && (data.status === "Confirmed" || data.status === "Cancelled")) {
+      const kind = data.status === "Confirmed" ? "approved" : "cancelled";
       const content = mailer.buildBookingEmailContent({ booking: updated, kind });
 
       if (settings.notifyCustomerOnApproval && updated.email) {
@@ -418,41 +421,77 @@ export const deleteServerBooking = createServerFn({ method: "POST" })
       .parse(value),
   )
   .handler(async ({ data }) => {
+    const [auth, db] = await Promise.all([import("./auth.server"), import("./db.server")]);
+    await auth.requireAdminSession();
+    const deleted = await db.deleteBooking(data.id);
+    return { ok: deleted };
+  });
+
+export const createServerInquiry = createServerFn({ method: "POST" })
+  .validator((value: unknown) => createInquiryInputSchema.parse(value))
+  .handler(async ({ data }) => {
+    const db = await import("./db.server");
+    const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    const bytes = crypto.getRandomValues(new Uint8Array(4));
+    let suffix = "";
+    for (let i = 0; i < bytes.length; i += 1) {
+      suffix += alphabet[bytes[i]! % alphabet.length]!;
+    }
+    const inquiry: InquiryRecord = {
+      id: `INQ-${suffix}`,
+      createdAt: new Date().toISOString(),
+      status: "New",
+      name: data.name,
+      email: data.email.toLowerCase(),
+      message: data.message,
+      source: data.source,
+    };
+    await db.insertInquiry(inquiry);
+    return { ok: true, id: inquiry.id };
+  });
+
+export const replyToInquiryFromAdmin = createServerFn({ method: "POST" })
+  .validator((value: unknown) => replyInquiryInputSchema.parse(value))
+  .handler(async ({ data }) => {
     const [auth, db, mailer] = await Promise.all([
       import("./auth.server"),
       import("./db.server"),
       import("./mailer.server"),
     ]);
     await auth.requireAdminSession();
+    const inquiry = await db.getInquiryById(data.id);
+    if (!inquiry) throw new Error("Inquiry not found.");
 
-    const existing = await db.getBookingById(data.id);
-    let emailSent = false;
-    let emailDetail = "";
+    const settings = await db.getAdminSettings();
+    const text = `Hello ${inquiry.name},\n\n${data.replyText}\n\n---\nYour original question:\n${inquiry.message}\n\nLIMOVIA TOURISM · Dubai & Abu Dhabi · +971 54 524 3668`;
+    const html = `<div style="font-family:Arial,sans-serif;background:#f4f7f8;padding:24px;color:#13292e;"><div style="max-width:580px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dce7eb;"><div style="background:#13292e;padding:18px 24px;color:#ffffff;"><div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#d7b66a;font-weight:700;">LIMOVIA TOURISM</div><h2 style="margin:6px 0 0;font-size:18px;">${data.subject}</h2></div><div style="padding:24px;"><p style="margin:0 0 14px;font-size:15px;">Hello ${inquiry.name},</p><p style="margin:0 0 18px;font-size:15px;line-height:1.6;white-space:pre-line;">${data.replyText}</p><div style="background:#f7f9fa;padding:12px 14px;border-radius:10px;font-size:13px;color:#53666d;"><strong>Your question:</strong><br/>${inquiry.message}</div></div></div></div>`;
 
-    if (existing && existing.email) {
-      const settings = await db.getAdminSettings();
-      if (settings.notifyCustomerOnApproval) {
-        const content = mailer.buildBookingEmailContent({
-          booking: { ...existing, status: "Cancelled" },
-          kind: "cancelled",
-          customMessage: `Hello ${existing.fullName}, your LIMOVIA TOURISM booking (${existing.id}) has been cancelled and removed by our team. Contact +971 54 524 3668 if you need any assistance.`,
-          includeTrackingLink: false,
-        });
-        const res = await mailer.dispatchFreeEmail({
-          recipients: [existing.email],
-          subject: `Booking Cancelled — ${existing.id}`,
-          text: content.text,
-          html: content.html,
-          booking: existing,
-          settings,
-        });
-        emailSent = res.ok;
-        emailDetail = res.detail;
-      }
-    }
+    const res = await mailer.dispatchFreeEmail({
+      recipients: [inquiry.email],
+      subject: data.subject,
+      text,
+      html,
+      settings,
+    });
 
-    const deleted = await db.deleteBooking(data.id);
-    return { ok: deleted, emailSent, emailDetail };
+    const updated =
+      (await db.updateInquiry(inquiry.id, (existing) => ({
+        ...existing,
+        status: res.ok ? "Replied" : existing.status,
+        repliedAt: res.ok ? new Date().toISOString() : existing.repliedAt,
+        replyText: res.ok ? data.replyText : existing.replyText,
+      }))) ?? inquiry;
+
+    return { ok: res.ok, detail: res.detail, inquiry: updated };
+  });
+
+export const deleteServerInquiry = createServerFn({ method: "POST" })
+  .validator((value: unknown) => z.object({ id: z.string().trim().min(4).max(40) }).parse(value))
+  .handler(async ({ data }) => {
+    const [auth, db] = await Promise.all([import("./auth.server"), import("./db.server")]);
+    await auth.requireAdminSession();
+    const deleted = await db.deleteInquiry(data.id);
+    return { ok: deleted };
   });
 
 export const sendBookingEmailFromAdmin = createServerFn({ method: "POST" })

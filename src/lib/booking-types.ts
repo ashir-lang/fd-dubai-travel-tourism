@@ -147,6 +147,31 @@ export const updateAdminSettingsInputSchema = z.object({
   notifyAdminsOnApproval: z.boolean(),
 });
 
+export type InquiryRecord = {
+  id: string;
+  createdAt: string;
+  status: "New" | "Replied";
+  name: string;
+  email: string;
+  message: string;
+  source: "chat_widget" | "contact_page";
+  repliedAt?: string | undefined;
+  replyText?: string | undefined;
+};
+
+export const createInquiryInputSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name").max(80),
+  email: z.string().trim().email("Enter a valid email address").max(120),
+  message: z.string().trim().min(2, "Enter your question or message").max(1500),
+  source: z.enum(["chat_widget", "contact_page"]).optional().default("chat_widget"),
+});
+
+export const replyInquiryInputSchema = z.object({
+  id: z.string().trim().min(4).max(40),
+  subject: z.string().trim().min(1).max(160),
+  replyText: z.string().trim().min(1).max(3000),
+});
+
 export function normalizeEmailList(emails: string[]): string[] {
   const seen = new Set<string>();
   const clean: string[] = [];

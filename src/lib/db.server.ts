@@ -1,5 +1,5 @@
 import "@tanstack/react-start/server-only";
-import type { BookingRecord, DatabaseInfo, StoredAdminSettings } from "@/lib/booking-types";
+import type { BookingRecord, DatabaseInfo, InquiryRecord, StoredAdminSettings } from "@/lib/booking-types";
 import { normalizeEmailList } from "@/lib/booking-types";
 
 const SETTINGS_KEY = "admin_settings";
@@ -154,6 +154,14 @@ async function ensureTursoSchema() {
           value TEXT NOT NULL
         )`,
       },
+      {
+        sql: `CREATE TABLE IF NOT EXISTS inquiries (
+          id TEXT PRIMARY KEY,
+          created_at TEXT NOT NULL,
+          data TEXT NOT NULL
+        )`,
+      },
+      { sql: `CREATE INDEX IF NOT EXISTS idx_inquiries_created_at ON inquiries (created_at DESC)` },
     ])
       .then(() => undefined)
       .catch((err) => {
@@ -180,6 +188,8 @@ function tursoFirstCellText(
 const UPSTASH_BOOKINGS_HASH = "limovia:bookings:v1";
 const UPSTASH_BOOKINGS_INDEX = "limovia:bookings:idx:v1";
 const UPSTASH_SETTINGS_KEY = "limovia:settings:v1";
+const UPSTASH_INQUIRIES_HASH = "limovia:inquiries:v1";
+const UPSTASH_INQUIRIES_INDEX = "limovia:inquiries:idx:v1";
 
 async function upstashPipeline(commands: Array<Array<string | number>>) {
   const config = getUpstashConfig();
@@ -236,6 +246,7 @@ async function mongoAction(
 // ---------------------------------------------------------------------------
 type LocalDbShape = {
   bookings: BookingRecord[];
+  inquiries: InquiryRecord[];
   settings: StoredAdminSettings;
 };
 
@@ -264,7 +275,7 @@ async function getLocalDataFilePath(): Promise<string> {
 }
 
 function getMemoryDb(): LocalDbShape {
-  if (!memoryDb) memoryDb = { bookings: [], settings: defaultSettings() };
+  if (!memoryDb) memoryDb = { bookings: [], inquiries: [], settings: defaultSettings() };
   return memoryDb;
 }
 
@@ -282,13 +293,14 @@ async function readLocalDb(): Promise<LocalDbShape> {
       const parsed = JSON.parse(raw) as Partial<LocalDbShape>;
       return {
         bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+        inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
         settings: { ...defaultSettings(), ...(parsed.settings ?? {}) },
       };
     } catch (err) {
       const code = (err as { code?: string }).code;
       if (code === "ENOENT") {
         await fs.mkdir(path.dirname(filePath), { recursive: true });
-        const initial: LocalDbShape = { bookings: [], settings: defaultSettings() };
+        const initial: LocalDbShape = { bookings: [], inquiries: [], settings: defaultSettings() };
         await fs.writeFile(filePath, JSON.stringify(initial, null, 2), "utf8");
         return initial;
       }
@@ -611,5 +623,177 @@ export async function saveAdminSettings(next: StoredAdminSettings): Promise<void
     const db = await readLocalDb();
     db.settings = payload;
     await writeLocalDb(db);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Customer Inquiries API
+// ---------------------------------------------------------------------------
+export async function listInquiries(): Promise<InquiryRecord[]> {
+  if (getTursoConfig()) {
+    await ensureTursoSchema();
+    const [res] = await tursoPipeline([
+      { sql: "SELECT data FROM inquiries ORDER BY created_at DESC LIMIT 500" },
+    ]);
+    const rows = res?.response?.result?.rows ?? [];
+    return rows
+      .map((row) => {
+        const val = row?.[0]?.value;
+        if (!val) return null;
+        try {
+          return JSON.parse(val) as InquiryRecord;
+        } catch {
+          return null;
+        }
+      })
+      .filter((item): item is InquiryRecord => Boolean(item));
+  }
+
+  if (getUpstashConfig()) {
+    const [idxRes] = await upstashPipeline([["ZREVRANGE", UPSTASH_INQUIRIES_INDEX, 0, 499]]);
+    const ids = Array.isArray(idxRes?.result) ? (idxRes.result as string[]) : [];
+    if (ids.length === 0) return [];
+    const [valsRes] = await upstashPipeline([["HMGET", UPSTASH_INQUIRIES_HASH, ...ids]]);
+    const rawList = Array.isArray(valsRes?.result) ? (valsRes.result as Array<string | null>) : [];
+    return rawList
+      .map((raw) => {
+        if (!raw) return null;
+        try {
+          return JSON.parse(raw) as InquiryRecord;
+        } catch {
+          return null;
+        }
+      })
+      .filter((item): item is InquiryRecord => Boolean(item));
+  }
+
+  return withFileLock(async () => {
+    const db = await readLocalDb();
+    return [...db.inquiries].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  });
+}
+
+export async function getInquiryById(id: string): Promise<InquiryRecord | null> {
+  const cleanId = id.trim().toUpperCase();
+  if (!cleanId) return null;
+
+  if (getTursoConfig()) {
+    await ensureTursoSchema();
+    const [res] = await tursoPipeline([
+      { sql: "SELECT data FROM inquiries WHERE UPPER(id) = ? LIMIT 1", args: [tursoText(cleanId)] },
+    ]);
+    const raw = tursoFirstCellText(res);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as InquiryRecord;
+    } catch {
+      return null;
+    }
+  }
+
+  if (getUpstashConfig()) {
+    const [res] = await upstashPipeline([["HGET", UPSTASH_INQUIRIES_HASH, cleanId]]);
+    const raw = typeof res?.result === "string" ? res.result : null;
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as InquiryRecord;
+    } catch {
+      return null;
+    }
+  }
+
+  return withFileLock(async () => {
+    const db = await readLocalDb();
+    return db.inquiries.find((item) => item.id.toUpperCase() === cleanId) ?? null;
+  });
+}
+
+export async function insertInquiry(inquiry: InquiryRecord): Promise<void> {
+  if (getTursoConfig()) {
+    await ensureTursoSchema();
+    await tursoPipeline([
+      {
+        sql: "INSERT INTO inquiries (id, created_at, data) VALUES (?, ?, ?)",
+        args: [tursoText(inquiry.id), tursoText(inquiry.createdAt), tursoText(JSON.stringify(inquiry))],
+      },
+    ]);
+    return;
+  }
+
+  if (getUpstashConfig()) {
+    const score = Date.parse(inquiry.createdAt) || Date.now();
+    await upstashPipeline([
+      ["HSET", UPSTASH_INQUIRIES_HASH, inquiry.id, JSON.stringify(inquiry)],
+      ["ZADD", UPSTASH_INQUIRIES_INDEX, score, inquiry.id],
+    ]);
+    return;
+  }
+
+  await withFileLock(async () => {
+    const db = await readLocalDb();
+    db.inquiries = [inquiry, ...db.inquiries.filter((item) => item.id !== inquiry.id)].slice(0, 1000);
+    await writeLocalDb(db);
+  });
+}
+
+export async function updateInquiry(
+  id: string,
+  updater: (existing: InquiryRecord) => InquiryRecord,
+): Promise<InquiryRecord | null> {
+  const existing = await getInquiryById(id);
+  if (!existing) return null;
+  const updated = updater(existing);
+
+  if (getTursoConfig()) {
+    await ensureTursoSchema();
+    await tursoPipeline([
+      {
+        sql: "UPDATE inquiries SET data = ? WHERE id = ?",
+        args: [tursoText(JSON.stringify(updated)), tursoText(updated.id)],
+      },
+    ]);
+    return updated;
+  }
+
+  if (getUpstashConfig()) {
+    await upstashPipeline([["HSET", UPSTASH_INQUIRIES_HASH, updated.id, JSON.stringify(updated)]]);
+    return updated;
+  }
+
+  return withFileLock(async () => {
+    const db = await readLocalDb();
+    db.inquiries = db.inquiries.map((item) => (item.id === updated.id ? updated : item));
+    await writeLocalDb(db);
+    return updated;
+  });
+}
+
+export async function deleteInquiry(id: string): Promise<boolean> {
+  const cleanId = id.trim().toUpperCase();
+  if (!cleanId) return false;
+
+  if (getTursoConfig()) {
+    await ensureTursoSchema();
+    await tursoPipeline([
+      { sql: "DELETE FROM inquiries WHERE UPPER(id) = ?", args: [tursoText(cleanId)] },
+    ]);
+    return true;
+  }
+
+  if (getUpstashConfig()) {
+    await upstashPipeline([
+      ["HDEL", UPSTASH_INQUIRIES_HASH, cleanId],
+      ["ZREM", UPSTASH_INQUIRIES_INDEX, cleanId],
+    ]);
+    return true;
+  }
+
+  return withFileLock(async () => {
+    const db = await readLocalDb();
+    const before = db.inquiries.length;
+    db.inquiries = db.inquiries.filter((item) => item.id.toUpperCase() !== cleanId);
+    if (db.inquiries.length === before) return false;
+    await writeLocalDb(db);
+    return true;
   });
 }

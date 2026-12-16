@@ -5,6 +5,7 @@ import { SocialIcons } from "@/components/site";
 import { buildPageMeta } from "@/lib/seo";
 import { useState } from "react";
 import { trackWhatsApp } from "@/lib/analytics";
+import { createServerInquiry } from "@/lib/booking-store";
 
 export const Route = createFileRoute("/contact")({
   head: () =>
@@ -42,6 +43,14 @@ function Contact() {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    void createServerInquiry({
+      data: {
+        name: formData.name,
+        email: formData.email,
+        message: formData.message,
+        source: "contact_page",
+      },
+    }).catch(() => undefined);
     const message = `Hello LIMOVIA TOURISM, feedback:\n\nName: ${formData.name}\nEmail: ${formData.email}\n\nMessage: ${formData.message}`;
     trackWhatsApp("contact_feedback");
     window.open(wa(message), "_blank", "noopener,noreferrer");

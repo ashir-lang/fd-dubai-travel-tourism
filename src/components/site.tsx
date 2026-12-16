@@ -20,6 +20,8 @@ import { PHONE, TEL, wa, SOCIAL } from "@/lib/cars";
 import { SearchButton } from "./site-search";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { LANGUAGES, type LangCode, useLanguage } from "@/context/LanguageContext";
+import { createServerInquiry } from "@/lib/booking-store";
+import { toast } from "sonner";
 import {
 	Sheet,
 	SheetClose,
@@ -283,10 +285,43 @@ export function SiteFooter() {
 }
 
 export function FloatingContact() {
+	const [helpOpen, setHelpOpen] = useState(false);
+	const [helpForm, setHelpForm] = useState({ name: "", email: "", message: "" });
+	const [sendingHelp, setSendingHelp] = useState(false);
+
+	const submitHelp = async (e: React.FormEvent) => {
+		e.preventDefault();
+		setSendingHelp(true);
+		try {
+			await createServerInquiry({
+				data: {
+					name: helpForm.name,
+					email: helpForm.email,
+					message: helpForm.message,
+					source: "chat_widget",
+				},
+			});
+			setHelpForm({ name: "", email: "", message: "" });
+			setHelpOpen(false);
+			toast.success("Question received! Our team will reply to your email shortly.");
+		} catch {
+			toast.error("Please enter a valid name, email, and message.");
+		} finally {
+			setSendingHelp(false);
+		}
+	};
+
 	return (
 		<>
-			{/* Desktop live chat */}
-			<div className="fixed bottom-6 right-6 z-50 hidden flex-col gap-3 md:flex">
+			{/* Desktop live chat & help */}
+			<div className="fixed bottom-6 right-6 z-50 hidden flex-col items-end gap-3 md:flex">
+				<button
+					type="button"
+					onClick={() => setHelpOpen(true)}
+					className="flex h-11 items-center gap-2 rounded-full border border-[#185b78]/25 bg-white px-4 text-xs font-bold text-[#185b78] shadow-[0_10px_24px_rgba(0,0,0,.14)] transition hover:border-[#185b78]"
+				>
+					<Mail className="h-4 w-4" /> Ask / Help
+				</button>
 				<a
 					href={TEL}
 					aria-label="Call us"
@@ -308,6 +343,60 @@ export function FloatingContact() {
 					Live Chat
 				</a>
 			</div>
+
+			{helpOpen && (
+				<div className="fixed inset-0 z-[100] grid place-items-center bg-[#13292e]/55 px-4 backdrop-blur-sm">
+					<form
+						onSubmit={submitHelp}
+						role="dialog"
+						aria-modal="true"
+						className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl"
+					>
+						<div className="flex items-start justify-between gap-2">
+							<div>
+								<div className="text-xs font-bold uppercase tracking-[0.16em] text-[#b88424]">Customer Help</div>
+								<h3 className="mt-1 text-xl font-bold text-[#13292e]">Ask a Question</h3>
+								<p className="mt-1 text-xs text-[#53666d]">Leave your name and email — we&apos;ll reply directly to your inbox.</p>
+							</div>
+							<button type="button" onClick={() => setHelpOpen(false)} aria-label="Close" className="p-1 text-[#7b8d93] hover:text-[#13292e]">
+								<X className="h-5 w-5" />
+							</button>
+						</div>
+						<div className="mt-4 space-y-3">
+							<input
+								required
+								value={helpForm.name}
+								onChange={(e) => setHelpForm((p) => ({ ...p, name: e.target.value }))}
+								placeholder="Your name"
+								className="w-full rounded-xl border border-[#cfe0e6] px-4 py-2.5 text-base outline-none focus:border-[#185b78]"
+							/>
+							<input
+								required
+								type="email"
+								value={helpForm.email}
+								onChange={(e) => setHelpForm((p) => ({ ...p, email: e.target.value }))}
+								placeholder="Your email (e.g. you@gmail.com)"
+								className="w-full rounded-xl border border-[#cfe0e6] px-4 py-2.5 text-base outline-none focus:border-[#185b78]"
+							/>
+							<textarea
+								required
+								rows={3}
+								value={helpForm.message}
+								onChange={(e) => setHelpForm((p) => ({ ...p, message: e.target.value }))}
+								placeholder="How can we help you?"
+								className="w-full rounded-xl border border-[#cfe0e6] px-4 py-2.5 text-base outline-none focus:border-[#185b78]"
+							/>
+						</div>
+						<button
+							type="submit"
+							disabled={sendingHelp}
+							className="mt-4 w-full rounded-full bg-[#185b78] px-5 py-3 text-sm font-bold text-white disabled:opacity-60"
+						>
+							{sendingHelp ? "Sending…" : "Send Question"}
+						</button>
+					</form>
+				</div>
+			)}
 
 			{/* Mobile app-style navigation */}
 			<nav className="fixed inset-x-3 bottom-3 z-50 grid h-[72px] grid-cols-5 items-center rounded-[22px] border border-[#d9a738]/15 bg-[#08120e]/95 px-2 shadow-[0_10px_26px_rgba(8,18,14,.28)] backdrop-blur-xl md:hidden">
