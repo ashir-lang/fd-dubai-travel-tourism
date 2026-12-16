@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { MessageCircle, Phone } from "lucide-react";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { CalendarCheck, MessageCircle, Phone, SearchCheck } from "lucide-react";
 import { PHONE, TEL, wa, cars } from "@/lib/cars";
 import { SocialIcons } from "@/components/site";
 import { buildPageMeta } from "@/lib/seo";
@@ -26,16 +26,6 @@ function Contact() {
     message: "",
   });
 
-  const [form, setForm] = useState({
-    name: "",
-    phone: "",
-    service: "Airport transfer",
-    date: "",
-    pickup: "",
-    destination: "",
-    passengers: "",
-  });
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -56,13 +46,6 @@ function Contact() {
     window.open(wa(message), "_blank", "noopener,noreferrer");
   };
 
-  const submitQuote = (event: React.FormEvent) => {
-    event.preventDefault();
-    const message = `Hello LIMOVIA TOURISM, I would like a quote.\n\nName: ${form.name}\nPhone: ${form.phone}\nService: ${form.service}\nDate/time: ${form.date}\nPickup: ${form.pickup}\nDestination: ${form.destination}\nPassengers: ${form.passengers}`;
-    trackWhatsApp("quote_form");
-    window.open(wa(message), "_blank", "noopener,noreferrer");
-  };
-
   return (
     <section className="relative min-h-screen overflow-hidden">
       <img
@@ -73,30 +56,40 @@ function Contact() {
       <div className="bg-sky absolute inset-0 opacity-80" />
       <div className="relative mx-auto max-w-7xl px-6 pb-24 pt-40">
         <div className="eyebrow animate-reveal">Get in touch</div>
-        <h1 className="animate-reveal mt-4 max-w-3xl text-6xl md:text-8xl">Ready when you are.</h1>
+        <h1 className="animate-reveal mt-4 max-w-3xl text-5xl md:text-8xl">Ready when you are.</h1>
         <p className="animate-reveal mt-6 max-w-xl text-muted-foreground">
-          Message us on WhatsApp or call directly — we respond within minutes, 24/7.
+          Book online in 60 seconds, track your reservation, or message us directly — we respond within minutes, 24/7.
         </p>
-        <form onSubmit={submitQuote} className="mt-14 rounded-[30px] border border-gold/20 bg-card/90 p-6 shadow-gold md:p-10">
-          <div className="eyebrow">Request a quote</div>
-          <h2 className="mt-3 text-4xl">Tell us your itinerary</h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            {([
-              ["name", "Full name", "text"], ["phone", "Phone / WhatsApp", "tel"], ["date", "Date & time", "datetime-local"],
-              ["pickup", "Pickup location", "text"], ["destination", "Destination", "text"], ["passengers", "Passengers", "number"],
-            ] as const).map(([key, label, type]) => (
-              <label key={key} className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}
-                <input required min={type === "number" ? 1 : undefined} type={type} value={form[key]} onChange={(e) => setForm((current) => ({ ...current, [key]: e.target.value }))} className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground outline-none focus:border-gold" />
-              </label>
-            ))}
-            <label className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Service
-              <select value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })} className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground outline-none focus:border-gold">
-                <option>Airport transfer</option><option>Hourly chauffeur</option><option>Dubai–Abu Dhabi</option><option>Wedding transfer</option><option>Private tour</option>
-              </select>
-            </label>
-          </div>
-          <button type="submit" className="mt-8 w-full rounded-full bg-gold-gradient px-8 py-4 text-xs font-semibold uppercase tracking-[0.25em] text-primary-foreground">Get my WhatsApp quote</button>
-        </form>
+
+        <div className="mt-10 grid gap-4 sm:grid-cols-3">
+          <Link
+            to="/book"
+            className="group rounded-2xl border border-[#185b78]/20 bg-[#185b78] p-5 text-white shadow-[0_12px_28px_rgba(24,91,120,.22)] transition hover:-translate-y-0.5"
+          >
+            <CalendarCheck className="h-6 w-6 text-[#e6af4f]" />
+            <div className="mt-3 text-lg font-bold">Book a Chauffeur</div>
+            <p className="mt-1 text-xs text-white/80">Choose your vehicle &amp; get an instant Booking ID.</p>
+          </Link>
+          <Link
+            to="/track"
+            className="group rounded-2xl border border-gold/25 bg-card/90 p-5 shadow-gold transition hover:-translate-y-0.5 hover:border-gold"
+          >
+            <SearchCheck className="h-6 w-6 text-[#185b78]" />
+            <div className="mt-3 text-lg font-bold text-foreground">Track Booking</div>
+            <p className="mt-1 text-xs text-muted-foreground">Check live approval &amp; chauffeur details.</p>
+          </Link>
+          <a
+            href={wa()}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => trackWhatsApp("contact_highlight")}
+            className="group rounded-2xl border border-gold/25 bg-card/90 p-5 shadow-gold transition hover:-translate-y-0.5 hover:border-gold"
+          >
+            <MessageCircle className="h-6 w-6 text-[#1f8a5b]" />
+            <div className="mt-3 text-lg font-bold text-foreground">WhatsApp 24/7</div>
+            <p className="mt-1 text-xs text-muted-foreground">{PHONE} · Instant concierge reply.</p>
+          </a>
+        </div>
         <form onSubmit={handleSubmit} className="mt-8 rounded-[24px] border border-gold/20 bg-card/90 p-5 shadow-gold md:p-8">
           <div className="eyebrow">Customer feedback</div>
           <h2 className="mt-2 text-2xl md:text-3xl">Share your experience</h2>

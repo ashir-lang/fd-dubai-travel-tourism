@@ -398,6 +398,16 @@ export function FloatingContact() {
 				</div>
 			)}
 
+			{/* Mobile Ask / Help button */}
+			<button
+				type="button"
+				onClick={() => setHelpOpen(true)}
+				aria-label="Ask a question"
+				className="fixed bottom-[86px] right-3 z-40 flex items-center gap-1.5 rounded-full border border-[#185b78]/25 bg-white/95 px-3.5 py-2 text-xs font-bold text-[#185b78] shadow-[0_8px_20px_rgba(0,0,0,.18)] backdrop-blur-md md:hidden"
+			>
+				<Mail className="h-3.5 w-3.5" /> Ask / Help
+			</button>
+
 			{/* Mobile app-style navigation */}
 			<nav className="fixed inset-x-3 bottom-3 z-50 grid h-[72px] grid-cols-5 items-center rounded-[22px] border border-[#d9a738]/15 bg-[#08120e]/95 px-2 shadow-[0_10px_26px_rgba(8,18,14,.28)] backdrop-blur-xl md:hidden">
 				<Link
