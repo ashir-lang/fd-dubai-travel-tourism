@@ -338,11 +338,16 @@ export const updateServerBooking = createServerFn({ method: "POST" })
     const settings = await db.getAdminSettings();
     const newLogs: BookingEmailLog[] = [];
 
-    if (data.sendNotificationEmail && (data.status === "Confirmed" || data.status === "Cancelled")) {
-      const kind = data.status === "Confirmed" ? "approved" : "cancelled";
+    if (data.sendNotificationEmail) {
+      const kind =
+        data.status === "Confirmed"
+          ? "approved"
+          : data.status === "Cancelled"
+            ? "cancelled"
+            : "status_update";
       const content = mailer.buildBookingEmailContent({ booking: updated, kind });
 
-      if (data.status === "Confirmed" && settings.notifyCustomerOnApproval && updated.email) {
+      if (settings.notifyCustomerOnApproval && updated.email) {
         const res = await mailer.dispatchFreeEmail({
           recipients: [updated.email],
           subject: content.subject,

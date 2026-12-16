@@ -38,10 +38,12 @@ export function buildBookingEmailContent(opts: {
     kind === "approved"
       ? `Booking Approved — ${booking.id}`
       : kind === "cancelled"
-        ? `Booking Update — ${booking.id}`
-        : kind === "new_booking"
-          ? `New Booking Request — ${booking.id}`
-          : `LIMOVIA Booking Details — ${booking.id}`;
+        ? `Booking Cancelled — ${booking.id}`
+        : kind === "status_update"
+          ? `Booking Status Update (${statusText}) — ${booking.id}`
+          : kind === "new_booking"
+            ? `New Booking Request — ${booking.id}`
+            : `LIMOVIA Booking Details — ${booking.id}`;
 
   const intro =
     customMessage?.trim() ||
@@ -49,9 +51,11 @@ export function buildBookingEmailContent(opts: {
       ? `Great news ${booking.fullName}! Your chauffeur booking (${booking.id}) has been approved and confirmed by LIMOVIA TOURISM.`
       : kind === "cancelled"
         ? `Hello ${booking.fullName}, your booking (${booking.id}) status has been updated to Cancelled.`
-        : kind === "new_booking"
-          ? `A new chauffeur booking request has been submitted through the website.`
-          : `Here are the details for LIMOVIA TOURISM booking ${booking.id}.`);
+        : kind === "status_update"
+          ? `Hello ${booking.fullName}, your LIMOVIA TOURISM booking (${booking.id}) status has been updated to: ${statusText}.`
+          : kind === "new_booking"
+            ? `A new chauffeur booking request has been submitted through the website.`
+            : `Here are the details for LIMOVIA TOURISM booking ${booking.id}.`);
 
   const rows: Array<[string, string]> = [
     ["Booking ID", booking.id],

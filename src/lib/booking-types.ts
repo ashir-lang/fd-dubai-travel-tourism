@@ -9,7 +9,7 @@ export type BookingEmailLog = {
   sentAt: string;
   to: string[];
   subject: string;
-  kind: "new_booking" | "approved" | "cancelled" | "manual";
+  kind: "new_booking" | "approved" | "cancelled" | "status_update" | "manual";
   provider: string;
   status: "sent" | "failed";
   detail?: string | undefined;
@@ -135,7 +135,7 @@ export const sendBookingEmailInputSchema = z.object({
   recipients: z.array(z.string().trim().email().max(120)).min(1),
   subject: z.string().trim().min(1).max(160),
   customMessage: z.string().trim().max(2000).optional().default(""),
-  kind: z.enum(["new_booking", "approved", "cancelled", "manual"]).optional().default("manual"),
+  kind: z.enum(["new_booking", "approved", "cancelled", "status_update", "manual"]).optional().default("manual"),
 });
 
 export const updateAdminSettingsInputSchema = z.object({
