@@ -147,6 +147,22 @@ function AdminBookingsPortal() {
     void loadPortal();
   }, [loadPortal]);
 
+  // Silent background auto-refresh every 3 seconds when authenticated
+  useEffect(() => {
+    if (!authenticated) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      void getAdminPortalState({})
+        .then((state) => {
+          if (state.authenticated) {
+            setBookings(state.bookings);
+          }
+        })
+        .catch(() => undefined);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [authenticated]);
+
   const handleLogin = async (event: React.FormEvent) => {
     event.preventDefault();
     setAuthBusy(true);
@@ -617,6 +633,9 @@ function AdminBookingsPortal() {
               )}
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#edf4f5] px-3 py-1 font-semibold text-[#185b78]">
                 <Mail className="h-3.5 w-3.5" /> {settings.notificationEmails.length} attached email(s)
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dff3e7] px-3 py-1 font-semibold text-[#1f8a5b]">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#1f8a5b]" /> Live (3s)
               </span>
             </div>
           </div>
