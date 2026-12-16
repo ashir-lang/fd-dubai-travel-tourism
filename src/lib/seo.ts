@@ -99,8 +99,8 @@ export function buildPageMeta({
     links: [
       { rel: "canonical", href: canonical },
       hreflangLink,
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "apple-touch-icon", href: "/favicon.svg" },
+      { rel: "icon", href: "/limovia-logo-transparent.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/limovia-logo-transparent.png" },
     ],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(getOrganizationSchema()) }],
   };
