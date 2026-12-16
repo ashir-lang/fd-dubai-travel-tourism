@@ -269,6 +269,7 @@ function AdminBookingsPortal() {
       });
       setBookings((prev) => prev.map((item) => (item.id === booking.id ? res.booking : item)));
       const sentCount = res.emailLogs.filter((l) => l.status === "sent").length;
+      const failedLog = res.emailLogs.find((l) => l.status === "failed");
       if (status === "Confirmed") {
         toast.success(
           sentCount > 0
@@ -276,7 +277,14 @@ function AdminBookingsPortal() {
             : `Booking ${booking.id} approved.`,
         );
       } else {
-        toast.success(`Booking ${booking.id} marked as ${bookingStatusLabel(status)}.`);
+        toast.success(
+          sentCount > 0
+            ? `Booking ${booking.id} marked as ${bookingStatusLabel(status)} & email sent.`
+            : `Booking ${booking.id} marked as ${bookingStatusLabel(status)}.`,
+        );
+      }
+      if (failedLog) {
+        toast.error(`Email not sent: ${failedLog.detail || "Configure Google Apps Script URL in Unlimited Emails & Security."}`);
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to update booking.");
@@ -290,10 +298,17 @@ function AdminBookingsPortal() {
     const id = deleteTarget.id;
     setBusyId(id);
     try {
-      await deleteServerBooking({ data: { id } });
+      const res = await deleteServerBooking({ data: { id } });
       setBookings((prev) => prev.filter((item) => item.id !== id));
       setDeleteTarget(null);
-      toast.success(`Booking ${id} deleted permanently.`);
+      toast.success(
+        res.emailSent
+          ? `Booking ${id} deleted & client notified by email.`
+          : `Booking ${id} deleted permanently.`,
+      );
+      if (!res.emailSent && res.emailDetail) {
+        toast.error(`Client email not sent: ${res.emailDetail}`);
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to delete booking.");
     } finally {

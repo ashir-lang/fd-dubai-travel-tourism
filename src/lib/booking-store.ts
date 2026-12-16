@@ -418,10 +418,41 @@ export const deleteServerBooking = createServerFn({ method: "POST" })
       .parse(value),
   )
   .handler(async ({ data }) => {
-    const [auth, db] = await Promise.all([import("./auth.server"), import("./db.server")]);
+    const [auth, db, mailer] = await Promise.all([
+      import("./auth.server"),
+      import("./db.server"),
+      import("./mailer.server"),
+    ]);
     await auth.requireAdminSession();
+
+    const existing = await db.getBookingById(data.id);
+    let emailSent = false;
+    let emailDetail = "";
+
+    if (existing && existing.email) {
+      const settings = await db.getAdminSettings();
+      if (settings.notifyCustomerOnApproval) {
+        const content = mailer.buildBookingEmailContent({
+          booking: { ...existing, status: "Cancelled" },
+          kind: "cancelled",
+          customMessage: `Hello ${existing.fullName}, your LIMOVIA TOURISM booking (${existing.id}) has been cancelled and removed by our team. Contact +971 54 524 3668 if you need any assistance.`,
+          includeTrackingLink: false,
+        });
+        const res = await mailer.dispatchFreeEmail({
+          recipients: [existing.email],
+          subject: `Booking Cancelled — ${existing.id}`,
+          text: content.text,
+          html: content.html,
+          booking: existing,
+          settings,
+        });
+        emailSent = res.ok;
+        emailDetail = res.detail;
+      }
+    }
+
     const deleted = await db.deleteBooking(data.id);
-    return { ok: deleted };
+    return { ok: deleted, emailSent, emailDetail };
   });
 
 export const sendBookingEmailFromAdmin = createServerFn({ method: "POST" })
