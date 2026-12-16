@@ -109,6 +109,12 @@ function BookPage() {
     setToday(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
   }, []);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [step]);
+
   const selectedCar = useMemo(() => cars.find((c) => c.slug === carSlug), [carSlug]);
   const visibleCars = showAll ? [...featured, ...otherCars] : featured;
   const selectedQuote = useMemo(
@@ -591,7 +597,7 @@ function BookPage() {
                     }`}
                   >
                     {/* Top Image & Selected Badge */}
-                    <div className="relative aspect-[16/9] overflow-hidden bg-[#edf4f5]">
+                    <div className="relative h-40 overflow-hidden bg-[#edf4f5] sm:h-48">
                       <img
                         src={car.image}
                         alt={`${car.brand} ${car.name}`}
@@ -599,24 +605,24 @@ function BookPage() {
                         className="h-full w-full object-cover transition duration-500 hover:scale-105"
                       />
                       {selected && (
-                        <span className="absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#1f8a5b] px-3 py-1 text-xs font-bold text-white shadow-sm">
+                        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#1f8a5b] px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
                           <Check className="h-3.5 w-3.5" /> Selected
                         </span>
                       )}
-                      <span className="absolute right-3.5 top-3.5 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#185b78]">
+                      <span className="absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#185b78]">
                         {car.category}
                       </span>
                     </div>
 
-                    <div className="flex flex-1 flex-col p-5">
+                    <div className="flex flex-1 flex-col p-3.5 sm:p-5">
                       {/* Title & Subtitle */}
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-2xl font-bold text-[#13292e]">{car.name}</h2>
+                        <h2 className="text-lg font-bold text-[#13292e] sm:text-2xl">{car.name}</h2>
                         <span className="rounded-full bg-[#edf4f5] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#53666d]">
                           {car.brand}
                         </span>
                       </div>
-                      <p className="mt-1 text-sm text-[#68777b]">
+                      <p className="mt-0.5 text-xs text-[#68777b] sm:mt-1 sm:text-sm">
                         {car.brand} {car.name} or similar · {car.tagline}
                       </p>
 

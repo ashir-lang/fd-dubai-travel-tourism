@@ -269,9 +269,6 @@ export function SiteFooter() {
 					<Link to="/track" className="block py-1 hover:text-gold">
 						Track Booking
 					</Link>
-					<Link to="/admin/bookings" className="block py-1 text-muted-foreground/80 hover:text-gold">
-						Admin Portal
-					</Link>
 				</div>
 				<div className="text-sm">
 					<div className="eyebrow mb-4">Follow</div>
