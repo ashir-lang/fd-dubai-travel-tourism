@@ -389,8 +389,10 @@ function BookPage() {
             )}
 
             {/* Section 1: Service & Route */}
-            <div className="rounded-2xl border border-[#e5eef1] bg-[#f9fbfb] p-4 sm:p-5">
-              <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#185b78]">1. Service &amp; Route</div>
+            <div className="rounded-2xl border border-[#185b78]/20 bg-[#f9fbfb] p-4 sm:p-5">
+              <div className="inline-flex items-center rounded-full bg-[#185b78] px-3.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white">
+                1. Service &amp; Route
+              </div>
               <fieldset className="mt-3">
                 <legend className="sr-only">Service</legend>
                 <div className="flex flex-wrap gap-2">
@@ -462,8 +464,8 @@ function BookPage() {
             </div>
 
             {/* Section 2: Capacity & Flight */}
-            <div className="rounded-2xl border border-[#e5eef1] bg-[#f9fbfb] p-4 sm:p-5">
-              <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#185b78]">
+            <div className="rounded-2xl border border-[#b88424]/25 bg-[#f9fbfb] p-4 sm:p-5">
+              <div className="inline-flex items-center rounded-full bg-[#b88424] px-3.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white">
                 2. Passengers, Luggage &amp; Flight
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -501,8 +503,10 @@ function BookPage() {
             </div>
 
             {/* Section 3: Passenger Contact */}
-            <div className="rounded-2xl border border-[#e5eef1] bg-[#f9fbfb] p-4 sm:p-5">
-              <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#185b78]">3. Contact Details</div>
+            <div className="rounded-2xl border border-[#1f8a5b]/25 bg-[#f9fbfb] p-4 sm:p-5">
+              <div className="inline-flex items-center rounded-full bg-[#1f8a5b] px-3.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white">
+                3. Contact Details
+              </div>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <Field label="Full name" error={errors.fullName}>
                   <input
