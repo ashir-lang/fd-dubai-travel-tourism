@@ -18,6 +18,8 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /quote
 
 Host: https://www.limoviatourism.com
 Sitemap: https://www.limoviatourism.com/sitemap.xml
