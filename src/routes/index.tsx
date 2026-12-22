@@ -3,7 +3,7 @@ import { ArrowRight, Plane, Crown, MapPin, Car as CarIcon, ShieldCheck, Clock, S
 import { cars, experiences, wa, waExperience, TEL, PHONE } from "@/lib/cars";
 import { CarCard, useReveal } from "@/components/site";
 import { SearchBox } from "@/components/site-search";
-import { buildPageMeta } from "@/lib/seo";
+import { buildPageMeta, getHomeFaqSchema } from "@/lib/seo";
 import { toast } from "sonner";
 import expBalloon from "@/assets/exp-balloon.jpg";
 import expYacht from "@/assets/exp-yacht.jpg";
@@ -16,9 +16,19 @@ export const Route = createFileRoute("/")({
     buildPageMeta({
       title: "Luxury Chauffeur Service in Dubai & Abu Dhabi",
       description:
-        "Executive airport transfers, premium chauffeur service and private tours across Dubai and Abu Dhabi for business and leisure travelers.",
+        "Book 24/7 luxury chauffeur service, DXB airport transfers, Dubai to Abu Dhabi rides, and private tours with LIMOVIA TOURISM. Professional drivers & VIP fleet.",
       path: "/",
       image: "/og-image.png",
+      keywords: [
+        "Dubai chauffeur service",
+        "luxury airport transfer Dubai",
+        "DXB airport pickup",
+        "Dubai to Abu Dhabi chauffeur",
+        "VIP car with driver Dubai",
+        "private tour Dubai",
+        "LIMOVIA TOURISM",
+      ],
+      extraSchemas: [getHomeFaqSchema()],
     }),
   component: CleanHome,
 });
@@ -44,6 +54,9 @@ function CleanHome() {
 
   return (
     <>
+      <h1 className="sr-only">
+        Luxury Chauffeur Service &amp; Airport Transfers in Dubai &amp; Abu Dhabi — LIMOVIA TOURISM
+      </h1>
       <section className="hero-poster relative h-[220px] w-full overflow-hidden bg-[#08120e] sm:h-auto sm:aspect-[6336/2430]">
         <img
           src="/limovia-hero-4k.jpg"

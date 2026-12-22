@@ -14,6 +14,13 @@ export const Route = createFileRoute("/fleet/")({
       path: "/fleet",
       image: "/og-image.png",
       noIndex: false,
+      keywords: [
+        "Dubai luxury chauffeur fleet",
+        "Mercedes V-Class Dubai chauffeur",
+        "Cadillac Escalade airport transfer Dubai",
+        "Mercedes S-Class with driver Dubai",
+        "VIP SUV rental with driver UAE",
+      ],
     }),
   component: Fleet,
 });

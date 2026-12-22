@@ -77,6 +77,49 @@ export function getCarSchema(car: {
   };
 }
 
+export function getWebSiteSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: "en-AE",
+  };
+}
+
+export function getHomeFaqSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "Do you offer 24/7 airport transfers in Dubai (DXB) and Abu Dhabi (AUH)?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. LIMOVIA TOURISM operates 24/7 private airport transfers with flight tracking, meet & greet at arrivals, and 60 minutes of complimentary waiting time.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Which luxury vehicles are available with a chauffeur in Dubai?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Our chauffeur fleet includes Mercedes-Benz V-Class, Mercedes S-Class, Cadillac Escalade, GMC Yukon XL, BMW 7 Series, Rolls-Royce, and group coaches.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Can I book a private chauffeur from Dubai to Abu Dhabi?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. We provide direct door-to-door Dubai to Abu Dhabi private chauffeur transfers for business trips, airport runs, and full-day tours.",
+        },
+      },
+    ],
+  };
+}
+
 export function buildPageMeta({
   title,
   description = DEFAULT_DESCRIPTION,
@@ -84,6 +127,7 @@ export function buildPageMeta({
   image = DEFAULT_IMAGE,
   noIndex = false,
   keywords,
+  extraSchemas,
 }: {
   title: string;
   description?: string;
@@ -91,6 +135,7 @@ export function buildPageMeta({
   image?: string;
   noIndex?: boolean;
   keywords?: string[];
+  extraSchemas?: Array<Record<string, unknown>>;
 }) {
   const canonical = getCanonicalUrl(path);
   const resolvedTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
@@ -129,6 +174,13 @@ export function buildPageMeta({
       { rel: "icon", href: "/limovia-logo-transparent.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/limovia-logo-transparent.png" },
     ],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify(getOrganizationSchema()) }],
+    scripts: [
+      { type: "application/ld+json", children: JSON.stringify(getOrganizationSchema()) },
+      { type: "application/ld+json", children: JSON.stringify(getWebSiteSchema()) },
+      ...(extraSchemas ?? []).map((schema) => ({
+        type: "application/ld+json",
+        children: JSON.stringify(schema),
+      })),
+    ],
   };
 }
