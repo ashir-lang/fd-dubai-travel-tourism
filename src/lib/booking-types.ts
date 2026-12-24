@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { MAX_LUGGAGE, MAX_PASSENGERS, SERVICES } from "@/lib/booking";
 
-export const BOOKING_STATUSES = ["New", "Called", "Confirmed", "Cancelled"] as const;
+export const BOOKING_STATUSES = ["New", "Called", "Confirmed", "Cancelled", "Rescheduled"] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
 export type BookingEmailLog = {
@@ -200,6 +200,8 @@ export function bookingStatusLabel(status: BookingStatus): string {
       return "Approved";
     case "Cancelled":
       return "Cancelled";
+    case "Rescheduled":
+      return "Rescheduled";
   }
 }
 

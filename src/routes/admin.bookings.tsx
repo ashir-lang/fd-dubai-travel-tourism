@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  CalendarClock,
   CheckCircle2,
   Clock3,
   Copy,
   Database,
   Download,
   ExternalLink,
+  FileText,
   KeyRound,
   Lock,
   Mail,
@@ -47,6 +49,7 @@ import {
   type InquiryRecord,
   type PublicAdminSettings,
 } from "@/lib/booking-types";
+import { BookingVoucher } from "@/components/BookingVoucher";
 
 export const Route = createFileRoute("/admin/bookings")({
   head: () =>
@@ -103,6 +106,9 @@ function AdminBookingsPortal() {
 
   // Delete confirmation modal
   const [deleteTarget, setDeleteTarget] = useState<BookingRecord | null>(null);
+
+  // Voucher modal
+  const [voucherBooking, setVoucherBooking] = useState<BookingRecord | null>(null);
 
   // Send Email modal
   const [emailModalBooking, setEmailModalBooking] = useState<BookingRecord | null>(null);
@@ -992,10 +998,25 @@ function AdminBookingsPortal() {
                             </button>
                             <button
                               type="button"
+                              disabled={isBusy}
+                              onClick={() => void handleStatusUpdate(booking, "Rescheduled")}
+                              className="inline-flex items-center gap-1 rounded-full border border-[#b88424]/40 bg-[#fbf4e4]/70 px-3 py-2 text-xs font-bold text-[#7a5a14] hover:border-[#b88424] disabled:opacity-50"
+                            >
+                              <CalendarClock className="h-3.5 w-3.5" /> Reschedule
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => openEmailModal(booking)}
-                              className="inline-flex items-center gap-1 rounded-full border border-[#b88424]/40 bg-[#fbf4e4]/70 px-3 py-2 text-xs font-bold text-[#7a5a14] hover:border-[#b88424]"
+                              className="inline-flex items-center gap-1 rounded-full border border-[#185b78]/25 px-3 py-2 text-xs font-bold text-[#185b78] hover:border-[#185b78]"
                             >
                               <Mail className="h-3.5 w-3.5" /> Email
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setVoucherBooking(booking)}
+                              className="inline-flex items-center gap-1 rounded-full border border-[#d7b66a]/60 bg-[#13292e] px-3 py-2 text-xs font-bold text-[#d7b66a] hover:bg-[#1e3a42]"
+                            >
+                              <FileText className="h-3.5 w-3.5" /> Voucher
                             </button>
                             <a
                               href={`tel:${booking.phone}`}
@@ -1506,6 +1527,14 @@ function AdminBookingsPortal() {
             </div>
           </form>
         </div>
+      )}
+
+      {/* Booking Voucher Modal */}
+      {voucherBooking && (
+        <BookingVoucher
+          booking={voucherBooking}
+          onClose={() => setVoucherBooking(null)}
+        />
       )}
     </section>
   );

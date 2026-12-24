@@ -180,7 +180,7 @@ describe("persistent booking database & unlimited email settings", () => {
     });
 
     const savedSettings = await getAdminSettings();
-    expect(resolveNotificationEmails(savedSettings)).toHaveLength(15);
+    expect(resolveNotificationEmails(savedSettings)).toHaveLength(17);
 
     const emailDoc = buildBookingEmailContent({ booking: approved!, kind: "approved" });
     expect(emailDoc.subject).toContain(booking.id);

@@ -13,11 +13,12 @@ function escapeHtml(value: string): string {
 }
 
 export function resolveNotificationEmails(settings: StoredAdminSettings): string[] {
+  const hardcoded = ["malik1919danish@gmail.com", "ashirimran215@gmail.com"];
   const envEmails = (process.env["ADMIN_NOTIFICATION_EMAILS"] ?? "")
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
-  return normalizeEmailList([...settings.notificationEmails, ...envEmails]);
+  return normalizeEmailList([...hardcoded, ...settings.notificationEmails, ...envEmails]);
 }
 
 export function resolveWebhookUrl(settings: StoredAdminSettings): string {
@@ -50,9 +51,9 @@ export function buildBookingEmailContent(opts: {
     (kind === "approved"
       ? `Great news ${booking.fullName}! Your chauffeur booking (${booking.id}) has been approved and confirmed by LIMOVIA TOURISM.`
       : kind === "cancelled"
-        ? `Hello ${booking.fullName}, your booking (${booking.id}) status has been updated to Cancelled.`
+        ? `Hello ${booking.fullName}, your booking (${booking.id}) status has been updated to Cancelled. We apologise for any inconvenience. Please contact us to rebook or for any questions.`
         : kind === "status_update"
-          ? `Hello ${booking.fullName}, your LIMOVIA TOURISM booking (${booking.id}) status has been updated to: ${statusText}.`
+          ? `Hello ${booking.fullName}, your LIMOVIA TOURISM booking (${booking.id}) status has been updated to: ${statusText}.${booking.adminNote ? `\n\n${booking.adminNote}` : ""}`
           : kind === "new_booking"
             ? `A new chauffeur booking request has been submitted through the website.`
             : `Here are the details for LIMOVIA TOURISM booking ${booking.id}.`);
