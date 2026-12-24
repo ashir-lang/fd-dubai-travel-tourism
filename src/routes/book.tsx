@@ -672,10 +672,10 @@ function BookPage() {
             </button>
           </form>
         ) : step === 2 ? (
-          <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_310px]">
-            <div>
+          <div className="mt-5 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_310px]">
+            <div className="min-w-0">
               {/* Mobile & Desktop Trip Summary Pill */}
-              <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-[#185b78]/20 bg-white px-3.5 py-2.5 shadow-xs">
+              <div className="mb-4 flex min-w-0 items-center justify-between gap-2 overflow-hidden rounded-2xl border border-[#185b78]/20 bg-white px-3 py-2.5 shadow-xs">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
@@ -732,7 +732,7 @@ function BookPage() {
                 </span>
               </div>
 
-              <div role="radiogroup" aria-label="Choose your vehicle" className="grid gap-4">
+              <div role="radiogroup" aria-label="Choose your vehicle" className="grid min-w-0 gap-4">
                 {visibleCars.map((car) => {
                   const selected = car.slug === carSlug;
                   const quote = getCarBookingQuote(car, form.service);
@@ -760,19 +760,19 @@ function BookPage() {
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }
                       }}
-                      className={`group flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white text-left transition sm:grid sm:grid-cols-[175px_minmax(0,1fr)_170px] ${
+                      className={`group flex w-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white text-left transition sm:grid sm:grid-cols-[175px_minmax(0,1fr)_165px] ${
                         selected
                           ? "border-[#185b78] shadow-[0_14px_34px_rgba(24,91,120,.18)] ring-2 ring-[#185b78]/25"
                           : "border-[#185b78]/15 shadow-[0_6px_20px_rgba(19,41,46,.06)] hover:border-[#185b78]/45"
                       }`}
                     >
-                      {/* Left / Top: Car Image */}
-                      <div className="relative h-40 bg-[#edf4f5] sm:h-full sm:min-h-[145px]">
+                      {/* Left / Top: Car Image (full vehicle visible on mobile) */}
+                      <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[#edf4f5] sm:aspect-auto sm:h-full sm:min-h-[145px]">
                         <img
                           src={car.image}
                           alt={`${car.brand} ${car.name}`}
                           loading="lazy"
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-contain sm:object-cover"
                         />
                         {selected && (
                           <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#185b78] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
@@ -785,7 +785,7 @@ function BookPage() {
                       </div>
 
                       {/* Middle: Car Details */}
-                      <div className="flex flex-col justify-center p-4">
+                      <div className="flex min-w-0 flex-col justify-center p-3.5 sm:p-4">
                         <div className="flex flex-wrap items-center gap-2">
                           <h2 className="text-lg font-bold text-[#13292e]">{car.name}</h2>
                           <span className="hidden rounded-full border border-[#cfe0e6] bg-[#edf4f5] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#185b78] sm:inline">
