@@ -91,6 +91,7 @@ function BookPage() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [carSlug, setCarSlug] = useState<string | undefined>(preselected?.slug ?? featured[0]?.slug);
   const [showAll, setShowAll] = useState(Boolean(preselected && !featured.includes(preselected)));
+  const [vehicleFilter, setVehicleFilter] = useState<"All" | "SUV" | "Van" | "Sedan">("All");
   const [expandedIncluded, setExpandedIncluded] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<FieldErrors>({});
   const [today, setToday] = useState("");
@@ -153,7 +154,16 @@ function BookPage() {
   }, [pickupPlace, dropoffPlace]);
 
   const selectedCar = useMemo(() => cars.find((c) => c.slug === carSlug), [carSlug]);
-  const visibleCars = showAll ? [...featured, ...otherCars] : featured;
+  const visibleCars = useMemo(() => {
+    const base = showAll ? [...featured, ...otherCars] : featured;
+    if (vehicleFilter === "All") return base;
+    return base.filter((c) => {
+      const cat = c.category.toLowerCase();
+      if (vehicleFilter === "SUV") return cat.includes("suv");
+      if (vehicleFilter === "Van") return cat.includes("van") || cat.includes("mpv") || cat.includes("coach");
+      return !cat.includes("suv") && !cat.includes("van") && !cat.includes("mpv") && !cat.includes("coach");
+    });
+  }, [showAll, vehicleFilter]);
   const selectedQuote = useMemo(
     () => (selectedCar ? getCarBookingQuote(selectedCar, form.service) : null),
     [selectedCar, form.service],
@@ -662,11 +672,64 @@ function BookPage() {
             </button>
           </form>
         ) : step === 2 ? (
-          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_310px]">
+          <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_310px]">
             <div>
-              <div className="mb-3 flex items-center justify-between text-xs font-semibold text-[#53666d]">
-                <span>Select a vehicle to continue</span>
-                <span>{visibleCars.length} vehicle options</span>
+              {/* Mobile & Desktop Trip Summary Pill */}
+              <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-[#185b78]/20 bg-white px-3.5 py-2.5 shadow-xs">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  aria-label="Back to trip details"
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#edf4f5] text-[#185b78]"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+                <div className="min-w-0 flex-1 text-center">
+                  <div className="truncate text-xs font-bold text-[#13292e] sm:text-sm">
+                    {form.pickup || "Pickup"} <span className="text-[#b88424]">→</span> {form.dropoff || "Drop-off"}
+                  </div>
+                  <div className="mt-0.5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-[#53666d]">
+                    <span>{form.date} · {form.time} · {form.passengers} pax</span>
+                    {routeInfo && (
+                      <span className="rounded-full bg-[#edf4f5] px-2 py-0.5 font-bold text-[#185b78]">
+                        {routeInfo.distanceKm} km · ~{routeInfo.durationMin} min
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="shrink-0 rounded-full border border-[#185b78]/20 px-2.5 py-1 text-[11px] font-bold text-[#185b78]"
+                >
+                  Edit
+                </button>
+              </div>
+
+              {/* Category Filter Pills */}
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {(["All", "Sedan", "SUV", "Van"] as const).map((tab) => {
+                    const active = vehicleFilter === tab;
+                    return (
+                      <button
+                        key={tab}
+                        type="button"
+                        onClick={() => setVehicleFilter(tab)}
+                        className={`shrink-0 rounded-full border px-4 py-1.5 text-xs font-bold transition ${
+                          active
+                            ? "border-[#185b78] bg-[#185b78] text-white"
+                            : "border-[#cfe0e6] bg-white text-[#13292e] hover:border-[#185b78]"
+                        }`}
+                      >
+                        {tab}
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="hidden shrink-0 text-xs font-semibold text-[#53666d] sm:inline">
+                  {visibleCars.length} options
+                </span>
               </div>
 
               <div role="radiogroup" aria-label="Choose your vehicle" className="grid gap-4">
@@ -699,12 +762,12 @@ function BookPage() {
                       }}
                       className={`group flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white text-left transition sm:grid sm:grid-cols-[175px_minmax(0,1fr)_170px] ${
                         selected
-                          ? "border-[#1f8a5b] shadow-[0_14px_34px_rgba(31,138,91,.16)] ring-2 ring-[#1f8a5b]/25"
+                          ? "border-[#185b78] shadow-[0_14px_34px_rgba(24,91,120,.18)] ring-2 ring-[#185b78]/25"
                           : "border-[#185b78]/15 shadow-[0_6px_20px_rgba(19,41,46,.06)] hover:border-[#185b78]/45"
                       }`}
                     >
-                      {/* Left: Car Image */}
-                      <div className="relative h-36 bg-[#edf4f5] sm:h-full sm:min-h-[145px]">
+                      {/* Left / Top: Car Image */}
+                      <div className="relative h-40 bg-[#edf4f5] sm:h-full sm:min-h-[145px]">
                         <img
                           src={car.image}
                           alt={`${car.brand} ${car.name}`}
@@ -712,17 +775,20 @@ function BookPage() {
                           className="h-full w-full object-cover"
                         />
                         {selected && (
-                          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#1f8a5b] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
+                          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#185b78] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
                             <Check className="h-3 w-3" /> Selected
                           </span>
                         )}
+                        <span className="absolute right-2.5 top-2.5 rounded-full bg-[#fbf4e4] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#8a6316] sm:hidden">
+                          {car.category}
+                        </span>
                       </div>
 
                       {/* Middle: Car Details */}
                       <div className="flex flex-col justify-center p-4">
                         <div className="flex flex-wrap items-center gap-2">
                           <h2 className="text-lg font-bold text-[#13292e]">{car.name}</h2>
-                          <span className="rounded-full border border-[#cfe0e6] bg-[#f4f7f8] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#185b78]">
+                          <span className="hidden rounded-full border border-[#cfe0e6] bg-[#edf4f5] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#185b78] sm:inline">
                             {car.category}
                           </span>
                         </div>
@@ -737,27 +803,28 @@ function BookPage() {
                           <span className="inline-flex items-center gap-1 font-semibold text-[#13292e]">
                             <Briefcase className="h-3.5 w-3.5 text-[#185b78]" /> {quote.luggageCapacity}
                           </span>
-                          <span className={`inline-flex items-center gap-1 font-semibold ${fits ? "text-[#1f8a5b]" : "text-[#8a6316]"}`}>
-                            <Check className="h-3.5 w-3.5" />
-                            {fits
-                              ? `Fits your ${form.passengers} pax & ${form.luggage} bags`
-                              : `Seats ${car.seats} (extra car available)`}
+                          <span className="inline-flex items-center gap-1 text-[#53666d]">
+                            <Clock className="h-3.5 w-3.5 text-[#185b78]" /> 60 min free waiting
                           </span>
                         </div>
 
-                        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-[#53666d]">
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="h-3.5 w-3.5 text-[#185b78]" /> 60 min free waiting
-                          </span>
+                        <div className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold ${fits ? "text-[#185b78]" : "text-[#8a6316]"}`}>
+                          <Check className="h-3.5 w-3.5" />
+                          {fits
+                            ? `Fits your ${form.passengers} pax & ${form.luggage} bags`
+                            : `Seats ${car.seats} (extra car available)`}
+                        </div>
+
+                        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               setExpandedIncluded((prev) => ({ ...prev, [car.slug]: !isExpanded }));
                             }}
-                            className="inline-flex items-center gap-1 font-bold text-[#1f8a5b] hover:underline"
+                            className="inline-flex items-center gap-1 font-bold text-[#185b78] hover:underline"
                           >
-                            {isExpanded ? "Hide perks" : "See more"}
+                            {isExpanded ? "Hide included" : "Included"}
                             <ChevronUp className={`h-3.5 w-3.5 transition-transform ${isExpanded ? "" : "rotate-180"}`} />
                           </button>
                         </div>
@@ -777,19 +844,19 @@ function BookPage() {
                         )}
                       </div>
 
-                      {/* Right: Price / Select Column */}
+                      {/* Right / Bottom: Price / Select Column */}
                       <div className="flex flex-row items-center justify-between border-t border-[#edf2f4] bg-[#fafcfd] px-4 py-3 sm:flex-col sm:justify-center sm:border-l sm:border-t-0 sm:text-center">
                         {dp && routeInfo ? (
                           <div>
-                            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#7b8d93]">
-                              Total · {form.service}
+                            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#b88424]">
+                              {form.service}
                             </div>
                             <div className="mt-0.5 text-xl font-extrabold text-[#185b78]">
                               <span className="mr-0.5 text-xs font-bold text-[#13292e]">AED</span>
                               {dp.totalAed}
                             </div>
-                            <div className="text-[11px] font-medium text-[#1f8a5b]">
-                              ✓ Includes all fees
+                            <div className="text-[11px] font-medium text-[#53666d]">
+                              All fees included
                             </div>
                           </div>
                         ) : (
@@ -806,7 +873,7 @@ function BookPage() {
                             setStep(3);
                             window.scrollTo({ top: 0, behavior: "smooth" });
                           }}
-                          className="rounded-full bg-[#1f8a5b] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#19724b] sm:mt-2.5 sm:w-full"
+                          className="rounded-full bg-[#185b78] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#2a91ad] sm:mt-2.5 sm:w-full"
                         >
                           Continue →
                         </button>
@@ -837,13 +904,13 @@ function BookPage() {
 
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#53666d]">
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-[#1f8a5b]" /> Free cancellation up to 24h before pickup
+                  <ShieldCheck className="h-4 w-4 text-[#b88424]" /> Free cancellation up to 24h before pickup
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <UserCheck className="h-4 w-4 text-[#1f8a5b]" /> Licensed UAE chauffeurs
+                  <UserCheck className="h-4 w-4 text-[#b88424]" /> Licensed UAE chauffeurs
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-4 w-4 text-[#1f8a5b]" /> 24/7 live support
+                  <Clock className="h-4 w-4 text-[#b88424]" /> 24/7 live support
                 </span>
               </div>
             </div>
@@ -852,7 +919,7 @@ function BookPage() {
             <aside className="h-fit rounded-3xl border border-[#185b78]/15 bg-white p-5 shadow-[0_14px_38px_rgba(19,41,46,.08)] lg:sticky lg:top-28">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-lg font-bold text-[#13292e]">Booking summary</h2>
-                <span className="rounded-full bg-[#dff3e7] px-2.5 py-0.5 text-[10px] font-bold text-[#1f8a5b]">
+                <span className="rounded-full bg-[#edf4f5] px-2.5 py-0.5 text-[10px] font-bold text-[#185b78]">
                   {form.service}
                 </span>
               </div>
