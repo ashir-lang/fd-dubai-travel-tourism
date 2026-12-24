@@ -15,11 +15,15 @@ import {
 	Ticket,
 	Mail,
 	SearchCheck,
+	CreditCard,
 } from "lucide-react";
 import { PHONE, TEL, wa, SOCIAL } from "@/lib/cars";
 import { SearchButton } from "./site-search";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { CurrencySelector } from "./CurrencySelector";
 import { LANGUAGES, type LangCode, useLanguage } from "@/context/LanguageContext";
+import { CURRENCIES, useCurrency, type CurrencyCode } from "@/context/CurrencyContext";
+import { getCarBookingQuote } from "@/lib/booking";
 import { createServerInquiry } from "@/lib/booking-store";
 import { toast } from "sonner";
 import {
@@ -90,6 +94,7 @@ export function SiteHeader() {
 
 				<div className="hidden items-center gap-3 lg:flex">
 					<LanguageSwitcher />
+					<CurrencySelector />
 					<a
 						href={wa()}
 						target="_blank"
@@ -130,6 +135,7 @@ const navIcons = {
 function MobileMenu() {
 	const [open, setOpen] = useState(false);
 	const { lang, setLang, t } = useLanguage();
+	const { currency, setCurrency } = useCurrency();
 	return (
 		<Sheet open={open} onOpenChange={setOpen}>
 			<SheetTrigger asChild>
@@ -199,6 +205,23 @@ function MobileMenu() {
 							{LANGUAGES.map((item) => (
 								<option key={item.code} value={item.code}>
 									{item.native}
+								</option>
+							))}
+						</select>
+					</label>
+					<label className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-3 py-3 text-[1.02rem] font-medium">
+						<span className="flex min-w-0 items-center gap-4">
+							<CreditCard className="h-5 w-5 shrink-0" />
+							Currency
+						</span>
+						<select
+							value={currency.code}
+							onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+							className="cursor-pointer rounded-lg border border-black/10 bg-[#f7f6f2] px-3 py-2 text-sm font-bold text-[#185b78] outline-hidden focus:border-[#185b78]"
+						>
+							{CURRENCIES.map((item) => (
+								<option key={item.code} value={item.code}>
+									{item.flag} {item.code} — {item.name}
 								</option>
 							))}
 						</select>
@@ -471,6 +494,8 @@ export function useReveal() {
 }
 
 export function CarCard({ car }: { car: import("@/lib/cars").Car }) {
+	const { fmt } = useCurrency();
+	const baseQuote = getCarBookingQuote(car, "Airport transfer");
 	return (
 		<Link
 			to="/book"
@@ -498,8 +523,8 @@ export function CarCard({ car }: { car: import("@/lib/cars").Car }) {
 						<div className="text-xs text-muted-foreground">
 							{car.seats} seats · {car.hp} HP
 						</div>
-						<div className="font-display text-lg text-gold">
-							Chauffeur service
+						<div className="font-display text-sm text-[#185b78] font-bold">
+							From {fmt(baseQuote.priceAed)}
 						</div>
 					</div>
 					<span className="text-xs uppercase tracking-[0.3em] text-muted-foreground transition-colors group-hover:text-gold">

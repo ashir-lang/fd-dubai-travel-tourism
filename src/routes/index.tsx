@@ -7,7 +7,8 @@ import { buildPageMeta, getHomeFaqSchema } from "@/lib/seo";
 import { toast } from "sonner";
 import expBalloon from "@/assets/exp-balloon.jpg";
 import expYacht from "@/assets/exp-yacht.jpg";
-import { FEATURED_CAR_SLUGS } from "@/lib/booking";
+import { FEATURED_CAR_SLUGS, getCarBookingQuote } from "@/lib/booking";
+import { useCurrency } from "@/context/CurrencyContext";
 
 const featuredCars = FEATURED_CAR_SLUGS.map((slug) => cars.find((c) => c.slug === slug)).filter((c): c is (typeof cars)[number] => Boolean(c));
 
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/")({
 
 function CleanHome() {
   useReveal();
+  const { fmt } = useCurrency();
 
   const categories = [
     ["Flights", "/images/flight.webp", true],
@@ -130,6 +132,7 @@ function CleanHome() {
                   <h3 className="mt-1 text-base font-bold leading-tight text-[#141413] sm:text-[1.2rem]">{car.name}</h3>
                   <p className="mt-1 line-clamp-2 text-[.75rem] leading-4 text-[#5c5a54] sm:line-clamp-none sm:text-[.84rem] sm:leading-5">{car.tagline}</p>
                   <div className="mt-2 flex items-center gap-1.5 text-[.76rem] font-semibold text-[#17262b] sm:mt-3 sm:text-[.82rem]"><Users className="h-3.5 w-3.5 text-[#185b78] sm:h-4 sm:w-4" /> {car.seats} seats</div>
+                  <div className="mt-1 text-[.75rem] font-bold text-[#185b78]">From {fmt(getCarBookingQuote(car, "Airport transfer").priceAed)}</div>
                   <span className="mt-3 block rounded-xl bg-[#185b78] px-3 py-2.5 text-center text-[.8rem] font-bold text-white transition group-hover:bg-[#2a91ad] sm:mt-4 sm:px-4 sm:py-3 sm:text-[.88rem]">Book now →</span>
                 </div>
               </Link>

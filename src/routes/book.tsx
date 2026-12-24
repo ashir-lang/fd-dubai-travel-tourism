@@ -39,6 +39,8 @@ import {
 } from "@/lib/booking";
 import { trackWhatsApp } from "@/lib/analytics";
 import { useLanguage } from "@/context/LanguageContext";
+import { useCurrency } from "@/context/CurrencyContext";
+import { CurrencySelector } from "@/components/CurrencySelector";
 import { buildPageMeta } from "@/lib/seo";
 import { createServerBooking } from "@/lib/booking-store";
 import { LocationPicker } from "@/components/LocationPicker";
@@ -86,6 +88,7 @@ const PERK_ICONS: Record<string, React.ReactNode> = {
 function BookPage() {
   const search = Route.useSearch();
   const { lang } = useLanguage();
+  const { fmt, currency } = useCurrency();
   const preselected = cars.find((c) => c.slug === search.car);
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -283,7 +286,7 @@ function BookPage() {
       })
       .catch(() => undefined);
 
-    const url = bookingWhatsAppUrl(buildBookingMessage(trip, selectedCar, lang.toUpperCase()));
+    const url = bookingWhatsAppUrl(buildBookingMessage(trip, selectedCar, lang.toUpperCase(), selectedDistancePrice ? { aed: selectedDistancePrice.totalAed, formatted: fmt(selectedDistancePrice.totalAed), currencyCode: currency.code } : undefined));
     trackWhatsApp("booking_form");
     window.open(url, "_blank", "noopener,noreferrer");
     toast.success("Booking saved and WhatsApp opened.");
@@ -407,20 +410,20 @@ function BookPage() {
               <li
                 key={label}
                 aria-current={active ? "step" : undefined}
-                className={`flex min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-3 sm:px-4 ${
+                className={`flex min-w-0 items-center gap-1.5 rounded-2xl border px-2 py-2.5 sm:gap-2.5 sm:px-4 sm:py-3 ${
                   active ? "border-[#185b78] bg-white shadow-[0_8px_24px_rgba(24,91,120,.12)]" : "border-[#185b78]/15 bg-white/70"
                 }`}
               >
                 <span
-                  className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold ${
+                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold sm:h-8 sm:w-8 sm:text-sm ${
                     done ? "bg-[#1f8a5b] text-white" : active ? "bg-[#185b78] text-white" : "bg-[#e3ecef] text-[#53666d]"
                   }`}
                 >
-                  {done ? <Check className="h-4 w-4" /> : n}
+                  {done ? <Check className="h-3.5 w-3.5" /> : n}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#7b8d93]">Step {n}</span>
-                  <span className="block truncate text-xs font-semibold text-[#13292e] sm:text-sm">{label}</span>
+                  <span className="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-[#7b8d93] sm:block">Step {n}</span>
+                  <span className="block truncate text-[10px] font-bold text-[#13292e] sm:text-xs sm:font-semibold sm:text-sm">{label}</span>
                 </span>
               </li>
             );
@@ -538,7 +541,6 @@ function BookPage() {
                     name="date"
                     type="date"
                     required
-                    min={today || undefined}
                     value={form.date}
                     onChange={(e) => set("date", e.target.value)}
                     className={inputClass}
@@ -549,7 +551,6 @@ function BookPage() {
                     name="time"
                     type="time"
                     required
-                    min={today && form.date === today ? currentTime || undefined : undefined}
                     value={form.time}
                     onChange={(e) => set("time", e.target.value)}
                     className={inputClass}
@@ -706,6 +707,12 @@ function BookPage() {
                 </button>
               </div>
 
+              {/* Mobile currency selector strip */}
+              <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-[#e5eef1] bg-white px-3 py-2 lg:hidden">
+                <span className="text-xs font-semibold text-[#53666d]">Show prices in</span>
+                <CurrencySelector />
+              </div>
+
               {/* Category Filter Pills */}
               <div className="mb-4 flex items-center justify-between gap-2">
                 <div className="flex gap-2 overflow-x-auto pb-1">
@@ -852,8 +859,7 @@ function BookPage() {
                               {form.service}
                             </div>
                             <div className="mt-0.5 text-xl font-extrabold text-[#185b78]">
-                              <span className="mr-0.5 text-xs font-bold text-[#13292e]">AED</span>
-                              {dp.totalAed}
+                              {fmt(dp.totalAed)}
                             </div>
                             <div className="text-[11px] font-medium text-[#53666d]">
                               All fees included
@@ -924,6 +930,12 @@ function BookPage() {
                 </span>
               </div>
 
+              {/* Currency Selector */}
+              <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-[#e5eef1] bg-[#f9fbfb] px-3 py-2">
+                <span className="text-xs font-semibold text-[#53666d]">Show prices in</span>
+                <CurrencySelector />
+              </div>
+
               {routeInfo && (
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   <div className="rounded-xl bg-[#f4f7f8] p-2.5">
@@ -965,7 +977,7 @@ function BookPage() {
                   </div>
                 </div>
                 <div className="text-xl font-extrabold text-[#185b78]">
-                  {selectedDistancePrice ? `AED ${selectedDistancePrice.totalAed}` : "—"}
+                  {selectedDistancePrice ? fmt(selectedDistancePrice.totalAed) : "—"}
                 </div>
               </div>
 
@@ -998,8 +1010,11 @@ function BookPage() {
                     {routeInfo.distanceKm} km · ~{routeInfo.durationMin} min
                   </div>
                   <div className="text-2xl font-extrabold text-[#185b78]">
-                    AED {selectedDistancePrice.totalAed}
+                    {fmt(selectedDistancePrice.totalAed)}
                   </div>
+                  {currency.code !== "AED" && (
+                    <div className="text-[11px] text-[#7b8d93]">≈ AED {selectedDistancePrice.totalAed}</div>
+                  )}
                 </div>
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dff3e7] px-3.5 py-1.5 text-xs font-bold text-[#1f8a5b]">

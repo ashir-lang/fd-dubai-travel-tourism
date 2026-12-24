@@ -44,7 +44,7 @@ export const tripSchema = z.object({
 
 export type Trip = z.infer<typeof tripSchema>;
 
-export function buildBookingMessage(trip: Trip, car: Pick<Car, "brand" | "name" | "category">, language = "EN") {
+export function buildBookingMessage(trip: Trip, car: Pick<Car, "brand" | "name" | "category">, language = "EN", price?: { aed: number; formatted: string; currencyCode: string }) {
   const lines = [
     "*New LIMOVIA Tourism Booking Request*",
     "",
@@ -58,6 +58,10 @@ export function buildBookingMessage(trip: Trip, car: Pick<Car, "brand" | "name" 
     `*Luggage:* ${trip.luggage}`,
   ];
   if (trip.flight) lines.push(`*Flight number:* ${trip.flight}`);
+  if (price) {
+    lines.push("", `*Estimated price:* AED ${price.aed}`);
+    if (price.currencyCode !== "AED") lines.push(`*Price in ${price.currencyCode}:* ${price.formatted}`);
+  }
   lines.push("", `*Name:* ${trip.fullName}`, `*Phone / WhatsApp:* ${trip.phone}`);
   if (trip.notes) lines.push(`*Notes:* ${trip.notes}`);
   lines.push(`*Language:* ${language}`);

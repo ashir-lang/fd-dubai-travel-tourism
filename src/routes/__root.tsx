@@ -17,6 +17,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { buildPageMeta } from "../lib/seo";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { CurrencyProvider } from "@/context/CurrencyContext";
 
 function NotFoundComponent() {
   return (
@@ -145,14 +146,16 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <SiteHeader />
-        <main key={pathname} className="animate-page">
-          <Outlet />
-        </main>
-        <SiteFooter />
-        <FloatingContact />
-        <Toaster position="bottom-center" richColors />
+        <CurrencyProvider>
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <SiteHeader />
+          <main key={pathname} className="animate-page">
+            <Outlet />
+          </main>
+          <SiteFooter />
+          <FloatingContact />
+          <Toaster position="bottom-center" richColors />
+        </CurrencyProvider>
       </LanguageProvider>
     </QueryClientProvider>
   );

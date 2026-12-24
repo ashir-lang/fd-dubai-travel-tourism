@@ -221,6 +221,33 @@
   }
 
   .mobile-nav-item { color: rgba(255, 255, 255, 0.88); }
+
+  /* Booking page – car cards stack into compact horizontal layout */
+  [role="radiogroup"] > div {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    border-radius: 16px !important;
+  }
+
+  [role="radiogroup"] > div > div:first-child {
+    aspect-ratio: 16/9 !important;
+    height: auto !important;
+    min-height: unset !important;
+    border-radius: 16px 16px 0 0 !important;
+  }
+
+  [role="radiogroup"] > div > div:last-child {
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    border-left: none !important;
+    border-top: 1px solid #edf2f4 !important;
+    padding: 12px 14px !important;
+  }
+
+  /* Highlight price on mobile */
+  [role="radiogroup"] .text-xl.font-extrabold {
+    font-size: 1.1rem !important;
+  }
 }
 
 @media (max-width: 768px) {
