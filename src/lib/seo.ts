@@ -97,7 +97,7 @@ export function getHomeFaqSchema() {
         name: "Do you offer 24/7 airport transfers in Dubai (DXB) and Abu Dhabi (AUH)?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Yes. LIMOVIA TOURISM operates 24/7 private airport transfers with flight tracking, meet & greet at arrivals, and 60 minutes of complimentary waiting time.",
+          text: "Yes. LIMOVIA TOURISM operates 24/7 private airport transfers with flight tracking, meet & greet at arrivals, and 10 minutes of complimentary waiting time.",
         },
       },
       {

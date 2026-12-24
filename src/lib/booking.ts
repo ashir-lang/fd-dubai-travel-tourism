@@ -120,7 +120,7 @@ export function getCarBookingQuote(
     service === "Hourly chauffeur"
       ? "Min. 3 hours · Chauffeur & fuel incl."
       : service === "Airport transfer"
-        ? "One-way · 60 min free waiting"
+        ? "One-way · 10 min free waiting"
         : "Private chauffeur · All fees incl.";
 
   return {

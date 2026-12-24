@@ -150,7 +150,7 @@ function CleanHome() {
             <div className="mt-7 grid gap-5 sm:grid-cols-2">
               {Object.entries({
                 "Flight tracking": "We adjust to delays automatically.",
-                "60 minutes free waiting": "More time for arrivals and baggage.",
+                "10 minutes free waiting": "More time for arrivals and baggage.",
                 "Meet & greet": "Your chauffeur waits at arrivals.",
                 "Help with luggage": "Bags are carried and loaded for you.",
               }).map(([title, desc]) => {

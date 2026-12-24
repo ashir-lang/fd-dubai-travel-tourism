@@ -811,7 +811,7 @@ function BookPage() {
                             <Briefcase className="h-3.5 w-3.5 text-[#185b78]" /> {quote.luggageCapacity}
                           </span>
                           <span className="inline-flex items-center gap-1 text-[#53666d]">
-                            <Clock className="h-3.5 w-3.5 text-[#185b78]" /> 60 min free waiting
+                            <Clock className="h-3.5 w-3.5 text-[#185b78]" /> 10 min free waiting
                           </span>
                         </div>
 

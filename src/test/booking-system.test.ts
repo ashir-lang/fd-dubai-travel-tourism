@@ -251,7 +251,7 @@ describe("status-change emails sent to client", () => {
 
     // "What happens next" section
     expect(html).toContain("WHAT HAPPENS NEXT");
-    expect(html).toContain("60 minutes");
+    expect(html).toContain("10 minutes");
 
     // Plain text version
     expect(text).toContain("BOOKING CONFIRMED");

@@ -235,7 +235,7 @@ function buildPdfHtml(b: BookingRecord, logoDataUrl: string) {
       <div class="tc-grid">
         <div class="tc-item">✓ Be ready at pickup time with this voucher on your phone.</div>
         <div class="tc-item">✓ Chauffeur meets you at arrivals with a name board.</div>
-        <div class="tc-item">✓ Free waiting 60 min after flight lands. Extra time is charged.</div>
+        <div class="tc-item">✓ Free waiting 10 min after flight lands. Extra time is charged.</div>
         <div class="tc-item">✓ Flight change? Contact support to review your booking.</div>
         <div class="tc-item">✓ Rescheduling is pending until LIMOVIA confirms new time.</div>
         <div class="tc-item">✓ Cancel 24h+ before: 100% refund. Within 24h: 0%.</div>
@@ -522,7 +522,7 @@ export function BookingVoucher({ booking, onClose }: Props) {
                 <div className="grid grid-cols-1 gap-x-4 gap-y-0.5 sm:grid-cols-2">
                   {["Be ready at pickup time with this voucher on your phone.",
                     "Chauffeur meets you at arrivals with a name board.",
-                    "Free waiting 60 min after flight lands.",
+                    "Free waiting 10 min after flight lands.",
                     "Flight change? Contact support immediately.",
                     "Rescheduling pending until LIMOVIA confirms new time.",
                     "Cancel 24h+ before: 100% refund. Within 24h: 0%."].map((t) => (

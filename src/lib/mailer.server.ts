@@ -180,7 +180,7 @@ export function buildBookingEmailContent(opts: {
       <div style="font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#1f8a5b;margin-bottom:8px;">WHAT HAPPENS NEXT</div>
       <ul style="margin:0;padding-left:18px;font-size:13px;color:#274046;line-height:1.9;">
         <li>Your chauffeur will meet you at pickup with a name board.</li>
-        <li>Free waiting: 60 minutes after flight lands for airport pickups.</li>
+        <li>Free waiting: 10 minutes after flight lands for airport pickups.</li>
         <li>Keep your Booking ID <strong>${escapeHtml(booking.id)}</strong> and PIN <strong>${escapeHtml(booking.trackingCode)}</strong> handy.</li>
         <li>Contact us any time: <strong>+971 54 524 3668</strong></li>
       </ul>
