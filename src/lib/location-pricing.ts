@@ -135,46 +135,95 @@ export async function searchUaePlaces(query: string): Promise<PlaceSuggestion[]>
     (p) => p.label.toLowerCase().includes(qLower) || p.sublabel.toLowerCase().includes(qLower),
   );
 
-  try {
-    const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=ae&limit=6&addressdetails=1&q=${encodeURIComponent(q)}`;
-    const response = await fetch(url, {
-      headers: { Accept: "application/json" },
-    });
-    if (!response.ok) return localMatches.length ? localMatches : POPULAR_UAE_PLACES;
-    const rows = (await response.json()) as Array<{
-      display_name: string;
-      name?: string;
-      lat: string;
-      lon: string;
-      type?: string;
-      class?: string;
-    }>;
-
-    const remote: PlaceSuggestion[] = rows.map((row) => {
-      const parts = row.display_name.split(",").map((s) => s.trim());
-      const title = row.name?.trim() || parts[0] || row.display_name;
-      const sublabel = parts.slice(1, 3).join(" · ") || "UAE";
-      const isAirport =
-        row.class === "aeroway" || /airport|terminal|dxb|auh|dwc/i.test(row.display_name);
-      return {
-        label: title,
-        sublabel,
-        kind: isAirport ? "airport" : "district",
-        lat: Number(row.lat),
-        lng: Number(row.lon),
+  // Run Photon (fast, typo-tolerant street/building/POI search biased to UAE)
+  // and Nominatim (OpenStreetMap full street/address search) in parallel.
+  const [photonRes, nominatimRes] = await Promise.allSettled([
+    fetch(
+      `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=10&lat=25.2048&lon=55.2708&lang=en`,
+      { headers: { Accept: "application/json" } },
+    ).then(async (r) => {
+      if (!r.ok) return [] as PlaceSuggestion[];
+      const data = (await r.json()) as {
+        features?: Array<{
+          geometry?: { coordinates?: [number, number] };
+          properties?: {
+            name?: string;
+            street?: string;
+            housenumber?: string;
+            district?: string;
+            city?: string;
+            state?: string;
+            countrycode?: string;
+            osm_key?: string;
+            osm_value?: string;
+          };
+        }>;
       };
-    });
+      return (data.features ?? [])
+        .filter((f) => !f.properties?.countrycode || f.properties.countrycode.toUpperCase() === "AE")
+        .map((f): PlaceSuggestion | null => {
+          const coords = f.geometry?.coordinates;
+          if (!coords || coords.length < 2) return null;
+          const p = f.properties ?? {};
+          const streetLine = [p.housenumber, p.street].filter(Boolean).join(" ");
+          const label = p.name?.trim() || streetLine || p.district || p.city || q;
+          const subParts = [p.name ? streetLine : "", p.district, p.city, p.state].filter(
+            (v): v is string => Boolean(v && v.trim() && v !== label),
+          );
+          const sublabel = [...new Set(subParts)].slice(0, 3).join(" · ") || "UAE";
+          const isAirport =
+            p.osm_key === "aeroway" || /airport|terminal|dxb|auh|dwc/i.test(`${label} ${sublabel}`);
+          return {
+            label,
+            sublabel,
+            kind: isAirport ? "airport" : "district",
+            lat: coords[1],
+            lng: coords[0],
+          };
+        })
+        .filter((item): item is PlaceSuggestion => Boolean(item));
+    }),
+    fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&countrycodes=ae&limit=8&addressdetails=1&q=${encodeURIComponent(q)}`,
+      { headers: { Accept: "application/json" } },
+    ).then(async (r) => {
+      if (!r.ok) return [] as PlaceSuggestion[];
+      const rows = (await r.json()) as Array<{
+        display_name: string;
+        name?: string;
+        lat: string;
+        lon: string;
+        class?: string;
+      }>;
+      return rows.map((row): PlaceSuggestion => {
+        const parts = row.display_name.split(",").map((s) => s.trim());
+        const title = row.name?.trim() || parts[0] || row.display_name;
+        const sublabel = parts.slice(1, 4).join(" · ") || "UAE";
+        const isAirport =
+          row.class === "aeroway" || /airport|terminal|dxb|auh|dwc/i.test(row.display_name);
+        return {
+          label: title,
+          sublabel,
+          kind: isAirport ? "airport" : "district",
+          lat: Number(row.lat),
+          lng: Number(row.lon),
+        };
+      });
+    }),
+  ]);
 
-    const seen = new Set<string>();
-    return [...localMatches, ...remote].filter((item) => {
-      const key = item.label.toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    }).slice(0, 7);
-  } catch {
-    return localMatches.length ? localMatches : POPULAR_UAE_PLACES;
-  }
+  const photonItems = photonRes.status === "fulfilled" ? photonRes.value : [];
+  const nominatimItems = nominatimRes.status === "fulfilled" ? nominatimRes.value : [];
+
+  const seen = new Set<string>();
+  const combined = [...localMatches, ...photonItems, ...nominatimItems].filter((item) => {
+    const key = `${item.label.toLowerCase()}|${item.lat.toFixed(3)}|${item.lng.toFixed(3)}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  return combined.length > 0 ? combined.slice(0, 10) : POPULAR_UAE_PLACES;
 }
 
 export async function fetchDrivingRoute(
