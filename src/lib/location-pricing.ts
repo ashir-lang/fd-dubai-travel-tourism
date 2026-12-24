@@ -6,14 +6,40 @@ export type PlaceSuggestion = {
   kind: "airport" | "district" | "landmark";
   lat: number;
   lng: number;
+  placeId?: string | undefined;
 };
 
 export type RouteInfo = {
   distanceKm: number;
   durationMin: number;
   coordinates: Array<[number, number]>; // [lat, lng]
-  source: "osrm" | "estimate";
+  source: "google" | "osrm" | "estimate";
 };
+
+function readViteEnv(key: string): string {
+  const env = import.meta.env as Record<string, string | undefined>;
+  return env[key]?.trim() || "";
+}
+
+export function getGoogleMapsJsKey(): string {
+  return readViteEnv("VITE_GOOGLE_MAPS_API_KEY") || readViteEnv("VITE_GOOGLE_PLACES_API_KEY");
+}
+
+export function getGooglePlacesKey(): string {
+  return readViteEnv("VITE_GOOGLE_PLACES_API_KEY") || readViteEnv("VITE_GOOGLE_MAPS_API_KEY");
+}
+
+export function getGoogleDirectionsKey(): string {
+  return readViteEnv("VITE_GOOGLE_DIRECTIONS_API_KEY") || readViteEnv("VITE_GOOGLE_MAPS_API_KEY");
+}
+
+export function isGoogleMapsConfigured(): boolean {
+  return Boolean(getGoogleMapsJsKey());
+}
+
+export function isGooglePlacesConfigured(): boolean {
+  return Boolean(getGooglePlacesKey());
+}
 
 export const POPULAR_UAE_PLACES: PlaceSuggestion[] = [
   {
@@ -114,6 +140,111 @@ export function calculateCarDistancePrice(
   };
 }
 
+// ---------------------------------------------------------------------------
+// Google Maps JavaScript SDK loader (singleton)
+// ---------------------------------------------------------------------------
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type GoogleMapsWindow = Window & { google?: { maps?: any } };
+
+let googleMapsPromise: Promise<boolean> | null = null;
+
+export function loadGoogleMapsSdk(): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  const w = window as GoogleMapsWindow;
+  if (w.google?.maps?.places) return Promise.resolve(true);
+
+  const apiKey = getGoogleMapsJsKey();
+  if (!apiKey) return Promise.resolve(false);
+
+  if (!googleMapsPromise) {
+    googleMapsPromise = new Promise<boolean>((resolve) => {
+      const existing = document.getElementById("limovia-google-maps-sdk");
+      if (existing) {
+        existing.addEventListener("load", () => resolve(Boolean((window as GoogleMapsWindow).google?.maps)));
+        existing.addEventListener("error", () => resolve(false));
+        return;
+      }
+      const script = document.createElement("script");
+      script.id = "limovia-google-maps-sdk";
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places&region=AE&language=en`;
+      script.async = true;
+      script.defer = true;
+      script.onload = () => resolve(Boolean((window as GoogleMapsWindow).google?.maps));
+      script.onerror = () => resolve(false);
+      document.head.appendChild(script);
+    });
+  }
+  return googleMapsPromise;
+}
+
+export async function resolveGooglePlaceCoords(
+  place: PlaceSuggestion,
+): Promise<PlaceSuggestion> {
+  if (!place.placeId) return place;
+  const loaded = await loadGoogleMapsSdk();
+  const gMaps = (window as GoogleMapsWindow).google?.maps;
+  if (!loaded || !gMaps?.places?.PlacesService) return place;
+
+  return new Promise<PlaceSuggestion>((resolve) => {
+    const service = new gMaps.places.PlacesService(document.createElement("div"));
+    service.getDetails(
+      { placeId: place.placeId, fields: ["geometry", "name", "formatted_address"] },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (result: any, status: string) => {
+        if (status === "OK" && result?.geometry?.location) {
+          resolve({
+            ...place,
+            lat: result.geometry.location.lat(),
+            lng: result.geometry.location.lng(),
+          });
+        } else {
+          resolve(place);
+        }
+      },
+    );
+  });
+}
+
+async function searchGooglePlaces(query: string): Promise<PlaceSuggestion[]> {
+  const loaded = await loadGoogleMapsSdk();
+  const gMaps = (window as GoogleMapsWindow).google?.maps;
+  if (!loaded || !gMaps?.places?.AutocompleteService) return [];
+
+  return new Promise<PlaceSuggestion[]>((resolve) => {
+    const service = new gMaps.places.AutocompleteService();
+    service.getPlacePredictions(
+      {
+        input: query,
+        componentRestrictions: { country: "ae" },
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (predictions: any[] | null, status: string) => {
+        if (status !== "OK" || !Array.isArray(predictions)) {
+          resolve([]);
+          return;
+        }
+        resolve(
+          predictions.slice(0, 8).map((pred) => {
+            const label = pred.structured_formatting?.main_text || pred.description;
+            const sublabel = pred.structured_formatting?.secondary_text || "UAE";
+            const isAirport =
+              (Array.isArray(pred.types) && pred.types.includes("airport")) ||
+              /airport|terminal|dxb|auh|dwc/i.test(pred.description || "");
+            return {
+              label,
+              sublabel,
+              kind: isAirport ? "airport" : "district",
+              lat: 25.2048,
+              lng: 55.2708,
+              placeId: pred.place_id,
+            };
+          }),
+        );
+      },
+    );
+  });
+}
+
 function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const R = 6371;
   const dLat = ((b.lat - a.lat) * Math.PI) / 180;
@@ -135,8 +266,15 @@ export async function searchUaePlaces(query: string): Promise<PlaceSuggestion[]>
     (p) => p.label.toLowerCase().includes(qLower) || p.sublabel.toLowerCase().includes(qLower),
   );
 
-  // Run Photon (fast, typo-tolerant street/building/POI search biased to UAE)
-  // and Nominatim (OpenStreetMap full street/address search) in parallel.
+  // 1. Prefer Google Places Autocomplete when configured
+  if (isGooglePlacesConfigured()) {
+    const googleResults = await searchGooglePlaces(q);
+    if (googleResults.length > 0) {
+      return [...localMatches.slice(0, 2), ...googleResults].slice(0, 8);
+    }
+  }
+
+  // 2. Fallback: Photon (Komoot) + Nominatim (OpenStreetMap)
   const [photonRes, nominatimRes] = await Promise.allSettled([
     fetch(
       `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=10&lat=25.2048&lon=55.2708&lang=en`,
@@ -155,7 +293,6 @@ export async function searchUaePlaces(query: string): Promise<PlaceSuggestion[]>
             state?: string;
             countrycode?: string;
             osm_key?: string;
-            osm_value?: string;
           };
         }>;
       };
@@ -230,6 +367,44 @@ export async function fetchDrivingRoute(
   from: { lat: number; lng: number },
   to: { lat: number; lng: number },
 ): Promise<RouteInfo> {
+  // 1. Prefer Google DirectionsService when Google Maps SDK is loaded
+  if (getGoogleDirectionsKey() || isGoogleMapsConfigured()) {
+    const loaded = await loadGoogleMapsSdk();
+    const gMaps = (window as GoogleMapsWindow).google?.maps;
+    if (loaded && gMaps?.DirectionsService) {
+      const googleRoute = await new Promise<RouteInfo | null>((resolve) => {
+        const service = new gMaps.DirectionsService();
+        service.route(
+          {
+            origin: { lat: from.lat, lng: from.lng },
+            destination: { lat: to.lat, lng: to.lng },
+            travelMode: gMaps.TravelMode.DRIVING,
+          },
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (result: any, status: string) => {
+            if (status !== "OK" || !result?.routes?.[0]?.legs?.[0]) {
+              resolve(null);
+              return;
+            }
+            const leg = result.routes[0].legs[0];
+            const path: Array<[number, number]> = (result.routes[0].overview_path ?? []).map(
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              (pt: any) => [pt.lat(), pt.lng()],
+            );
+            resolve({
+              distanceKm: Math.max(1, Math.round((leg.distance.value / 1000) * 10) / 10),
+              durationMin: Math.max(5, Math.round(leg.duration.value / 60)),
+              coordinates: path.length >= 2 ? path : [[from.lat, from.lng], [to.lat, to.lng]],
+              source: "google",
+            });
+          },
+        );
+      });
+      if (googleRoute) return googleRoute;
+    }
+  }
+
+  // 2. Fallback: Free OSRM routing
   try {
     const url = `https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`;
     const response = await fetch(url);

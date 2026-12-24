@@ -1,5 +1,9 @@
 import { useEffect, useRef } from "react";
-import type { RouteInfo } from "@/lib/location-pricing";
+import {
+  isGoogleMapsConfigured,
+  loadGoogleMapsSdk,
+  type RouteInfo,
+} from "@/lib/location-pricing";
 
 const LEAFLET_CSS_ID = "leaflet-css-cdn";
 
@@ -11,6 +15,9 @@ function ensureLeafletCss() {
   link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
   document.head.appendChild(link);
 }
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type GoogleMapsWindow = Window & { google?: { maps?: any } };
 
 export function LiveRouteMap({
   pickup,
@@ -24,73 +31,144 @@ export function LiveRouteMap({
   loading: boolean;
 }) {
   const mapDivRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<import("leaflet").Map | null>(null);
-  const layerGroupRef = useRef<import("leaflet").LayerGroup | null>(null);
+  const leafletMapRef = useRef<import("leaflet").Map | null>(null);
+  const leafletGroupRef = useRef<import("leaflet").LayerGroup | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const googleMapRef = useRef<any>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const googleOverlaysRef = useRef<any[]>([]);
 
   useEffect(() => {
     let mounted = true;
-    ensureLeafletCss();
 
-    void import("leaflet").then((L) => {
-      if (!mounted || !mapDivRef.current) return;
+    const renderLeaflet = () => {
+      ensureLeafletCss();
+      void import("leaflet").then((L) => {
+        if (!mounted || !mapDivRef.current) return;
 
-      if (!mapInstanceRef.current) {
-        const map = L.map(mapDivRef.current, {
-          zoomControl: true,
-          scrollWheelZoom: false,
-        }).setView([pickup.lat, pickup.lng], 11);
+        if (!leafletMapRef.current) {
+          const map = L.map(mapDivRef.current, {
+            zoomControl: true,
+            scrollWheelZoom: false,
+          }).setView([pickup.lat, pickup.lng], 11);
 
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "&copy; OpenStreetMap",
-          maxZoom: 18,
-        }).addTo(map);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap",
+            maxZoom: 18,
+          }).addTo(map);
 
-        mapInstanceRef.current = map;
-        layerGroupRef.current = L.layerGroup().addTo(map);
-      }
+          leafletMapRef.current = map;
+          leafletGroupRef.current = L.layerGroup().addTo(map);
+        }
 
-      const map = mapInstanceRef.current;
-      const group = layerGroupRef.current!;
-      group.clearLayers();
+        const map = leafletMapRef.current;
+        const group = leafletGroupRef.current!;
+        group.clearLayers();
 
-      const pickupIcon = L.divIcon({
-        className: "",
-        html: `<div style="width:16px;height:16px;border-radius:999px;background:#1f8a5b;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);"></div>`,
-        iconSize: [16, 16],
-        iconAnchor: [8, 8],
+        const pickupIcon = L.divIcon({
+          className: "",
+          html: `<div style="width:16px;height:16px;border-radius:999px;background:#1f8a5b;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);"></div>`,
+          iconSize: [16, 16],
+          iconAnchor: [8, 8],
+        });
+
+        const dropoffIcon = L.divIcon({
+          className: "",
+          html: `<div style="width:16px;height:16px;border-radius:999px;background:#b88424;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);"></div>`,
+          iconSize: [16, 16],
+          iconAnchor: [8, 8],
+        });
+
+        L.marker([pickup.lat, pickup.lng], { icon: pickupIcon })
+          .bindPopup(`<b>Pickup:</b> ${pickup.label}`)
+          .addTo(group);
+
+        L.marker([dropoff.lat, dropoff.lng], { icon: dropoffIcon })
+          .bindPopup(`<b>Drop-off:</b> ${dropoff.label}`)
+          .addTo(group);
+
+        const lineCoords: Array<[number, number]> =
+          route && route.coordinates.length >= 2
+            ? route.coordinates
+            : [
+                [pickup.lat, pickup.lng],
+                [dropoff.lat, dropoff.lng],
+              ];
+
+        const polyline = L.polyline(lineCoords, {
+          color: "#185b78",
+          weight: 4,
+          opacity: 0.9,
+        }).addTo(group);
+
+        map.fitBounds(polyline.getBounds(), { padding: [36, 36] });
       });
+    };
 
-      const dropoffIcon = L.divIcon({
-        className: "",
-        html: `<div style="width:16px;height:16px;border-radius:999px;background:#b88424;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);"></div>`,
-        iconSize: [16, 16],
-        iconAnchor: [8, 8],
+    if (isGoogleMapsConfigured()) {
+      void loadGoogleMapsSdk().then((loaded) => {
+        if (!mounted || !mapDivRef.current) return;
+        const gMaps = (window as GoogleMapsWindow).google?.maps;
+        if (!loaded || !gMaps?.Map) {
+          renderLeaflet();
+          return;
+        }
+
+        if (!googleMapRef.current) {
+          googleMapRef.current = new gMaps.Map(mapDivRef.current, {
+            center: { lat: pickup.lat, lng: pickup.lng },
+            zoom: 11,
+            mapTypeControl: false,
+            streetViewControl: false,
+            fullscreenControl: false,
+          });
+        }
+
+        const map = googleMapRef.current;
+        for (const overlay of googleOverlaysRef.current) {
+          overlay.setMap?.(null);
+        }
+        googleOverlaysRef.current = [];
+
+        const pickupMarker = new gMaps.Marker({
+          position: { lat: pickup.lat, lng: pickup.lng },
+          map,
+          title: `Pickup: ${pickup.label}`,
+          label: { text: "A", color: "#ffffff", fontWeight: "bold" },
+        });
+        const dropoffMarker = new gMaps.Marker({
+          position: { lat: dropoff.lat, lng: dropoff.lng },
+          map,
+          title: `Drop-off: ${dropoff.label}`,
+          label: { text: "B", color: "#ffffff", fontWeight: "bold" },
+        });
+
+        const pathCoords =
+          route && route.coordinates.length >= 2
+            ? route.coordinates.map(([lat, lng]) => ({ lat, lng }))
+            : [
+                { lat: pickup.lat, lng: pickup.lng },
+                { lat: dropoff.lat, lng: dropoff.lng },
+              ];
+
+        const polyline = new gMaps.Polyline({
+          path: pathCoords,
+          geodesic: true,
+          strokeColor: "#185b78",
+          strokeOpacity: 0.92,
+          strokeWeight: 4,
+          map,
+        });
+
+        googleOverlaysRef.current.push(pickupMarker, dropoffMarker, polyline);
+
+        const bounds = new gMaps.LatLngBounds();
+        for (const pt of pathCoords) bounds.extend(pt);
+        map.fitBounds(bounds, 40);
       });
-
-      L.marker([pickup.lat, pickup.lng], { icon: pickupIcon })
-        .bindPopup(`<b>Pickup:</b> ${pickup.label}`)
-        .addTo(group);
-
-      L.marker([dropoff.lat, dropoff.lng], { icon: dropoffIcon })
-        .bindPopup(`<b>Drop-off:</b> ${dropoff.label}`)
-        .addTo(group);
-
-      const lineCoords: Array<[number, number]> =
-        route && route.coordinates.length >= 2
-          ? route.coordinates
-          : [
-              [pickup.lat, pickup.lng],
-              [dropoff.lat, dropoff.lng],
-            ];
-
-      const polyline = L.polyline(lineCoords, {
-        color: "#185b78",
-        weight: 4,
-        opacity: 0.9,
-      }).addTo(group);
-
-      map.fitBounds(polyline.getBounds(), { padding: [36, 36] });
-    });
+    } else {
+      renderLeaflet();
+    }
 
     return () => {
       mounted = false;
@@ -99,11 +177,13 @@ export function LiveRouteMap({
 
   useEffect(() => {
     return () => {
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
-        mapInstanceRef.current = null;
-        layerGroupRef.current = null;
+      if (leafletMapRef.current) {
+        leafletMapRef.current.remove();
+        leafletMapRef.current = null;
+        leafletGroupRef.current = null;
       }
+      googleOverlaysRef.current = [];
+      googleMapRef.current = null;
     };
   }, []);
 
@@ -115,7 +195,7 @@ export function LiveRouteMap({
           {loading
             ? "Calculating route…"
             : route
-              ? `${route.distanceKm} km · ~${route.durationMin} min`
+              ? `${route.distanceKm} km · ~${route.durationMin} min${route.source === "google" ? " · Google" : ""}`
               : "Live route preview"}
         </span>
       </div>

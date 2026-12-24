@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2, MapPin, Plane } from "lucide-react";
 import {
   POPULAR_UAE_PLACES,
+  isGooglePlacesConfigured,
+  resolveGooglePlaceCoords,
   searchUaePlaces,
   type PlaceSuggestion,
 } from "@/lib/location-pricing";
@@ -102,8 +104,13 @@ export function LocationPicker({
                   type="button"
                   onMouseDown={(e) => {
                     e.preventDefault();
-                    onSelectPlace(place);
                     setOpen(false);
+                    if (place.placeId) {
+                      onSelectPlace(place);
+                      void resolveGooglePlaceCoords(place).then(onSelectPlace);
+                    } else {
+                      onSelectPlace(place);
+                    }
                   }}
                   className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-[#f2fbf6]"
                 >
@@ -125,8 +132,16 @@ export function LocationPicker({
             ))}
           </ul>
           <div className="flex items-center justify-between border-t border-[#edf2f4] bg-[#f9fbfb] px-4 py-2 text-[11px] text-[#7b8d93]">
-            <span>OpenStreetMap · Free live lookup</span>
-            <span>Dubai &amp; UAE</span>
+            <span>
+              {isGooglePlacesConfigured() ? (
+                <>
+                  Powered by <strong className="font-semibold text-[#185b78]">Google</strong>
+                </>
+              ) : (
+                "OpenStreetMap · Live lookup"
+              )}
+            </span>
+            <span>Airports · hotels · streets</span>
           </div>
         </div>
       )}
