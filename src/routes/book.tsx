@@ -94,6 +94,7 @@ function BookPage() {
   const [expandedIncluded, setExpandedIncluded] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<FieldErrors>({});
   const [today, setToday] = useState("");
+  const [currentTime, setCurrentTime] = useState("");
   const [pickupPlace, setPickupPlace] = useState<PlaceSuggestion | null>(null);
   const [dropoffPlace, setDropoffPlace] = useState<PlaceSuggestion | null>(null);
   const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
@@ -117,8 +118,14 @@ function BookPage() {
   });
 
   useEffect(() => {
-    const d = new Date();
-    setToday(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+    const updateClock = () => {
+      const d = new Date();
+      setToday(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+      setCurrentTime(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
+    };
+    updateClock();
+    const id = window.setInterval(updateClock, 30_000);
+    return () => window.clearInterval(id);
   }, []);
 
   useEffect(() => {
@@ -200,9 +207,19 @@ function BookPage() {
 
   const goNext = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!validate()) {
+    const parsed = validate();
+    if (!parsed) {
       toast.error("Please complete the highlighted fields.");
       return;
+    }
+    if (today && parsed.date === today) {
+      const now = new Date();
+      const nowHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      if (parsed.time < nowHHMM) {
+        setErrors((prev) => ({ ...prev, time: "Choose the current or a future time for today" }));
+        toast.error("Pickup time cannot be in the past for today.");
+        return;
+      }
     }
     setStep(2);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -522,6 +539,7 @@ function BookPage() {
                     name="time"
                     type="time"
                     required
+                    min={today && form.date === today ? currentTime || undefined : undefined}
                     value={form.time}
                     onChange={(e) => set("time", e.target.value)}
                     className={inputClass}
@@ -644,150 +662,142 @@ function BookPage() {
             </button>
           </form>
         ) : step === 2 ? (
-          <div className="mt-6">
-            <div role="radiogroup" aria-label="Choose your vehicle" className="grid gap-5 md:grid-cols-2">
-              {visibleCars.map((car) => {
-                const selected = car.slug === carSlug;
-                const quote = getCarBookingQuote(car, form.service);
-                const fits = form.passengers <= car.seats;
-                const isExpanded = expandedIncluded[car.slug] ?? true;
+          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_310px]">
+            <div>
+              <div className="mb-3 flex items-center justify-between text-xs font-semibold text-[#53666d]">
+                <span>Select a vehicle to continue</span>
+                <span>{visibleCars.length} vehicle options</span>
+              </div>
 
-                return (
-                  <div
-                    key={car.slug}
-                    role="radio"
-                    aria-checked={selected}
-                    tabIndex={0}
-                    onClick={() => setCarSlug(car.slug)}
-                    onKeyDown={(e) => {
-                      if (e.key === " ") {
-                        e.preventDefault();
-                        setCarSlug(car.slug);
-                      } else if (e.key === "Enter") {
-                        e.preventDefault();
-                        setCarSlug(car.slug);
-                        setStep(3);
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }
-                    }}
-                    className={`flex cursor-pointer flex-col overflow-hidden rounded-3xl border bg-white text-left transition ${
-                      selected
-                        ? "border-[#1f8a5b] shadow-[0_18px_40px_rgba(31,138,91,.16)] ring-2 ring-[#1f8a5b]/25"
-                        : "border-[#185b78]/15 shadow-[0_8px_24px_rgba(19,41,46,.06)] hover:border-[#185b78]/45"
-                    }`}
-                  >
-                    {/* Top Image & Selected Badge */}
-                    <div className="relative h-40 overflow-hidden bg-[#edf4f5] sm:h-48">
-                      <img
-                        src={car.image}
-                        alt={`${car.brand} ${car.name}`}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition duration-500 hover:scale-105"
-                      />
-                      {selected && (
-                        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#1f8a5b] px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
-                          <Check className="h-3.5 w-3.5" /> Selected
-                        </span>
-                      )}
-                      <span className="absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#185b78]">
-                        {car.category}
-                      </span>
-                    </div>
+              <div role="radiogroup" aria-label="Choose your vehicle" className="grid gap-4">
+                {visibleCars.map((car) => {
+                  const selected = car.slug === carSlug;
+                  const quote = getCarBookingQuote(car, form.service);
+                  const dp = routeInfo
+                    ? calculateCarDistancePrice(car, routeInfo.distanceKm, form.service)
+                    : null;
+                  const fits = form.passengers <= car.seats;
+                  const isExpanded = expandedIncluded[car.slug] ?? false;
 
-                    <div className="flex flex-1 flex-col p-3.5 sm:p-5">
-                      {/* Title & Subtitle */}
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-lg font-bold text-[#13292e] sm:text-2xl">{car.name}</h2>
-                        <span className="rounded-full bg-[#edf4f5] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#53666d]">
-                          {car.brand}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-xs text-[#68777b] sm:mt-1 sm:text-sm">
-                        {car.brand} {car.name} or similar · {car.tagline}
-                      </p>
-
-                      {/* Capacity & Fit */}
-                      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#53666d]">
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#13292e]">
-                          <Users className="h-3.5 w-3.5 text-[#185b78]" /> Up to {car.seats}
-                        </span>
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#13292e]">
-                          <Briefcase className="h-3.5 w-3.5 text-[#185b78]" /> {quote.luggageCapacity}
-                        </span>
-                        <span>·</span>
-                        <span>{quote.unitLabel}</span>
-                      </div>
-
-                      <div
-                        className={`mt-2 inline-flex items-center gap-1.5 text-xs font-semibold ${
-                          fits ? "text-[#1f8a5b]" : "text-[#8a6316]"
-                        }`}
-                      >
-                        <Check className="h-3.5 w-3.5" />
-                        {fits
-                          ? `Fits your ${form.passengers} passenger${form.passengers > 1 ? "s" : ""}`
-                          : `Seats ${car.seats} — we will arrange an extra vehicle if needed`}
-                      </div>
-
-                      {/* Included Perks Toggle & Live Distance Price */}
-                      <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#e8eff2] pt-4">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setExpandedIncluded((prev) => ({ ...prev, [car.slug]: !isExpanded }));
-                          }}
-                          className="inline-flex items-center gap-1 text-sm font-bold text-[#1f8a5b]"
-                        >
-                          Included
-                          <ChevronUp
-                            className={`h-4 w-4 transition-transform ${isExpanded ? "" : "rotate-180"}`}
-                          />
-                        </button>
-                        {routeInfo ? (
-                          (() => {
-                            const dp = calculateCarDistancePrice(car, routeInfo.distanceKm, form.service);
-                            return (
-                              <div className="text-right">
-                                <div className="text-xl font-extrabold text-[#185b78]">
-                                  AED {dp.totalAed}
-                                </div>
-                                <div className="text-[11px] font-medium text-[#68777b]">
-                                  {dp.distanceKm} km · ~{routeInfo.durationMin} min
-                                </div>
-                              </div>
-                            );
-                          })()
-                        ) : (
-                          <span className="text-[11px] font-medium text-[#7b8d93]">
-                            Select map locations for fare
+                  return (
+                    <div
+                      key={car.slug}
+                      role="radio"
+                      aria-checked={selected}
+                      tabIndex={0}
+                      onClick={() => setCarSlug(car.slug)}
+                      onKeyDown={(e) => {
+                        if (e.key === " ") {
+                          e.preventDefault();
+                          setCarSlug(car.slug);
+                        } else if (e.key === "Enter") {
+                          e.preventDefault();
+                          setCarSlug(car.slug);
+                          setStep(3);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }
+                      }}
+                      className={`group flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white text-left transition sm:grid sm:grid-cols-[175px_minmax(0,1fr)_170px] ${
+                        selected
+                          ? "border-[#1f8a5b] shadow-[0_14px_34px_rgba(31,138,91,.16)] ring-2 ring-[#1f8a5b]/25"
+                          : "border-[#185b78]/15 shadow-[0_6px_20px_rgba(19,41,46,.06)] hover:border-[#185b78]/45"
+                      }`}
+                    >
+                      {/* Left: Car Image */}
+                      <div className="relative h-36 bg-[#edf4f5] sm:h-full sm:min-h-[145px]">
+                        <img
+                          src={car.image}
+                          alt={`${car.brand} ${car.name}`}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                        {selected && (
+                          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#1f8a5b] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
+                            <Check className="h-3 w-3" /> Selected
                           </span>
                         )}
                       </div>
 
-                      {/* Included Perks */}
-                      {isExpanded && (
-                        <div className="mt-3 space-y-2.5">
-                          <div className="flex flex-wrap gap-2">
+                      {/* Middle: Car Details */}
+                      <div className="flex flex-col justify-center p-4">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-lg font-bold text-[#13292e]">{car.name}</h2>
+                          <span className="rounded-full border border-[#cfe0e6] bg-[#f4f7f8] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#185b78]">
+                            {car.category}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs text-[#68777b]">
+                          {car.brand} {car.name} or similar · {car.tagline}
+                        </p>
+
+                        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#13292e]">
+                            <Users className="h-3.5 w-3.5 text-[#185b78]" /> Up to {car.seats}
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#13292e]">
+                            <Briefcase className="h-3.5 w-3.5 text-[#185b78]" /> {quote.luggageCapacity}
+                          </span>
+                          <span className={`inline-flex items-center gap-1 font-semibold ${fits ? "text-[#1f8a5b]" : "text-[#8a6316]"}`}>
+                            <Check className="h-3.5 w-3.5" />
+                            {fits
+                              ? `Fits your ${form.passengers} pax & ${form.luggage} bags`
+                              : `Seats ${car.seats} (extra car available)`}
+                          </span>
+                        </div>
+
+                        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-[#53666d]">
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3.5 w-3.5 text-[#185b78]" /> 60 min free waiting
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setExpandedIncluded((prev) => ({ ...prev, [car.slug]: !isExpanded }));
+                            }}
+                            className="inline-flex items-center gap-1 font-bold text-[#1f8a5b] hover:underline"
+                          >
+                            {isExpanded ? "Hide perks" : "See more"}
+                            <ChevronUp className={`h-3.5 w-3.5 transition-transform ${isExpanded ? "" : "rotate-180"}`} />
+                          </button>
+                        </div>
+
+                        {isExpanded && (
+                          <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-[#edf2f4] pt-2.5">
                             {quote.included.map((perk) => (
                               <span
                                 key={perk}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-[#f4f7f8] px-3 py-1.5 text-xs font-medium text-[#13292e]"
+                                className="inline-flex items-center gap-1 rounded-full bg-[#f4f7f8] px-2.5 py-1 text-[11px] font-medium text-[#13292e]"
                               >
                                 {PERK_ICONS[perk]}
                                 {perk}
                               </span>
                             ))}
                           </div>
-                          <div className="flex items-center gap-1.5 text-xs font-medium text-[#1f8a5b]">
-                            <ShieldCheck className="h-4 w-4 shrink-0" />
-                            Free cancellation up to 24 hours before pickup
-                          </div>
-                        </div>
-                      )}
+                        )}
+                      </div>
 
-                      {/* Card Footer Action */}
-                      <div className="mt-auto border-t border-[#e8eff2] pt-4">
+                      {/* Right: Price / Select Column */}
+                      <div className="flex flex-row items-center justify-between border-t border-[#edf2f4] bg-[#fafcfd] px-4 py-3 sm:flex-col sm:justify-center sm:border-l sm:border-t-0 sm:text-center">
+                        {dp && routeInfo ? (
+                          <div>
+                            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#7b8d93]">
+                              Total · {form.service}
+                            </div>
+                            <div className="mt-0.5 text-xl font-extrabold text-[#185b78]">
+                              <span className="mr-0.5 text-xs font-bold text-[#13292e]">AED</span>
+                              {dp.totalAed}
+                            </div>
+                            <div className="text-[11px] font-medium text-[#1f8a5b]">
+                              ✓ Includes all fees
+                            </div>
+                          </div>
+                        ) : (
+                          <div>
+                            <div className="text-xs font-bold text-[#185b78]">Quote on review</div>
+                            <div className="text-[11px] text-[#7b8d93]">Chauffeur included</div>
+                          </div>
+                        )}
                         <button
                           type="button"
                           onClick={(e) => {
@@ -796,35 +806,117 @@ function BookPage() {
                             setStep(3);
                             window.scrollTo({ top: 0, behavior: "smooth" });
                           }}
-                          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1f8a5b] px-5 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(31,138,91,.22)] transition hover:bg-[#19724b]"
+                          className="rounded-full bg-[#1f8a5b] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#19724b] sm:mt-2.5 sm:w-full"
                         >
-                          Continue <ArrowRight className="h-4 w-4" />
+                          Continue →
                         </button>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              {!showAll && (
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                {!showAll && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAll(true)}
+                    className="rounded-full border border-[#185b78]/30 bg-white px-5 py-2.5 text-xs font-bold text-[#185b78] transition hover:border-[#185b78]"
+                  >
+                    Show all {cars.length} vehicles
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setShowAll(true)}
-                  className="rounded-full border border-[#185b78]/30 bg-white px-6 py-3 text-sm font-semibold text-[#185b78] transition hover:border-[#185b78]"
+                  onClick={() => setStep(1)}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#cfe0e6] bg-white px-5 py-2.5 text-xs font-bold text-[#13292e] transition hover:border-[#185b78]"
                 >
-                  Show all {cars.length} vehicles
+                  <ArrowLeft className="h-3.5 w-3.5" /> Back to trip details
                 </button>
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#53666d]">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-[#1f8a5b]" /> Free cancellation up to 24h before pickup
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <UserCheck className="h-4 w-4 text-[#1f8a5b]" /> Licensed UAE chauffeurs
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="h-4 w-4 text-[#1f8a5b]" /> 24/7 live support
+                </span>
+              </div>
+            </div>
+
+            {/* Right Sticky Booking Summary Sidebar */}
+            <aside className="h-fit rounded-3xl border border-[#185b78]/15 bg-white p-5 shadow-[0_14px_38px_rgba(19,41,46,.08)] lg:sticky lg:top-28">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-[#13292e]">Booking summary</h2>
+                <span className="rounded-full bg-[#dff3e7] px-2.5 py-0.5 text-[10px] font-bold text-[#1f8a5b]">
+                  {form.service}
+                </span>
+              </div>
+
+              {routeInfo && (
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <div className="rounded-xl bg-[#f4f7f8] p-2.5">
+                    <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7b8d93]">Distance</div>
+                    <div className="mt-0.5 text-sm font-bold text-[#13292e]">{routeInfo.distanceKm} km</div>
+                  </div>
+                  <div className="rounded-xl bg-[#f4f7f8] p-2.5">
+                    <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7b8d93]">Travel time</div>
+                    <div className="mt-0.5 text-sm font-bold text-[#13292e]">~{routeInfo.durationMin} min</div>
+                  </div>
+                </div>
               )}
+
+              <div className="mt-4 rounded-2xl border border-[#e5eef1] bg-[#f9fbfb] p-3">
+                {selectedCar ? (
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={selectedCar.image}
+                      alt={`${selectedCar.brand} ${selectedCar.name}`}
+                      className="h-12 w-16 shrink-0 rounded-lg object-cover"
+                    />
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-bold text-[#13292e]">
+                        {selectedCar.brand} {selectedCar.name}
+                      </div>
+                      <div className="text-xs text-[#68777b]">{selectedCar.category}</div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-xs text-[#7b8d93]">Choose a vehicle option to continue.</div>
+                )}
+              </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-[#e5eef1] pt-4">
+                <div>
+                  <div className="text-sm font-bold text-[#13292e]">Final total</div>
+                  <div className="text-[11px] text-[#7b8d93]">
+                    {selectedDistancePrice ? "Includes all fees" : "Confirmed by concierge"}
+                  </div>
+                </div>
+                <div className="text-xl font-extrabold text-[#185b78]">
+                  {selectedDistancePrice ? `AED ${selectedDistancePrice.totalAed}` : "—"}
+                </div>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setStep(1)}
-                className="inline-flex items-center gap-2 rounded-full border border-[#cfe0e6] bg-white px-5 py-3 text-sm font-semibold text-[#13292e] transition hover:border-[#185b78]"
+                disabled={!selectedCar}
+                onClick={() => {
+                  setStep(3);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#2a91ad] disabled:opacity-50"
               >
-                <ArrowLeft className="h-4 w-4" /> Back to trip details
+                Continue to Review <ArrowRight className="h-4 w-4" />
               </button>
-            </div>
+              <p className="mt-3 text-center text-[11px] text-[#7b8d93]">
+                Free cancellation up to 24h before pickup
+              </p>
+            </aside>
           </div>
         ) : (
           <div className="mt-5 rounded-3xl border border-[#185b78]/15 bg-white p-5 shadow-[0_18px_50px_rgba(19,41,46,.08)] md:p-9">
