@@ -184,11 +184,164 @@ describe("persistent booking database & unlimited email settings", () => {
 
     const emailDoc = buildBookingEmailContent({ booking: approved!, kind: "approved" });
     expect(emailDoc.subject).toContain(booking.id);
-    expect(emailDoc.html).toContain("Approved");
+    expect(emailDoc.html).toContain("BOOKING CONFIRMED");
     expect(emailDoc.html).toContain("/track?id=LM-2612-ABCD&amp;code=7K9P2M");
 
     const removed = await deleteBooking(booking.id);
     expect(removed).toBe(true);
     expect(await getBookingById(booking.id)).toBeNull();
+  });
+});
+
+describe("status-change emails sent to client", () => {
+  const booking: BookingRecord = {
+    id: "LM-TEST-EMAIL",
+    trackingCode: "TESTPIN",
+    createdAt: "2027-01-01T08:00:00.000Z",
+    updatedAt: "2027-01-01T08:00:00.000Z",
+    status: "New",
+    car: "Mercedes V-Class",
+    category: "VIP Van",
+    service: "Airport transfer",
+    pickup: "Dubai International Airport T1",
+    dropoff: "Burj Khalifa, Downtown Dubai",
+    date: "2027-03-15",
+    time: "09:30",
+    passengers: 3,
+    luggage: 4,
+    flight: "EK007",
+    fullName: "Mariam Al Rashid",
+    email: "mariam@example.com",
+    phone: "+971 50 123 4567",
+    notes: "Please bring cold water",
+    adminNote: "Chauffeur will hold name board at arrivals",
+    chauffeurInfo: "Ahmed — plate A 12345",
+    language: "EN",
+    source: "website",
+  };
+
+  it("approved email: correct subject, green banner, 'What happens next', track link, booking details", () => {
+    const { subject, html, text } = buildBookingEmailContent({
+      booking: { ...booking, status: "Confirmed" },
+      kind: "approved",
+    });
+
+    // Subject
+    expect(subject).toContain("✅");
+    expect(subject).toContain("Confirmed");
+    expect(subject).toContain(booking.id);
+
+    // HTML status banner
+    expect(html).toContain("BOOKING CONFIRMED");
+    expect(html).toContain("#1f8a5b"); // green
+
+    // Greeting mentions customer name
+    expect(html).toContain("Mariam Al Rashid");
+
+    // Key booking details in table
+    expect(html).toContain("Dubai International Airport T1");
+    expect(html).toContain("Burj Khalifa");
+    expect(html).toContain("EK007");
+    expect(html).toContain("Ahmed — plate A 12345");
+    expect(html).toContain("Chauffeur will hold name board");
+
+    // Track link
+    expect(html).toContain("/track?id=LM-TEST-EMAIL");
+    expect(html).toContain("TESTPIN");
+
+    // "What happens next" section
+    expect(html).toContain("WHAT HAPPENS NEXT");
+    expect(html).toContain("60 minutes");
+
+    // Plain text version
+    expect(text).toContain("BOOKING CONFIRMED");
+    expect(text).toContain("mariam@example.com");
+  });
+
+  it("cancelled email: red banner, apology, rebook nudge, no 'What happens next'", () => {
+    const { subject, html, text } = buildBookingEmailContent({
+      booking: { ...booking, status: "Cancelled" },
+      kind: "cancelled",
+    });
+
+    expect(subject).toContain("❌");
+    expect(subject).toContain("Cancelled");
+
+    expect(html).toContain("BOOKING CANCELLED");
+    expect(html).toContain("#b91c1c"); // red
+
+    // Apology + rebook nudge
+    expect(html).toContain("cancelled");
+    expect(html).toContain("WhatsApp");
+    expect(html).toContain("+971 54 524 3668");
+
+    // Track link still present for reference
+    expect(html).toContain("/track?id=LM-TEST-EMAIL");
+
+    // Should NOT show "What happens next" (that's only for approved)
+    expect(html).not.toContain("WHAT HAPPENS NEXT");
+
+    expect(text).toContain("BOOKING CANCELLED");
+  });
+
+  it("rescheduled email: amber banner, reschedule note, contact info", () => {
+    const { subject, html, text } = buildBookingEmailContent({
+      booking: { ...booking, status: "Rescheduled" },
+      kind: "status_update",
+    });
+
+    expect(subject).toContain("🔄");
+    expect(subject).toContain("Rescheduled");
+
+    expect(html).toContain("BOOKING RESCHEDULED");
+    expect(html).toContain("#b88424"); // amber
+
+    // Admin note included
+    expect(html).toContain("Chauffeur will hold name board");
+
+    // Rescheduled-specific box
+    expect(html).toContain("new pickup time");
+
+    expect(text).toContain("BOOKING RESCHEDULED");
+  });
+
+  it("new booking admin email: 'NEW BOOKING REQUEST' heading, no customer-facing language", () => {
+    const { subject, html } = buildBookingEmailContent({
+      booking,
+      kind: "new_booking",
+    });
+
+    expect(subject).toContain("📋");
+    expect(subject).toContain("New Booking Request");
+    expect(html).toContain("NEW BOOKING REQUEST");
+    expect(html).toContain("admin portal");
+  });
+
+  it("all status emails always include booking ID, PIN, vehicle, route, and phone", () => {
+    const statuses: Array<{ status: BookingRecord["status"]; kind: "approved" | "cancelled" | "status_update" }> = [
+      { status: "Confirmed", kind: "approved" },
+      { status: "Cancelled", kind: "cancelled" },
+      { status: "Rescheduled", kind: "status_update" },
+    ];
+
+    for (const { status, kind } of statuses) {
+      const { html, text } = buildBookingEmailContent({ booking: { ...booking, status }, kind });
+
+      // Booking ID and PIN
+      expect(html).toContain(booking.id);
+      expect(html).toContain(booking.trackingCode);
+
+      // Vehicle and route
+      expect(html).toContain("Mercedes V-Class");
+      expect(html).toContain("Dubai International Airport T1");
+      expect(html).toContain("Burj Khalifa");
+
+      // Support contact
+      expect(html).toContain("+971 54 524 3668");
+
+      // Plain text has same critical info
+      expect(text).toContain(booking.id);
+      expect(text).toContain(booking.trackingCode);
+    }
   });
 });

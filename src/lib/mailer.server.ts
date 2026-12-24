@@ -35,97 +35,187 @@ export function buildBookingEmailContent(opts: {
   const trackUrl = `${SITE_URL}/track?id=${encodeURIComponent(booking.id)}&code=${encodeURIComponent(booking.trackingCode)}`;
   const statusText = bookingStatusLabel(booking.status);
 
-  const heading =
+  /* ── Subject line ── */
+  const subject =
     kind === "approved"
-      ? `Booking Approved — ${booking.id}`
+      ? `✅ Booking Confirmed — ${booking.id} | LIMOVIA TOURISM`
       : kind === "cancelled"
-        ? `Booking Cancelled — ${booking.id}`
+        ? `❌ Booking Cancelled — ${booking.id} | LIMOVIA TOURISM`
         : kind === "status_update"
-          ? `Booking Status Update (${statusText}) — ${booking.id}`
+          ? `🔄 Booking Rescheduled — ${booking.id} | LIMOVIA TOURISM`
           : kind === "new_booking"
-            ? `New Booking Request — ${booking.id}`
-            : `LIMOVIA Booking Details — ${booking.id}`;
+            ? `📋 New Booking Request — ${booking.id} | LIMOVIA TOURISM`
+            : `📄 Booking Details — ${booking.id} | LIMOVIA TOURISM`;
 
+  /* ── Status banner colours ── */
+  const statusBg =
+    kind === "approved" ? "#1f8a5b"
+    : kind === "cancelled" ? "#b91c1c"
+    : kind === "status_update" ? "#b88424"
+    : "#185b78";
+
+  const statusIcon =
+    kind === "approved" ? "✅"
+    : kind === "cancelled" ? "❌"
+    : kind === "status_update" ? "🔄"
+    : "📋";
+
+  const statusLabel =
+    kind === "approved" ? "BOOKING CONFIRMED"
+    : kind === "cancelled" ? "BOOKING CANCELLED"
+    : kind === "status_update" ? "BOOKING RESCHEDULED"
+    : kind === "new_booking" ? "NEW BOOKING REQUEST"
+    : "BOOKING DETAILS";
+
+  /* ── Intro paragraph (plain) ── */
   const intro =
     customMessage?.trim() ||
     (kind === "approved"
-      ? `Great news ${booking.fullName}! Your chauffeur booking (${booking.id}) has been approved and confirmed by LIMOVIA TOURISM.`
+      ? `Great news, ${booking.fullName}! Your chauffeur booking has been reviewed and confirmed by LIMOVIA TOURISM. Your driver will be ready at the agreed pickup time. Please keep your Booking ID and Tracking PIN handy.`
       : kind === "cancelled"
-        ? `Hello ${booking.fullName}, your booking (${booking.id}) status has been updated to Cancelled. We apologise for any inconvenience. Please contact us to rebook or for any questions.`
+        ? `Hello ${booking.fullName}, we're writing to let you know that your booking (${booking.id}) has been cancelled. We apologise for any inconvenience. Please contact us on WhatsApp or by phone if you'd like to rebook or have any questions.`
         : kind === "status_update"
-          ? `Hello ${booking.fullName}, your LIMOVIA TOURISM booking (${booking.id}) status has been updated to: ${statusText}.${booking.adminNote ? `\n\n${booking.adminNote}` : ""}`
+          ? `Hello ${booking.fullName}, your booking (${booking.id}) has been rescheduled. Our team will confirm the new pickup time shortly. ${booking.adminNote ? booking.adminNote : "Please check the updated details below."}`
           : kind === "new_booking"
-            ? `A new chauffeur booking request has been submitted through the website.`
-            : `Here are the details for LIMOVIA TOURISM booking ${booking.id}.`);
+            ? `A new chauffeur booking request has been submitted through the LIMOVIA website. Please review and approve or action it in the admin portal.`
+            : `Here are the full details for your LIMOVIA TOURISM booking ${booking.id}.`);
 
+  /* ── Detail rows ── */
   const rows: Array<[string, string]> = [
     ["Booking ID", booking.id],
     ["Tracking PIN", booking.trackingCode],
     ["Status", statusText],
-    ["Customer", booking.fullName],
-    ["Email", booking.email],
-    ["Phone / WhatsApp", booking.phone],
     ["Vehicle", `${booking.car} (${booking.category})`],
     ["Service", booking.service],
     ["Pickup", booking.pickup],
     ["Drop-off", booking.dropoff],
     ["Date & Time", `${booking.date} · ${booking.time}`],
-    ["Passengers / Luggage", `${booking.passengers} passengers / ${booking.luggage} bags`],
+    ["Passengers / Luggage", `${booking.passengers} pax / ${booking.luggage} bags`],
   ];
-  if (booking.flight) rows.push(["Flight", booking.flight]);
-  if (booking.notes) rows.push(["Customer Notes", booking.notes]);
-  if (booking.chauffeurInfo) rows.push(["Chauffeur / Dispatch", booking.chauffeurInfo]);
-  if (booking.adminNote) rows.push(["Confirmation Note", booking.adminNote]);
+  if (booking.flight) rows.push(["Flight Number", booking.flight]);
+  if (booking.chauffeurInfo) rows.push(["Chauffeur / Plate", booking.chauffeurInfo]);
+  if (booking.adminNote) rows.push(["Note from LIMOVIA", booking.adminNote]);
+  if (booking.notes) rows.push(["Your Request", booking.notes]);
+  rows.push(["Customer", booking.fullName]);
+  rows.push(["Phone / WhatsApp", booking.phone]);
+  rows.push(["Email", booking.email]);
 
+  /* ── Plain-text version ── */
   const textLines = [
-    heading,
+    `LIMOVIA TOURISM — ${statusLabel}`,
+    "─".repeat(48),
     "",
     intro,
     "",
-    ...rows.map(([label, val]) => `${label}: ${val}`),
-    ...(includeTrackingLink ? ["", `Track booking online: ${trackUrl}`] : []),
+    ...rows.map(([label, val]) => `${label.padEnd(22)}: ${val}`),
+    ...(includeTrackingLink ? ["", `Track your booking: ${trackUrl}`] : []),
     "",
-    "LIMOVIA TOURISM · Dubai & Abu Dhabi · +971 54 524 3668",
+    "─".repeat(48),
+    "LIMOVIA TOURISM · Dubai & Abu Dhabi",
+    "Phone / WhatsApp: +971 54 524 3668",
+    "Email: malik1919danish@gmail.com",
   ];
 
+  /* ── HTML version ── */
   const htmlRows = rows
     .map(
       ([label, val]) =>
-        `<tr><td style="padding:8px 12px;border-bottom:1px solid #e6eef1;color:#5c6f75;font-size:13px;font-weight:600;width:160px;">${escapeHtml(label)}</td><td style="padding:8px 12px;border-bottom:1px solid #e6eef1;color:#13292e;font-size:14px;">${escapeHtml(val)}</td></tr>`,
+        `<tr>
+          <td style="padding:9px 14px;border-bottom:1px solid #edf2f4;color:#5c6f75;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;width:170px;white-space:nowrap;">${escapeHtml(label)}</td>
+          <td style="padding:9px 14px;border-bottom:1px solid #edf2f4;color:#13292e;font-size:14px;font-weight:600;">${escapeHtml(val)}</td>
+        </tr>`,
     )
     .join("");
 
-  const html = `
-  <div style="font-family:Arial,sans-serif;background:#f4f7f8;padding:24px;color:#13292e;">
-    <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dce7eb;">
-      <div style="background:#13292e;padding:20px 24px;color:#ffffff;">
-        <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#d7b66a;font-weight:700;">LIMOVIA TOURISM</div>
-        <h2 style="margin:6px 0 0;font-size:20px;font-weight:700;">${escapeHtml(heading)}</h2>
-      </div>
-      <div style="padding:24px;">
-        <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#274046;">${escapeHtml(intro)}</p>
-        <table style="width:100%;border-collapse:collapse;border:1px solid #e6eef1;border-radius:8px;">
-          ${htmlRows}
-        </table>
-        ${
-          includeTrackingLink
-            ? `<div style="margin-top:22px;text-align:center;">
-                <a href="${escapeHtml(trackUrl)}" style="display:inline-block;background:#185b78;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:13px;font-weight:700;">Track Booking Live</a>
-               </div>`
-            : ""
-        }
-      </div>
-      <div style="background:#f7f6f2;padding:14px 24px;font-size:12px;color:#68777b;text-align:center;">
-        LIMOVIA TOURISM · Luxury Chauffeur Service Dubai & Abu Dhabi · +971 54 524 3668
-      </div>
-    </div>
-  </div>`.trim();
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f0f4f5;font-family:Arial,Helvetica,sans-serif;">
+<div style="max-width:620px;margin:32px auto;padding:0 16px 48px;">
 
-  return {
-    subject: heading,
-    text: textLines.join("\n"),
-    html,
-  };
+  <!-- Header -->
+  <div style="background:#13292e;border-radius:14px 14px 0 0;padding:22px 28px;display:flex;align-items:center;gap:16px;">
+    <div style="flex:1;">
+      <div style="font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:#d7b66a;font-weight:800;">LIMOVIA TOURISM</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.45);margin-top:2px;">Dubai &amp; Abu Dhabi · Luxury Chauffeur</div>
+    </div>
+    <div style="font-family:monospace;font-size:13px;font-weight:800;color:rgba(255,255,255,.7);">${escapeHtml(booking.id)}</div>
+  </div>
+
+  <!-- Gold strip -->
+  <div style="height:3px;background:linear-gradient(90deg,#d7b66a,#f1d485,#d7b66a);"></div>
+
+  <!-- Status banner -->
+  <div style="background:${statusBg};padding:18px 28px;text-align:center;">
+    <div style="font-size:28px;line-height:1;">${statusIcon}</div>
+    <div style="margin-top:8px;font-size:14px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:#fff;">${statusLabel}</div>
+  </div>
+
+  <!-- Body -->
+  <div style="background:#ffffff;border:1px solid #dce7eb;border-top:none;border-radius:0 0 14px 14px;padding:28px;">
+
+    <!-- Intro -->
+    <p style="margin:0 0 22px;font-size:15px;line-height:1.65;color:#274046;">${escapeHtml(intro)}</p>
+
+    <!-- Detail table -->
+    <table style="width:100%;border-collapse:collapse;border:1px solid #e6eef1;border-radius:10px;overflow:hidden;font-size:13px;">
+      <tr style="background:#f4f8fa;">
+        <td colspan="2" style="padding:10px 14px;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#7b9099;">BOOKING DETAILS</td>
+      </tr>
+      ${htmlRows}
+    </table>
+
+    ${includeTrackingLink ? `
+    <!-- CTA -->
+    <div style="margin-top:28px;text-align:center;">
+      <a href="${escapeHtml(trackUrl)}"
+         style="display:inline-block;background:#185b78;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.5px;">
+        Track Booking Live →
+      </a>
+    </div>` : ""}
+
+    ${kind === "approved" ? `
+    <!-- Approved extra info -->
+    <div style="margin-top:22px;background:#dff3e7;border-radius:10px;padding:16px 18px;">
+      <div style="font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#1f8a5b;margin-bottom:8px;">WHAT HAPPENS NEXT</div>
+      <ul style="margin:0;padding-left:18px;font-size:13px;color:#274046;line-height:1.9;">
+        <li>Your chauffeur will meet you at pickup with a name board.</li>
+        <li>Free waiting: 60 minutes after flight lands for airport pickups.</li>
+        <li>Keep your Booking ID <strong>${escapeHtml(booking.id)}</strong> and PIN <strong>${escapeHtml(booking.trackingCode)}</strong> handy.</li>
+        <li>Contact us any time: <strong>+971 54 524 3668</strong></li>
+      </ul>
+    </div>` : ""}
+
+    ${kind === "cancelled" ? `
+    <!-- Cancelled rebook nudge -->
+    <div style="margin-top:22px;background:#fef2f2;border-radius:10px;padding:16px 18px;border:1px solid #fecaca;">
+      <div style="font-size:13px;color:#7f1d1d;">
+        Need to rebook? Contact us on <strong>WhatsApp</strong> at <strong>+971 54 524 3668</strong> and we'll arrange a new booking for you right away.
+      </div>
+    </div>` : ""}
+
+    ${kind === "status_update" ? `
+    <!-- Rescheduled info -->
+    <div style="margin-top:22px;background:#fbf4e4;border-radius:10px;padding:16px 18px;border:1px solid #f6d860;">
+      <div style="font-size:13px;color:#7a5a14;">
+        Your new pickup time will be confirmed by our team shortly. If you have any questions, contact us on <strong>WhatsApp: +971 54 524 3668</strong>.
+      </div>
+    </div>` : ""}
+
+  </div>
+
+  <!-- Footer -->
+  <div style="margin-top:16px;text-align:center;font-size:11px;color:#9aabb0;line-height:1.8;">
+    LIMOVIA TOURISM · Luxury Chauffeur Service · Dubai &amp; Abu Dhabi<br>
+    +971 54 524 3668 · malik1919danish@gmail.com<br>
+    <span style="font-family:monospace;font-size:10px;opacity:.6;">${escapeHtml(booking.id)} · PIN ${escapeHtml(booking.trackingCode)}</span>
+  </div>
+
+</div>
+</body>
+</html>`.trim();
+
+  return { subject, text: textLines.join("\n"), html };
 }
 
 export async function dispatchFreeEmail(opts: {

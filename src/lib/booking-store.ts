@@ -350,7 +350,8 @@ export const updateServerBooking = createServerFn({ method: "POST" })
       const kind: BookingEmailLog["kind"] = data.status === "Confirmed" ? "approved" : data.status === "Cancelled" ? "cancelled" : "status_update";
       const content = mailer.buildBookingEmailContent({ booking: updated, kind });
 
-      if (settings.notifyCustomerOnApproval && updated.email) {
+      // Always send to customer — no toggle gate
+      if (updated.email) {
         const res = await mailer.dispatchFreeEmail({
           recipients: [updated.email],
           subject: content.subject,
@@ -371,12 +372,19 @@ export const updateServerBooking = createServerFn({ method: "POST" })
         });
       }
 
+      // Notify admin team on every status change (Confirmed / Cancelled / Rescheduled)
       const adminEmails = mailer.resolveNotificationEmails(settings);
-      if (data.status === "Confirmed" && settings.notifyAdminsOnApproval && adminEmails.length > 0) {
+      if (settings.notifyAdminsOnApproval && adminEmails.length > 0) {
+        const teamMsg =
+          data.status === "Confirmed"
+            ? `Booking ${updated.id} for ${updated.fullName} has been APPROVED. Customer email sent.`
+            : data.status === "Cancelled"
+              ? `Booking ${updated.id} for ${updated.fullName} has been CANCELLED. Customer notified.`
+              : `Booking ${updated.id} for ${updated.fullName} has been RESCHEDULED. Customer notified.`;
         const teamContent = mailer.buildBookingEmailContent({
           booking: updated,
-          kind: "approved",
-          customMessage: `Booking ${updated.id} for ${updated.fullName} has been APPROVED.`,
+          kind,
+          customMessage: teamMsg,
         });
         const res = await mailer.dispatchFreeEmail({
           recipients: adminEmails,
@@ -392,7 +400,7 @@ export const updateServerBooking = createServerFn({ method: "POST" })
           sentAt: new Date().toISOString(),
           to: adminEmails,
           subject: teamContent.subject,
-          kind: "approved",
+          kind,
           provider: res.provider,
           status: res.ok ? "sent" : "failed",
           detail: res.detail,
