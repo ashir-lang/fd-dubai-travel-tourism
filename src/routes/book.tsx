@@ -41,6 +41,14 @@ import { trackWhatsApp } from "@/lib/analytics";
 import { useLanguage } from "@/context/LanguageContext";
 import { buildPageMeta } from "@/lib/seo";
 import { createServerBooking } from "@/lib/booking-store";
+import { LocationPicker } from "@/components/LocationPicker";
+import { LiveRouteMap } from "@/components/LiveRouteMap";
+import {
+  calculateCarDistancePrice,
+  fetchDrivingRoute,
+  type PlaceSuggestion,
+  type RouteInfo,
+} from "@/lib/location-pricing";
 
 export const Route = createFileRoute("/book")({
   validateSearch: (search: Record<string, unknown>): { car?: string } => {
@@ -86,6 +94,10 @@ function BookPage() {
   const [expandedIncluded, setExpandedIncluded] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<FieldErrors>({});
   const [today, setToday] = useState("");
+  const [pickupPlace, setPickupPlace] = useState<PlaceSuggestion | null>(null);
+  const [dropoffPlace, setDropoffPlace] = useState<PlaceSuggestion | null>(null);
+  const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
+  const [routeLoading, setRouteLoading] = useState(false);
   const [successBooking, setSuccessBooking] = useState<{ id: string; trackingCode: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
@@ -115,11 +127,36 @@ function BookPage() {
     document.body.scrollTop = 0;
   }, [step]);
 
+  useEffect(() => {
+    if (!pickupPlace || !dropoffPlace) {
+      setRouteInfo(null);
+      return;
+    }
+    let cancelled = false;
+    setRouteLoading(true);
+    void fetchDrivingRoute(pickupPlace, dropoffPlace).then((info) => {
+      if (!cancelled) {
+        setRouteInfo(info);
+        setRouteLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pickupPlace, dropoffPlace]);
+
   const selectedCar = useMemo(() => cars.find((c) => c.slug === carSlug), [carSlug]);
   const visibleCars = showAll ? [...featured, ...otherCars] : featured;
   const selectedQuote = useMemo(
     () => (selectedCar ? getCarBookingQuote(selectedCar, form.service) : null),
     [selectedCar, form.service],
+  );
+  const selectedDistancePrice = useMemo(
+    () =>
+      selectedCar && routeInfo
+        ? calculateCarDistancePrice(selectedCar, routeInfo.distanceKm, form.service)
+        : null,
+    [selectedCar, routeInfo, form.service],
   );
 
   // Allow pressing Enter in Step 2 to advance to Review when a car is selected
@@ -415,30 +452,60 @@ function BookPage() {
               </fieldset>
 
               <div className="mt-5 grid gap-4 md:grid-cols-2">
-                <Field label="Pickup location" error={errors.pickup} icon={<MapPin className="h-4 w-4" />}>
-                  <input
-                    name="pickup"
-                    required
-                    value={form.pickup}
-                    onChange={(e) => set("pickup", e.target.value)}
-                    placeholder="DXB Airport Terminal 3"
-                    maxLength={160}
-                    autoComplete="off"
-                    className={inputClass}
-                  />
-                </Field>
-                <Field label="Drop-off location" error={errors.dropoff} icon={<Navigation className="h-4 w-4" />}>
-                  <input
-                    name="dropoff"
-                    required
-                    value={form.dropoff}
-                    onChange={(e) => set("dropoff", e.target.value)}
-                    placeholder="Palm Jumeirah / Abu Dhabi"
-                    maxLength={160}
-                    autoComplete="off"
-                    className={inputClass}
-                  />
-                </Field>
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#53666d]">
+                    Pickup location <span className="text-[#c0392b]">*</span>
+                  </span>
+                  <div className="mt-2">
+                    <LocationPicker
+                      name="pickup"
+                      value={form.pickup}
+                      placeholder="Search airport, hotel or district"
+                      error={errors.pickup}
+                      icon={<MapPin className="h-4 w-4" />}
+                      onChangeText={(text) => {
+                        set("pickup", text);
+                        setPickupPlace(null);
+                      }}
+                      onSelectPlace={(place) => {
+                        set("pickup", place.label);
+                        setPickupPlace(place);
+                      }}
+                    />
+                  </div>
+                  {errors.pickup && (
+                    <span role="alert" className="mt-1.5 block text-xs font-medium text-[#c0392b]">
+                      {errors.pickup}
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#53666d]">
+                    Drop-off location <span className="text-[#c0392b]">*</span>
+                  </span>
+                  <div className="mt-2">
+                    <LocationPicker
+                      name="dropoff"
+                      value={form.dropoff}
+                      placeholder="Search destination in the UAE"
+                      error={errors.dropoff}
+                      icon={<Navigation className="h-4 w-4" />}
+                      onChangeText={(text) => {
+                        set("dropoff", text);
+                        setDropoffPlace(null);
+                      }}
+                      onSelectPlace={(place) => {
+                        set("dropoff", place.label);
+                        setDropoffPlace(place);
+                      }}
+                    />
+                  </div>
+                  {errors.dropoff && (
+                    <span role="alert" className="mt-1.5 block text-xs font-medium text-[#c0392b]">
+                      {errors.dropoff}
+                    </span>
+                  )}
+                </div>
                 <Field label="Date" error={errors.date} icon={<CalendarDays className="h-4 w-4" />}>
                   <input
                     name="date"
@@ -461,6 +528,15 @@ function BookPage() {
                   />
                 </Field>
               </div>
+
+              {pickupPlace && dropoffPlace && (
+                <LiveRouteMap
+                  pickup={pickupPlace}
+                  dropoff={dropoffPlace}
+                  route={routeInfo}
+                  loading={routeLoading}
+                />
+              )}
             </div>
 
             {/* Section 2: Capacity & Flight */}
@@ -653,8 +729,8 @@ function BookPage() {
                           : `Seats ${car.seats} — we will arrange an extra vehicle if needed`}
                       </div>
 
-                      {/* Included Perks Toggle */}
-                      <div className="mt-4 border-t border-[#e8eff2] pt-4">
+                      {/* Included Perks Toggle & Live Distance Price */}
+                      <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#e8eff2] pt-4">
                         <button
                           type="button"
                           onClick={(e) => {
@@ -668,6 +744,25 @@ function BookPage() {
                             className={`h-4 w-4 transition-transform ${isExpanded ? "" : "rotate-180"}`}
                           />
                         </button>
+                        {routeInfo ? (
+                          (() => {
+                            const dp = calculateCarDistancePrice(car, routeInfo.distanceKm, form.service);
+                            return (
+                              <div className="text-right">
+                                <div className="text-xl font-extrabold text-[#185b78]">
+                                  AED {dp.totalAed}
+                                </div>
+                                <div className="text-[11px] font-medium text-[#68777b]">
+                                  {dp.distanceKm} km · ~{routeInfo.durationMin} min
+                                </div>
+                              </div>
+                            );
+                          })()
+                        ) : (
+                          <span className="text-[11px] font-medium text-[#7b8d93]">
+                            Select map locations for fare
+                          </span>
+                        )}
                       </div>
 
                       {/* Included Perks */}
@@ -738,9 +833,20 @@ function BookPage() {
                 <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#b88424]">Final Review</div>
                 <h2 className="mt-1 text-2xl font-bold text-[#13292e]">Confirm all booking details</h2>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dff3e7] px-3.5 py-1.5 text-xs font-bold text-[#1f8a5b]">
-                <ShieldCheck className="h-4 w-4" /> Free 24h cancellation
-              </span>
+              {selectedDistancePrice && routeInfo ? (
+                <div className="text-right">
+                  <div className="text-xs font-medium text-[#68777b]">
+                    {routeInfo.distanceKm} km · ~{routeInfo.durationMin} min
+                  </div>
+                  <div className="text-2xl font-extrabold text-[#185b78]">
+                    AED {selectedDistancePrice.totalAed}
+                  </div>
+                </div>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dff3e7] px-3.5 py-1.5 text-xs font-bold text-[#1f8a5b]">
+                  <ShieldCheck className="h-4 w-4" /> Free 24h cancellation
+                </span>
+              )}
             </div>
 
             {selectedCar && (
