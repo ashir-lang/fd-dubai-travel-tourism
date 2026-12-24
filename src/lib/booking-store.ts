@@ -636,4 +636,171 @@ export const updateAdminPassword = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const googlePlacesAutocomplete = createServerFn({ method: "POST" })
+  .validator((value: unknown) => z.object({ query: z.string().trim().min(2).max(160) }).parse(value))
+  .handler(async ({ data }) => {
+    const getEnv = (key: string): string => {
+      const fromProcess = typeof process !== "undefined" ? process.env?.[key] : undefined;
+      if (typeof fromProcess === "string" && fromProcess.trim()) return fromProcess.trim();
+      const globalEnv = (globalThis as { __env__?: Record<string, unknown> }).__env__;
+      const fromGlobal = globalEnv?.[key];
+      if (typeof fromGlobal === "string" && fromGlobal.trim()) return fromGlobal.trim();
+      return "";
+    };
+
+    const key =
+      getEnv("VITE_GOOGLE_PLACES_API_KEY") ||
+      getEnv("GOOGLE_PLACES_API_KEY") ||
+      getEnv("VITE_GOOGLE_MAPS_API_KEY");
+    if (!key) return { source: "none" as const, places: [] as Array<{ label: string; sublabel: string; kind: "airport" | "district" | "landmark"; placeId: string; lat: number; lng: number }> };
+
+    // 1. Try Google Places API (New)
+    try {
+      const res = await fetch("https://places.googleapis.com/v1/places:autocomplete", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Goog-Api-Key": key,
+        },
+        body: JSON.stringify({
+          input: data.query,
+          includedRegionCodes: ["ae"],
+          languageCode: "en",
+        }),
+      });
+      if (res.ok) {
+        const json = (await res.json()) as {
+          suggestions?: Array<{
+            placePrediction?: {
+              placeId?: string;
+              text?: { text?: string };
+              structuredFormat?: {
+                mainText?: { text?: string };
+                secondaryText?: { text?: string };
+              };
+              types?: string[];
+            };
+          }>;
+        };
+        const places = (json.suggestions ?? [])
+          .map((s) => s.placePrediction)
+          .filter((p): p is NonNullable<typeof p> => Boolean(p?.placeId))
+          .slice(0, 8)
+          .map((p) => {
+            const label = p.structuredFormat?.mainText?.text || p.text?.text || data.query;
+            const sublabel = p.structuredFormat?.secondaryText?.text || "United Arab Emirates";
+            const isAirport =
+              (p.types ?? []).includes("airport") ||
+              /airport|terminal|dxb|auh|dwc/i.test(`${label} ${sublabel}`);
+            return {
+              label,
+              sublabel,
+              kind: (isAirport ? "airport" : "district") as "airport" | "district" | "landmark",
+              placeId: p.placeId!,
+              lat: 25.2048,
+              lng: 55.2708,
+            };
+          });
+        if (places.length > 0) {
+          return { source: "google" as const, places };
+        }
+      }
+    } catch {
+      // Fall through to legacy Places endpoint
+    }
+
+    // 2. Try Legacy Google Places Autocomplete REST API
+    try {
+      const url = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(data.query)}&components=country:ae&language=en&key=${encodeURIComponent(key)}`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const json = (await res.json()) as {
+          status?: string;
+          predictions?: Array<{
+            place_id: string;
+            description: string;
+            structured_formatting?: { main_text?: string; secondary_text?: string };
+            types?: string[];
+          }>;
+        };
+        if (json.status === "OK" && Array.isArray(json.predictions)) {
+          const places = json.predictions.slice(0, 8).map((pred) => {
+            const label = pred.structured_formatting?.main_text || pred.description;
+            const sublabel = pred.structured_formatting?.secondary_text || "United Arab Emirates";
+            const isAirport =
+              (pred.types ?? []).includes("airport") ||
+              /airport|terminal|dxb|auh|dwc/i.test(`${label} ${sublabel}`);
+            return {
+              label,
+              sublabel,
+              kind: (isAirport ? "airport" : "district") as "airport" | "district" | "landmark",
+              placeId: pred.place_id,
+              lat: 25.2048,
+              lng: 55.2708,
+            };
+          });
+          if (places.length > 0) {
+            return { source: "google" as const, places };
+          }
+        }
+      }
+    } catch {
+      // Fall through to empty
+    }
+
+    return { source: "none" as const, places: [] as Array<{ label: string; sublabel: string; kind: "airport" | "district" | "landmark"; placeId: string; lat: number; lng: number }> };
+  });
+
+export const googlePlaceDetails = createServerFn({ method: "POST" })
+  .validator((value: unknown) => z.object({ placeId: z.string().trim().min(2).max(240) }).parse(value))
+  .handler(async ({ data }) => {
+    const getEnv = (key: string): string => {
+      const fromProcess = typeof process !== "undefined" ? process.env?.[key] : undefined;
+      if (typeof fromProcess === "string" && fromProcess.trim()) return fromProcess.trim();
+      const globalEnv = (globalThis as { __env__?: Record<string, unknown> }).__env__;
+      const fromGlobal = globalEnv?.[key];
+      if (typeof fromGlobal === "string" && fromGlobal.trim()) return fromGlobal.trim();
+      return "";
+    };
+
+    const key =
+      getEnv("VITE_GOOGLE_PLACES_API_KEY") ||
+      getEnv("GOOGLE_PLACES_API_KEY") ||
+      getEnv("VITE_GOOGLE_MAPS_API_KEY");
+    if (!key) return null;
+
+    // 1. Places API (New)
+    try {
+      const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(data.placeId)}?fields=location`, {
+        headers: { "X-Goog-Api-Key": key },
+      });
+      if (res.ok) {
+        const json = (await res.json()) as { location?: { latitude?: number; longitude?: number } };
+        if (typeof json.location?.latitude === "number" && typeof json.location?.longitude === "number") {
+          return { lat: json.location.latitude, lng: json.location.longitude };
+        }
+      }
+    } catch {
+      // Fallback to legacy
+    }
+
+    // 2. Legacy Places Details
+    try {
+      const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(data.placeId)}&fields=geometry&key=${encodeURIComponent(key)}`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const json = (await res.json()) as {
+          result?: { geometry?: { location?: { lat?: number; lng?: number } } };
+        };
+        const loc = json.result?.geometry?.location;
+        if (typeof loc?.lat === "number" && typeof loc?.lng === "number") {
+          return { lat: loc.lat, lng: loc.lng };
+        }
+      }
+    } catch {
+      // Ignore
+    }
+    return null;
+  });
+
 export { bookingStatusLabel };

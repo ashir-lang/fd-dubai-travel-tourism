@@ -1,4 +1,5 @@
 import type { Car } from "@/lib/cars";
+import { googlePlaceDetails, googlePlacesAutocomplete } from "@/lib/booking-store";
 
 export type PlaceSuggestion = {
   label: string;
@@ -181,6 +182,17 @@ export async function resolveGooglePlaceCoords(
   place: PlaceSuggestion,
 ): Promise<PlaceSuggestion> {
   if (!place.placeId) return place;
+
+  // 1. Prefer server-side Google Places Details (uses VITE_GOOGLE_PLACES_API_KEY directly)
+  try {
+    const coords = await googlePlaceDetails({ data: { placeId: place.placeId } });
+    if (coords && typeof coords.lat === "number" && typeof coords.lng === "number") {
+      return { ...place, lat: coords.lat, lng: coords.lng };
+    }
+  } catch {
+    // Fall through to browser SDK
+  }
+
   const loaded = await loadGoogleMapsSdk();
   const gMaps = (window as GoogleMapsWindow).google?.maps;
   if (!loaded || !gMaps?.places?.PlacesService) return place;
@@ -266,11 +278,21 @@ export async function searchUaePlaces(query: string): Promise<PlaceSuggestion[]>
     (p) => p.label.toLowerCase().includes(qLower) || p.sublabel.toLowerCase().includes(qLower),
   );
 
-  // 1. Prefer Google Places Autocomplete when configured
+  // 1. Prefer server-side Google Places Autocomplete (uses VITE_GOOGLE_PLACES_API_KEY directly)
+  try {
+    const serverGoogle = await googlePlacesAutocomplete({ data: { query: q } });
+    if (serverGoogle.source === "google" && serverGoogle.places.length > 0) {
+      return serverGoogle.places;
+    }
+  } catch {
+    // Fall through to browser SDK
+  }
+
+  // 2. Fallback: Browser Google Places AutocompleteService
   if (isGooglePlacesConfigured()) {
     const googleResults = await searchGooglePlaces(q);
     if (googleResults.length > 0) {
-      return [...localMatches.slice(0, 2), ...googleResults].slice(0, 8);
+      return googleResults;
     }
   }
 
