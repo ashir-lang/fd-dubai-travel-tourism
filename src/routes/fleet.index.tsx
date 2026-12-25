@@ -100,6 +100,12 @@ const TOP_SLUGS: string[] = [...FEATURED_CAR_SLUGS];
 
 function sortCars(list: CarType[]): CarType[] {
   return [...list].sort((a, b) => {
+    const aHasRates = !!(a.rates?.fullDay || a.rates?.halfDay || a.rates?.hourly);
+    const bHasRates = !!(b.rates?.fullDay || b.rates?.halfDay || b.rates?.hourly);
+    // Cars with rates come first
+    if (aHasRates && !bHasRates) return -1;
+    if (!aHasRates && bHasRates) return 1;
+    // Within same group, featured TOP cars come first
     const ai = TOP_SLUGS.indexOf(a.slug);
     const bi = TOP_SLUGS.indexOf(b.slug);
     if (ai !== -1 && bi !== -1) return ai - bi;
@@ -269,7 +275,7 @@ function CarCard({ car, isTop }: { car: CarType; isTop: boolean }) {
       </div>
 
       {/* Rate boxes — 3 columns matching screenshot */}
-      {hasRates && (
+      {hasRates ? (
         <div className="grid grid-cols-3 divide-x divide-[#e3ecf0] border-y border-[#e3ecf0] bg-[#f8fafc]">
           {car.rates?.hourly ? (
             <div className="flex flex-col items-center py-2.5 px-1">
@@ -305,6 +311,11 @@ function CarCard({ car, isTop }: { car: CarType; isTop: boolean }) {
             </div>
           )}
         </div>
+      ) : (
+        <div className="border-y border-[#e3ecf0] bg-[#f8fafc] px-4 py-3 text-center">
+          <span className="text-xs font-bold text-[#185b78]">Contact us for rates</span>
+          <p className="mt-0.5 text-[9px] text-[#7b9099]">WhatsApp or call for a custom quote</p>
+        </div>
       )}
 
       {/* Car info */}
@@ -323,11 +334,10 @@ function CarCard({ car, isTop }: { car: CarType; isTop: boolean }) {
           <span className="ml-auto text-[9px] capitalize">{getVehicleType(car)}</span>
         </div>
 
-        {/* Payment */}
-        <div className="mt-2 flex items-center gap-1.5 text-[9px] text-[#7b9099]">
-          <span className="rounded-full bg-[#f4f7f8] px-2 py-0.5 font-semibold">💵 Cash</span>
-          <span className="rounded-full bg-[#f4f7f8] px-2 py-0.5 font-semibold">🏦 Bank Transfer</span>
-        </div>
+        {/* Payment note */}
+        <p className="mt-2 text-[10px] text-[#7b9099]">
+          Payment: Cash or Bank Transfer · All fees included
+        </p>
 
         {/* Action buttons */}
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -459,9 +469,9 @@ function Fleet() {
 
       {/* Payment info strip */}
       <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#e3ecf0] bg-[#f8fafc] px-4 py-2.5">
-        <span className="text-xs font-bold text-[#53666d]">Payment accepted:</span>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e3ecf0] bg-white px-3 py-1 text-xs font-semibold text-[#13292e] shadow-sm">💵 Cash</span>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e3ecf0] bg-white px-3 py-1 text-xs font-semibold text-[#13292e] shadow-sm">🏦 Bank Transfer</span>
+        <span className="text-xs font-bold text-[#53666d]">Payment:</span>
+        <span className="rounded-full border border-[#e3ecf0] bg-white px-3 py-1 text-xs font-semibold text-[#13292e] shadow-sm">Cash</span>
+        <span className="rounded-full border border-[#e3ecf0] bg-white px-3 py-1 text-xs font-semibold text-[#13292e] shadow-sm">Bank Transfer</span>
         <span className="ml-auto text-[10px] text-[#7b9099]">All prices in <strong className="text-[#185b78]">AED</strong> · inclusive</span>
       </div>
 
