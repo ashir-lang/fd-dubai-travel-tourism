@@ -350,8 +350,8 @@ function CarCard({ car, isTop }: { car: CarType; isTop: boolean }) {
             <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
           </a>
           <Link
-            to="/book"
-            search={{ car: car.slug }}
+            to="/fleet/$slug"
+            params={{ slug: car.slug }}
             className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#185b78]/30 bg-[#f0f5f8] py-2.5 text-xs font-bold text-[#185b78] transition hover:bg-[#edf4f5]"
           >
             <Eye className="h-3.5 w-3.5" /> View More

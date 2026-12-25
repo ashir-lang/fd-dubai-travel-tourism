@@ -91,7 +91,8 @@ function BookPage() {
   const { fmt, currency } = useCurrency();
   const preselected = cars.find((c) => c.slug === search.car);
 
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  // If car already chosen from fleet page, go straight to step 3 (review)
+  const [step, setStep] = useState<1 | 2 | 3>(preselected ? 3 : 1);
   const [carSlug, setCarSlug] = useState<string | undefined>(
     preselected?.slug ?? featured[0]?.slug,
   );

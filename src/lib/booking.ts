@@ -14,8 +14,9 @@ export const FEATURED_CAR_SLUGS = [
 ] as const;
 
 export const SERVICES = [
-  "Airport transfer",
   "Hourly chauffeur",
+  "City to City",
+  "Airport transfer",
   "Dubai–Abu Dhabi",
   "Wedding transfer",
   "Private tour",
@@ -102,7 +103,7 @@ export function getCarBookingQuote(
 ): CarQuote {
   const base = CATEGORY_BASE_AED[car.category] ?? 450;
   const serviceMultiplier =
-    service === "Dubai–Abu Dhabi"
+    service === "Dubai–Abu Dhabi" || service === "City to City"
       ? 1.8
       : service === "Private tour"
         ? 1.5
