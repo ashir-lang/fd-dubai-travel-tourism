@@ -7,9 +7,9 @@ export const BOOKING_WHATSAPP = "971545243668";
 /** Cars that lead the home page and the car step, in display order. */
 export const FEATURED_CAR_SLUGS = [
   "mercedes-v-class",
-  "mercedes-s-class",
   "cadillac-escalade",
   "gmc-yukon-xl",
+  "mercedes-s-class",
   "bmw-7-series",
 ] as const;
 

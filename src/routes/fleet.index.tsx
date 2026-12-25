@@ -7,19 +7,19 @@ import {
   Check,
   ChevronRight,
   Gem,
+  MessageCircle,
   Search,
   Settings2,
-  MessageCircle,
-  Eye,
+  Star,
   Users,
   X,
   Zap,
 } from "lucide-react";
-import { cars, waCarWithRates, type Car as CarType } from "@/lib/cars";
+import { cars, wa, type Car as CarType } from "@/lib/cars";
 import { useReveal } from "@/components/site";
 import { buildPageMeta } from "@/lib/seo";
 import { useCurrency } from "@/context/CurrencyContext";
-import { FEATURED_CAR_SLUGS } from "@/lib/booking";
+import { FEATURED_CAR_SLUGS, getCarBookingQuote } from "@/lib/booking";
 
 export const Route = createFileRoute("/fleet/")({
   head: () =>
@@ -67,10 +67,6 @@ function getVehicleClass(car: CarType): VehicleClass {
   return "Executive";
 }
 
-function getLuggage(car: CarType) {
-  return car.seats >= 10 ? 20 : car.seats >= 7 ? 6 : car.seats >= 4 ? 3 : 2;
-}
-
 function getVehicleType(car: CarType): VehicleType {
   const c = car.category.toLowerCase();
   if (c.includes("van") || c.includes("mpv") || c.includes("coach") || c.includes("group"))
@@ -86,15 +82,28 @@ function getVehicleType(car: CarType): VehicleType {
   return "Sedan";
 }
 
+function getLuggage(car: CarType) {
+  return car.seats >= 10 ? 20 : car.seats >= 7 ? 6 : car.seats >= 4 ? 3 : 2;
+}
+
 /* ─── Filters ─── */
 interface Filters {
   classes: Set<VehicleClass>;
   types: Set<VehicleType>;
+  minSeats: number | null;
+  minLuggage: number | null;
 }
-const EMPTY: Filters = { classes: new Set(), types: new Set() };
+const EMPTY: Filters = {
+  classes: new Set(),
+  types: new Set(),
+  minSeats: null,
+  minLuggage: null,
+};
 
 function countF(f: Filters) {
-  return f.classes.size + f.types.size;
+  return (
+    f.classes.size + f.types.size + (f.minSeats ? 1 : 0) + (f.minLuggage ? 1 : 0)
+  );
 }
 
 function passes(car: CarType, f: Filters, q: string) {
@@ -110,17 +119,18 @@ function passes(car: CarType, f: Filters, q: string) {
   }
   if (f.classes.size > 0 && !f.classes.has(getVehicleClass(car))) return false;
   if (f.types.size > 0 && !f.types.has(getVehicleType(car))) return false;
-
+  if (f.minSeats !== null && car.seats < f.minSeats) return false;
+  if (f.minLuggage !== null && getLuggage(car) < f.minLuggage) return false;
   return true;
 }
 
-/* ─── Top featured order ─── */
-const FEATURED_SLUGS: readonly string[] = FEATURED_CAR_SLUGS;
+/* ─── Top 5 order ─── */
+const TOP_SLUGS: string[] = [...FEATURED_CAR_SLUGS];
 
 function sortCars(list: CarType[]): CarType[] {
   return [...list].sort((a, b) => {
-    const ai = FEATURED_SLUGS.indexOf(a.slug);
-    const bi = FEATURED_SLUGS.indexOf(b.slug);
+    const ai = TOP_SLUGS.indexOf(a.slug);
+    const bi = TOP_SLUGS.indexOf(b.slug);
     if (ai !== -1 && bi !== -1) return ai - bi;
     if (ai !== -1) return -1;
     if (bi !== -1) return 1;
@@ -129,7 +139,7 @@ function sortCars(list: CarType[]): CarType[] {
 }
 
 /* ════════════════════════════════════════════
-   Filter Modal — compact, exactly like screenshot
+   Filter Modal
 ════════════════════════════════════════════ */
 function FilterModal({
   filters,
@@ -143,16 +153,19 @@ function FilterModal({
   const [local, setLocal] = useState<Filters>({
     classes: new Set(filters.classes),
     types: new Set(filters.types),
+    minSeats: filters.minSeats,
+    minLuggage: filters.minLuggage,
   });
 
-  function selectOne<T>(set: Set<T>, value: T): Set<T> {
-    return set.has(value) ? new Set() : new Set([value]);
+  function toggle<T>(set: Set<T>, v: T): Set<T> {
+    const n = new Set(set);
+    n.has(v) ? n.delete(v) : n.add(v);
+    return n;
   }
 
   const matches = useMemo(() => cars.filter((c) => passes(c, local, "")).length, [local]);
   const count = countF(local);
 
-  /* Chip button */
   const Chip = ({
     active,
     onClick,
@@ -179,22 +192,19 @@ function FilterModal({
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-300 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="fixed inset-0 z-[300] bg-black/40 backdrop-blur-[2px]" onClick={onClose} />
 
-      {/* Centered dialog on mobile and desktop */}
-      <div className="fixed inset-0 z-301 flex items-center justify-center p-4">
+      {/* Modal — centred on all sizes */}
+      <div className="fixed inset-0 z-[301] flex items-center justify-center p-4">
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="fleet-filter-title"
-          className="flex max-h-[min(90dvh,680px)] w-full max-w-[440px] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
+          className="flex max-h-[min(90dvh,620px)] w-full max-w-[440px] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
         >
           {/* Header */}
-          <div className="flex items-start justify-between px-5 pb-3 pt-4">
+          <div className="flex items-start justify-between px-5 pb-3 pt-5">
             <div>
-              <h2 id="fleet-filter-title" className="text-[18px] font-bold text-[#13292e]">
-                Filters
-              </h2>
+              <h2 className="text-[18px] font-bold text-[#13292e]">Filters</h2>
               {count > 0 && (
                 <p className="text-xs text-[#7b9099]">
                   {count} filter{count !== 1 ? "s" : ""} selected
@@ -212,8 +222,8 @@ function FilterModal({
 
           <div className="h-px bg-[#edf2f4]" />
 
-          {/* Scrollable body */}
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
+          {/* Body */}
+          <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
             {/* Vehicle class */}
             <div>
               <p className="mb-2 text-[13px] font-bold text-[#13292e]">Vehicle class</p>
@@ -222,7 +232,7 @@ function FilterModal({
                   <Chip
                     key={cls}
                     active={local.classes.has(cls)}
-                    onClick={() => setLocal({ ...local, classes: selectOne(local.classes, cls) })}
+                    onClick={() => setLocal({ ...local, classes: toggle(local.classes, cls) })}
                   >
                     {cls}
                   </Chip>
@@ -245,9 +255,57 @@ function FilterModal({
                   <Chip
                     key={t}
                     active={local.types.has(t)}
-                    onClick={() => setLocal({ ...local, types: selectOne(local.types, t) })}
+                    onClick={() => setLocal({ ...local, types: toggle(local.types, t) })}
                   >
                     {icon} {t}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+
+            {/* Passenger capacity */}
+            <div>
+              <p className="mb-0.5 text-[13px] font-bold text-[#13292e]">Passenger capacity</p>
+              <p className="mb-2 text-xs text-[#7b9099]">Minimum space required.</p>
+              <div className="flex gap-2">
+                {(
+                  [
+                    [5, "5+ passengers"],
+                    [6, "6+ passengers"],
+                  ] as [number, string][]
+                ).map(([n, label]) => (
+                  <Chip
+                    key={n}
+                    active={local.minSeats === n}
+                    onClick={() =>
+                      setLocal({ ...local, minSeats: local.minSeats === n ? null : n })
+                    }
+                  >
+                    <Users className="h-3.5 w-3.5 shrink-0" /> {label}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+
+            {/* Luggage capacity */}
+            <div>
+              <p className="mb-0.5 text-[13px] font-bold text-[#13292e]">Luggage capacity</p>
+              <p className="mb-2 text-xs text-[#7b9099]">Minimum space required.</p>
+              <div className="flex gap-2">
+                {(
+                  [
+                    [4, "4+ suitcases"],
+                    [8, "8+ suitcases"],
+                  ] as [number, string][]
+                ).map(([n, label]) => (
+                  <Chip
+                    key={n}
+                    active={local.minLuggage === n}
+                    onClick={() =>
+                      setLocal({ ...local, minLuggage: local.minLuggage === n ? null : n })
+                    }
+                  >
+                    <Briefcase className="h-3.5 w-3.5 shrink-0" /> {label}
                   </Chip>
                 ))}
               </div>
@@ -260,7 +318,7 @@ function FilterModal({
                 <div>
                   <p className="font-bold">No vehicles match these filters</p>
                   <p className="mt-0.5 text-[#9a7a34]">
-                    Change your vehicle class or type, or clear all to see the full fleet.
+                    Change a capacity or body type, or clear all to see the full fleet.
                   </p>
                 </div>
               </div>
@@ -273,7 +331,9 @@ function FilterModal({
           <div className="flex items-center justify-between gap-3 px-5 py-4">
             <button
               type="button"
-              onClick={() => setLocal({ classes: new Set(), types: new Set() })}
+              onClick={() =>
+                setLocal({ classes: new Set(), types: new Set(), minSeats: null, minLuggage: null })
+              }
               className="shrink-0 text-sm font-semibold text-[#13292e] underline underline-offset-2"
             >
               Clear all
@@ -299,83 +359,115 @@ function FilterModal({
 }
 
 /* ════════════════════════════════════════════
-   Vehicle row
-   Car Row — horizontal, like the screenshot
+   Car Row — horizontal like screenshot
 ════════════════════════════════════════════ */
-function CarRow({ car, featured }: { car: CarType; featured: boolean }) {
+function CarRow({ car, isTop }: { car: CarType; isTop: boolean }) {
+  const { fmt } = useCurrency();
+  const quote = getCarBookingQuote(car, "Airport transfer");
+  const cls = getVehicleClass(car);
   const type = getVehicleType(car);
-  const rates = car.rates;
-  const price = (amount?: number) => (amount ? `AED ${amount.toLocaleString()}` : "Ask rate");
+  const lug = getLuggage(car);
+
+  const clsColor =
+    cls === "VIP"
+      ? "bg-[#fbf4e4] text-[#8a6316] border-[#e8d08a]"
+      : cls === "First Class"
+        ? "bg-[#edf4f5] text-[#185b78] border-[#b8d4de]"
+        : "bg-[#f4f4f4] text-[#53666d] border-[#dde0e3]";
+
+  const whatsappMsg = `Hello LIMOVIA TOURISM 👋\n\n🚘 I'm interested in booking the ${car.brand} ${car.name} (${car.category}).\n\nPlease share availability and pricing. Thank you!`;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#d7e2e8] bg-white p-[6px] shadow-[0_12px_30px_rgba(20,35,45,.08)] transition hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(20,35,45,.13)]">
-      <Link to="/fleet/$slug" params={{ slug: car.slug }} className="block">
-        <div className="relative h-36 overflow-hidden bg-[#f3f5f5] sm:h-[148px]">
-          <img
-            src={car.image.trim()}
-            alt={`${car.brand} ${car.name}`}
-            loading="lazy"
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-          />
-          <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-full border border-[#dce6eb] bg-white/95 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-[#28617a] shadow-sm">
-            {car.category}
+    <div className="group flex overflow-hidden rounded-2xl border border-[#e3ecf0] bg-white transition hover:border-[#185b78]/40 hover:shadow-[0_8px_28px_rgba(24,91,120,.11)]">
+      {/* Image */}
+      <div className="relative w-[108px] shrink-0 overflow-hidden bg-[#edf4f5] sm:w-[160px] md:w-[190px]">
+        <img
+          src={car.image}
+          alt={`${car.brand} ${car.name}`}
+          loading="lazy"
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+        />
+        {isTop && (
+          <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-[#d7b66a] px-1.5 py-0.5 text-[8px] font-bold text-[#13292e]">
+            <Star className="h-2.5 w-2.5 fill-current" /> TOP
           </span>
-          {featured && (
-            <span className="absolute bottom-2 right-2 rounded-full bg-[#d7b66a] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-[#13292e]">
-              Featured
-            </span>
-          )}
+        )}
+      </div>
+
+      {/* Middle: details */}
+      <div className="flex flex-1 flex-col justify-center gap-1.5 min-w-0 px-3 py-3 sm:px-4 sm:py-4">
+        {/* Class + type badges */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${clsColor}`}>
+            {cls}
+          </span>
+          <span className="rounded-full border border-[#e3ecf0] bg-[#f8fafc] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#53666d]">
+            {type}
+          </span>
         </div>
-      </Link>
 
-      <div className="mt-3 grid grid-cols-3 gap-1.5 px-2">
-        {[
-          { label: "Hourly", amount: rates?.hourly },
-          { label: "Half day", amount: rates?.halfDay },
-          { label: "Full day", amount: rates?.fullDay },
-        ].map(({ label, amount }) => (
-          <div
-            key={label}
-            className="flex min-h-[62px] min-w-0 flex-col items-center justify-center rounded-2xl border border-[#d7e2e8] bg-[#fbfcfd] px-0.5 py-2 text-center"
-          >
-            <div className="w-full whitespace-nowrap text-[clamp(9px,2.6vw,12px)] font-bold leading-4 tracking-[-0.035em] text-[#27373d]">
-              {price(amount)}
-            </div>
-            <div className="mt-0.5 text-[10px] leading-3 text-[#788990] sm:text-[11px]">
-              {label}
-            </div>
+        {/* Brand + name */}
+        <div>
+          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#b88424]">
+            {car.brand}
+          </span>
+          <h3 className="text-[15px] font-bold leading-tight text-[#13292e] sm:text-base">
+            {car.name}
+          </h3>
+          <p className="mt-0.5 line-clamp-1 text-[11px] text-[#68777b] sm:text-xs">{car.tagline}</p>
+        </div>
+
+        {/* Specs */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#53666d] sm:text-xs">
+          <span className="flex items-center gap-1 font-semibold text-[#13292e]">
+            <Users className="h-3 w-3 text-[#185b78]" /> {car.seats} seats
+          </span>
+          <span className="flex items-center gap-1">
+            <Briefcase className="h-3 w-3 text-[#185b78]" /> {lug} bags
+          </span>
+        </div>
+
+        {/* Payment methods */}
+        <div className="flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#f4f7f8] px-2 py-0.5 text-[9px] font-bold text-[#53666d]">
+            💵 Cash
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#f4f7f8] px-2 py-0.5 text-[9px] font-bold text-[#53666d]">
+            🏦 Bank Transfer
+          </span>
+        </div>
+      </div>
+
+      {/* Right: price + actions */}
+      <div className="flex shrink-0 flex-col items-end justify-center gap-2 border-l border-[#edf2f4] bg-[#fafcfd] px-3 py-3 text-right sm:px-4 sm:py-4">
+        <div>
+          <div className="text-[9px] font-bold uppercase tracking-[0.1em] text-[#7b9099]">From</div>
+          <div className="text-sm font-extrabold text-[#185b78] sm:text-[15px]">
+            {fmt(quote.priceAed)}
           </div>
-        ))}
-      </div>
+          <div className="text-[9px] text-[#7b9099]">All fees incl.</div>
+        </div>
 
-      <div className="px-2 pt-3 text-center">
-        <h3 className="min-h-[48px] text-base font-bold leading-6 tracking-tight text-[#202d32] sm:text-[17px]">
-          {car.brand} {car.name}
-        </h3>
-        <p className="mt-0.5 text-xs text-[#788990]">
-          {car.seats} seats · {type}
-        </p>
+        {/* Action buttons stacked */}
+        <div className="flex flex-col gap-1.5 w-full">
+          <Link
+            to="/book"
+            search={{ car: car.slug }}
+            className="inline-flex items-center justify-center gap-1 rounded-full bg-[#185b78] px-3 py-1.5 text-[11px] font-bold text-white transition group-hover:bg-[#2a91ad]"
+          >
+            Book <ChevronRight className="h-3 w-3" />
+          </Link>
+          <a
+            href={`https://wa.me/971545243668?text=${encodeURIComponent(whatsappMsg)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center gap-1 rounded-full border border-[#1f8a5b]/30 bg-[#f0fbf5] px-3 py-1.5 text-[11px] font-bold text-[#1f8a5b] transition hover:bg-[#dff3e7]"
+          >
+            <MessageCircle className="h-3 w-3" /> Chat
+          </a>
+        </div>
       </div>
-
-      <div className="mt-auto grid grid-cols-2 gap-2 px-2 pb-2 pt-4">
-        <a
-          href={waCarWithRates(car)}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(event) => event.stopPropagation()}
-          className="inline-flex min-h-10 items-center justify-center gap-1 rounded-full bg-[#078744] px-2 text-xs font-bold text-white transition hover:bg-[#066f38]"
-        >
-          <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
-        </a>
-        <Link
-          to="/fleet/$slug"
-          params={{ slug: car.slug }}
-          className="inline-flex min-h-10 items-center justify-center gap-1 rounded-full bg-[#f0f2f5] px-2 text-xs font-bold text-[#2467a8] transition hover:bg-[#e5eaf0]"
-        >
-          <Eye className="h-3.5 w-3.5" /> View More
-        </Link>
-      </div>
-    </article>
+    </div>
   );
 }
 
@@ -391,50 +483,13 @@ function Fleet() {
 
   const handlePill = (cls: "All" | VehicleClass) => {
     setActiveClass(cls);
-    setFilters((f) => ({ ...f, classes: cls === "All" ? new Set() : new Set([cls]) }));
+    setFilters((f) => ({
+      ...f,
+      classes: cls === "All" ? new Set() : new Set([cls]),
+    }));
   };
 
   const filterCount = countF(filters);
-
-  /* Build display list */
-  const { showAll, sections } = useMemo(() => {
-    const matched = cars.filter((c) => passes(c, filters, search));
-    const isAllView =
-      filters.classes.size === 0 && filterCount - filters.classes.size === 0 && !search;
-
-    if (isAllView) {
-      // "All" tab: flat sorted list, featured first
-      return {
-        showAll: true,
-        sections: [] as { cls: VehicleClass; list: CarType[] }[],
-        flatList: sortCars(matched),
-      };
-    }
-
-    // Filtered view: group by section
-    const order: VehicleClass[] =
-      filters.classes.size > 0
-        ? (["Executive", "First Class", "VIP"] as VehicleClass[]).filter((c) =>
-            filters.classes.has(c),
-          )
-        : ["Executive", "First Class", "VIP"];
-
-    return {
-      showAll: false,
-      sections: order
-        .map((cls) => ({ cls, list: sortCars(matched.filter((c) => getVehicleClass(c) === cls)) }))
-        .filter((s) => s.list.length > 0),
-      flatList: [] as CarType[],
-    };
-  }, [filters, search, filterCount]);
-
-  // Extra extraction for flatList
-  const flatList = useMemo(() => {
-    if (!showAll) return [];
-    return sortCars(cars.filter((c) => passes(c, filters, search)));
-  }, [filters, search, showAll]);
-
-  const totalMatches = showAll ? flatList.length : sections.reduce((s, g) => s + g.list.length, 0);
 
   const CLASS_DESC: Record<VehicleClass, string> = {
     Executive: "Comfortable, professional chauffeur vehicles",
@@ -442,23 +497,55 @@ function Fleet() {
     VIP: "Ultra-exclusive supercars & flagship models",
   };
 
+  /* Build display list */
+  const isAllView = filters.classes.size === 0 && filters.types.size === 0 && !filters.minSeats && !filters.minLuggage && !search;
+
+  const flatList = useMemo(() => {
+    if (!isAllView) return [];
+    return sortCars(cars.filter((c) => passes(c, filters, search)));
+  }, [filters, search, isAllView]);
+
+  const sections = useMemo(() => {
+    if (isAllView) return [];
+    const matched = cars.filter((c) => passes(c, filters, search));
+    const order: VehicleClass[] =
+      filters.classes.size > 0
+        ? (["Executive", "First Class", "VIP"] as VehicleClass[]).filter((c) =>
+            filters.classes.has(c),
+          )
+        : ["Executive", "First Class", "VIP"];
+    return order
+      .map((cls) => ({
+        cls,
+        list: sortCars(matched.filter((c) => getVehicleClass(c) === cls)),
+      }))
+      .filter((s) => s.list.length > 0);
+  }, [filters, search, isAllView]);
+
+  const totalMatches = isAllView
+    ? flatList.length
+    : sections.reduce((s, g) => s + g.list.length, 0);
+
   return (
-    <section className="mx-auto max-w-7xl px-4 pb-24 pt-28 md:px-6 md:pt-36">
+    <section className="mx-auto max-w-3xl px-4 pb-24 pt-28 md:px-6 md:pt-36">
       {/* Heading */}
       <div className="eyebrow animate-reveal">The Collection</div>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <h1 className="animate-reveal text-4xl md:text-6xl">Our Fleet</h1>
-        <p className="text-sm text-[#68777b]">{cars.length} vehicles · Dubai &amp; Abu Dhabi</p>
+        <p className="text-sm text-[#68777b]">
+          {cars.length} vehicles · Dubai &amp; Abu Dhabi
+        </p>
       </div>
 
-      {/* ── Filter + search bar ── */}
+      {/* ── Filter + search ── */}
       <div className="mt-5 space-y-3">
-        {/* Row 1: Filters button + class pills */}
+        {/* Filter bar */}
         <div className="flex flex-wrap items-center gap-2">
+          {/* Filters button */}
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition ${
               filterCount > 0
                 ? "border-[#1f8a5b] bg-[#f0fbf5] text-[#1f8a5b]"
                 : "border-[#d3e2e7] bg-white text-[#13292e] hover:border-[#185b78]"
@@ -473,6 +560,7 @@ function Fleet() {
             )}
           </button>
 
+          {/* Class pills */}
           {(["All", "Executive", "First Class", "VIP"] as const).map((cls) => (
             <button
               key={cls}
@@ -502,7 +590,7 @@ function Fleet() {
           )}
         </div>
 
-        {/* Row 2: Search */}
+        {/* Search */}
         <div className="flex items-center gap-2.5 rounded-xl border border-[#d3e2e7] bg-white px-4 py-2.5 shadow-sm focus-within:border-[#185b78] focus-within:ring-2 focus-within:ring-[#185b78]/10">
           <Search className="h-4 w-4 shrink-0 text-[#7b9099]" />
           <input
@@ -526,9 +614,7 @@ function Fleet() {
       {/* Results count */}
       {(search || filterCount > 0) && (
         <p className="mt-2 text-xs text-[#7b9099]">
-          {totalMatches === 0
-            ? "No vehicles match."
-            : `${totalMatches} vehicle${totalMatches !== 1 ? "s" : ""} found`}
+          {totalMatches === 0 ? "No vehicles match." : `${totalMatches} vehicle${totalMatches !== 1 ? "s" : ""} found`}
           {search && (
             <>
               {" "}
@@ -538,7 +624,21 @@ function Fleet() {
         </p>
       )}
 
-      {/* ── Empty state ── */}
+      {/* Payment info strip */}
+      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#e3ecf0] bg-[#f8fafc] px-4 py-2.5">
+        <span className="text-xs font-bold text-[#53666d]">Payment accepted:</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#e3ecf0] px-3 py-1 text-xs font-semibold text-[#13292e] shadow-sm">
+          💵 Cash
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#e3ecf0] px-3 py-1 text-xs font-semibold text-[#13292e] shadow-sm">
+          🏦 Bank Transfer
+        </span>
+        <span className="ml-auto text-[10px] text-[#7b9099]">All prices in {" "}
+          <strong className="text-[#185b78]">AED</strong> · inclusive of all fees
+        </span>
+      </div>
+
+      {/* Empty state */}
       {totalMatches === 0 && (
         <div className="mt-8 rounded-2xl border border-[#f6d860] bg-[#fbf8ea] p-8 text-center">
           <p className="font-bold text-[#7a5a14]">No vehicles match your filters</p>
@@ -559,20 +659,19 @@ function Fleet() {
         </div>
       )}
 
-      {/* ── ALL view: flat sorted list, featured on top ── */}
-      {showAll && flatList.length > 0 && (
-        <div className="mt-6 grid grid-cols-1 items-stretch gap-4 min-[520px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      {/* ── ALL view: flat sorted list, top 5 first ── */}
+      {isAllView && flatList.length > 0 && (
+        <div className="mt-4 space-y-3">
           {flatList.map((car) => (
-            <CarRow key={car.slug} car={car} featured={FEATURED_SLUGS.includes(car.slug)} />
+            <CarRow key={car.slug} car={car} isTop={TOP_SLUGS.includes(car.slug)} />
           ))}
         </div>
       )}
 
       {/* ── Filtered view: sectioned ── */}
-      {!showAll &&
+      {!isAllView &&
         sections.map(({ cls, list }) => (
-          <div key={cls} className="mt-5 scroll-mt-24">
-            {/* Section header */}
+          <div key={cls} className="mt-8">
             <div className="mb-3 flex items-center gap-2.5">
               <span
                 className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs ${
@@ -593,9 +692,9 @@ function Fleet() {
               </div>
             </div>
             <div className="mb-5 h-px bg-gradient-to-r from-[#e3ecf0] via-[#d7b66a]/30 to-transparent" />
-            <div className="grid grid-cols-1 items-stretch gap-4 min-[520px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="space-y-3">
               {list.map((car) => (
-                <CarRow key={car.slug} car={car} featured={FEATURED_SLUGS.includes(car.slug)} />
+                <CarRow key={car.slug} car={car} isTop={TOP_SLUGS.includes(car.slug)} />
               ))}
             </div>
           </div>

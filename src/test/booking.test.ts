@@ -38,6 +38,6 @@ describe("booking", () => {
 
   it("features V-Class, S-Class, Escalade, GMC and BMW 7 Series", () => {
     const names = FEATURED_CAR_SLUGS.map((s) => cars.find((c) => c.slug === s)?.name);
-    expect(names).toEqual(["V-Class / Viano", "S-Class", "Escalade", "Yukon XL", "7 Series"]);
+    expect(names).toEqual(["V-Class / Viano", "Escalade", "Yukon XL", "S-Class", "7 Series"]);
   });
 });

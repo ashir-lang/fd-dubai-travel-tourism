@@ -219,7 +219,7 @@ function buildPdfHtml(b: BookingRecord, logoDataUrl: string) {
     <div class="billing">
       <div class="bill-left">
         <div class="bill-title">BILLING SUMMARY</div>
-        ${[["BILLING NAME", b.fullName], ["CURRENCY", "AED · UAE Dirham"], ["PAYMENT", "Cash / Card"], ["STATUS", isApproved ? "Confirmed" : "Pending"]]
+        ${[["BILLING NAME", b.fullName], ["CURRENCY", "AED · UAE Dirham"], ["PAYMENT", "Cash / Bank Transfer"], ["STATUS", isApproved ? "Confirmed" : "Pending"]]
           .map(([l, v]) => `<div class="bill-row"><span class="bill-row-lbl">${esc(l ?? "")}</span><span class="bill-row-val">${esc(v ?? "")}</span></div>`).join("")}
       </div>
       <div class="bill-right">
@@ -502,7 +502,7 @@ export function BookingVoucher({ booking, onClose }: Props) {
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
                 <div className="rounded-lg border border-[#e3ecf0] p-3">
                   <div className="mb-2 text-[8px] font-bold uppercase tracking-[2px] text-[#7b9099]">BILLING SUMMARY</div>
-                  {[["BILLING NAME", booking.fullName], ["CURRENCY", "AED · UAE Dirham"], ["PAYMENT", "Cash / Card"], ["STATUS", isApproved ? "Confirmed" : "Pending"]].map(([l, v]) => (
+                  {[["BILLING NAME", booking.fullName], ["CURRENCY", "AED · UAE Dirham"], ["PAYMENT", "Cash / Bank Transfer"], ["STATUS", isApproved ? "Confirmed" : "Pending"]].map(([l, v]) => (
                     <div key={l} className="flex items-center justify-between border-b border-[#f0f4f6] py-1">
                       <span className="text-[8px] font-bold uppercase text-[#7b9099]">{l}</span>
                       <span className="text-[9px] font-bold text-[#13292e]">{v}</span>
