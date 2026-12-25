@@ -75,7 +75,7 @@ const featured = FEATURED_CAR_SLUGS.map((slug) => cars.find((c) => c.slug === sl
 const otherCars = cars.filter((c) => !featured.includes(c));
 
 const inputClass =
-  "w-full min-h-[48px] rounded-xl border border-[#cfe0e6] bg-white py-3 pl-11 pr-4 text-base text-[#13292e] outline-hidden transition placeholder:text-[#9aabb0] focus:border-[#185b78] focus:ring-3 focus:ring-[#185b78]/15";
+  "w-full min-h-[50px] rounded-xl border border-[#dbe5e9] bg-white py-3 pl-11 pr-4 text-base text-[#13292e] outline-hidden transition placeholder:text-[#9aabb0] hover:border-[#b7cbd3] focus:border-[#185b78] focus:ring-4 focus:ring-[#185b78]/10";
 
 const PERK_ICONS: Record<string, React.ReactNode> = {
   "Meet & Greet": <UserCheck className="h-3.5 w-3.5 text-[#1f8a5b]" />,
@@ -414,7 +414,7 @@ function BookPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f7f8] px-4 pb-32 pt-32 md:px-8 md:pt-40">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_#e8f1f3_0%,_#f5f7f8_45%,_#f5f7f8_100%)] px-4 pb-32 pt-32 md:px-8 md:pt-40">
       <div className="mx-auto max-w-5xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
@@ -434,11 +434,11 @@ function BookPage() {
           )}
         </div>
 
-        <div className="mt-5">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#b88424]">
-            Book your chauffeur
+        <div className="mt-7 border-l-[3px] border-[#b88424] pl-4 sm:pl-5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#9a7026]">
+            LIMOVIA · PRIVATE CHAUFFEUR
           </p>
-          <h1 className="mt-2 text-3xl text-[#13292e] md:text-[2.6rem]">
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#13292e] md:text-[2.75rem]">
             {step === 1
               ? "Tell us about your trip"
               : step === 2
@@ -456,10 +456,10 @@ function BookPage() {
               <li
                 key={label}
                 aria-current={active ? "step" : undefined}
-                className={`flex min-w-0 items-center gap-1.5 rounded-2xl border px-2 py-2.5 sm:gap-2.5 sm:px-4 sm:py-3 ${
+                className={`flex min-w-0 items-center gap-1.5 rounded-xl border px-2 py-2.5 transition-colors sm:gap-2.5 sm:px-4 sm:py-3 ${
                   active
-                    ? "border-[#185b78] bg-white shadow-[0_8px_24px_rgba(24,91,120,.12)]"
-                    : "border-[#185b78]/15 bg-white/70"
+                    ? "border-[#185b78]/45 bg-white shadow-[0_6px_20px_rgba(24,91,120,.08)]"
+                    : "border-[#dce6e9] bg-white/65"
                 }`}
               >
                 <span
@@ -490,7 +490,7 @@ function BookPage() {
           <form
             onSubmit={goNext}
             noValidate
-            className="mt-5 space-y-6 rounded-3xl border border-[#185b78]/20 bg-white p-4 shadow-[0_22px_60px_rgba(19,41,46,.10)] sm:p-6 md:p-9"
+            className="mt-6 space-y-5 rounded-[28px] border border-white bg-white/95 p-4 shadow-[0_24px_70px_rgba(19,41,46,.09)] ring-1 ring-[#dce6e9]/80 sm:space-y-6 sm:p-6 md:p-8"
           >
             {preselected && (
               <div className="flex items-center gap-4 rounded-2xl border border-[#185b78]/15 bg-[#edf4f5] p-3">
@@ -514,9 +514,17 @@ function BookPage() {
             )}
 
             {/* Section 1: Service & Route */}
-            <div className="rounded-2xl border border-[#185b78]/20 bg-gradient-to-br from-[#f8fbfc] to-white p-4 shadow-sm sm:p-5">
-              <div className="inline-flex items-center rounded-full bg-[#185b78] px-3.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white">
-                1. Service &amp; Route
+            <div className="rounded-2xl border border-[#e1eaed] bg-white p-4 sm:p-5">
+              <div className="flex items-center gap-3 border-b border-[#edf2f4] pb-3">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#eaf2f4] text-xs font-bold text-[#185b78]">
+                  01
+                </span>
+                <div>
+                  <h2 className="text-sm font-bold text-[#13292e]">Service &amp; route</h2>
+                  <p className="mt-0.5 text-xs text-[#7b8d93]">
+                    Where and when should we pick you up?
+                  </p>
+                </div>
               </div>
               <fieldset className="mt-3">
                 <legend className="sr-only">Service</legend>
@@ -627,9 +635,17 @@ function BookPage() {
             </div>
 
             {/* Section 2: Capacity & Flight */}
-            <div className="rounded-2xl border border-[#b88424]/30 bg-gradient-to-br from-[#fffdf8] to-white p-4 shadow-sm sm:p-5">
-              <div className="inline-flex items-center rounded-full bg-[#b88424] px-3.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white">
-                2. Passengers, Luggage &amp; Flight
+            <div className="rounded-2xl border border-[#e1eaed] bg-white p-4 sm:p-5">
+              <div className="flex items-center gap-3 border-b border-[#edf2f4] pb-3">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#fbf4e4] text-xs font-bold text-[#946d25]">
+                  02
+                </span>
+                <div>
+                  <h2 className="text-sm font-bold text-[#13292e]">Passengers &amp; luggage</h2>
+                  <p className="mt-0.5 text-xs text-[#7b8d93]">
+                    Help us prepare the right vehicle.
+                  </p>
+                </div>
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <Counter
@@ -671,9 +687,17 @@ function BookPage() {
             </div>
 
             {/* Section 3: Passenger Contact */}
-            <div className="rounded-2xl border border-[#1f8a5b]/25 bg-gradient-to-br from-[#f8fcf9] to-white p-4 shadow-sm sm:p-5">
-              <div className="inline-flex items-center rounded-full bg-[#1f8a5b] px-3.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white">
-                3. Contact Details
+            <div className="rounded-2xl border border-[#e1eaed] bg-white p-4 sm:p-5">
+              <div className="flex items-center gap-3 border-b border-[#edf2f4] pb-3">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#eaf5ee] text-xs font-bold text-[#24744a]">
+                  03
+                </span>
+                <div>
+                  <h2 className="text-sm font-bold text-[#13292e]">Contact details</h2>
+                  <p className="mt-0.5 text-xs text-[#7b8d93]">
+                    Where should we send your confirmation?
+                  </p>
+                </div>
               </div>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <Field label="Full name" error={errors.fullName}>
@@ -730,7 +754,7 @@ function BookPage() {
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-6 py-4 text-sm font-bold uppercase tracking-[0.16em] text-white shadow-[0_12px_28px_rgba(24,91,120,.28)] transition hover:bg-[#2a91ad]"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#173f50] px-6 py-4 text-sm font-bold text-white shadow-[0_10px_24px_rgba(19,41,46,.18)] transition hover:bg-[#185b78] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#185b78]"
             >
               Next: Choose your car <ArrowRight className="h-4 w-4" />
             </button>
@@ -1343,7 +1367,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#53666d]">
+      <span className="text-[11px] font-semibold tracking-[0.04em] text-[#435960]">
         {label}
         {optional ? (
           <span className="ml-1 font-medium normal-case tracking-normal text-[#9aabb0]">
