@@ -92,7 +92,9 @@ function BookPage() {
   const preselected = cars.find((c) => c.slug === search.car);
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [carSlug, setCarSlug] = useState<string | undefined>(preselected?.slug ?? featured[0]?.slug);
+  const [carSlug, setCarSlug] = useState<string | undefined>(
+    preselected?.slug ?? featured[0]?.slug,
+  );
   const [showAll, setShowAll] = useState(Boolean(preselected && !featured.includes(preselected)));
   const [vehicleFilter, setVehicleFilter] = useState<"All" | "SUV" | "Van" | "Sedan">("All");
   const [expandedIncluded, setExpandedIncluded] = useState<Record<string, boolean>>({});
@@ -103,7 +105,9 @@ function BookPage() {
   const [dropoffPlace, setDropoffPlace] = useState<PlaceSuggestion | null>(null);
   const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
   const [routeLoading, setRouteLoading] = useState(false);
-  const [successBooking, setSuccessBooking] = useState<{ id: string; trackingCode: string } | null>(null);
+  const [successBooking, setSuccessBooking] = useState<{ id: string; trackingCode: string } | null>(
+    null,
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [form, setForm] = useState({
@@ -124,8 +128,12 @@ function BookPage() {
   useEffect(() => {
     const updateClock = () => {
       const d = new Date();
-      setToday(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
-      setCurrentTime(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
+      setToday(
+        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
+      );
+      setCurrentTime(
+        `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
+      );
     };
     updateClock();
     const id = window.setInterval(updateClock, 30_000);
@@ -163,8 +171,14 @@ function BookPage() {
     return base.filter((c) => {
       const cat = c.category.toLowerCase();
       if (vehicleFilter === "SUV") return cat.includes("suv");
-      if (vehicleFilter === "Van") return cat.includes("van") || cat.includes("mpv") || cat.includes("coach");
-      return !cat.includes("suv") && !cat.includes("van") && !cat.includes("mpv") && !cat.includes("coach");
+      if (vehicleFilter === "Van")
+        return cat.includes("van") || cat.includes("mpv") || cat.includes("coach");
+      return (
+        !cat.includes("suv") &&
+        !cat.includes("van") &&
+        !cat.includes("mpv") &&
+        !cat.includes("coach")
+      );
     });
   }, [showAll, vehicleFilter]);
   const selectedQuote = useMemo(
@@ -278,7 +292,12 @@ function BookPage() {
           }>;
           localStorage.setItem(
             "limovia-my-bookings",
-            JSON.stringify([{ id: res.id, trackingCode: res.trackingCode, createdAt: res.createdAt }, ...saved].slice(0, 20)),
+            JSON.stringify(
+              [
+                { id: res.id, trackingCode: res.trackingCode, createdAt: res.createdAt },
+                ...saved,
+              ].slice(0, 20),
+            ),
           );
         } catch {
           // Ignore storage quota errors
@@ -286,7 +305,20 @@ function BookPage() {
       })
       .catch(() => undefined);
 
-    const url = bookingWhatsAppUrl(buildBookingMessage(trip, selectedCar, lang.toUpperCase(), selectedDistancePrice ? { aed: selectedDistancePrice.totalAed, formatted: fmt(selectedDistancePrice.totalAed), currencyCode: currency.code } : undefined));
+    const url = bookingWhatsAppUrl(
+      buildBookingMessage(
+        trip,
+        selectedCar,
+        lang.toUpperCase(),
+        selectedDistancePrice
+          ? {
+              aed: selectedDistancePrice.totalAed,
+              formatted: fmt(selectedDistancePrice.totalAed),
+              currencyCode: currency.code,
+            }
+          : undefined,
+      ),
+    );
     trackWhatsApp("booking_form");
     window.open(url, "_blank", "noopener,noreferrer");
     toast.success("Booking saved and WhatsApp opened.");
@@ -338,7 +370,10 @@ function BookPage() {
         localStorage.setItem(
           "limovia-my-bookings",
           JSON.stringify(
-            [{ id: created.id, trackingCode: created.trackingCode, createdAt: created.createdAt }, ...saved].slice(0, 20),
+            [
+              { id: created.id, trackingCode: created.trackingCode, createdAt: created.createdAt },
+              ...saved,
+            ].slice(0, 20),
           ),
         );
       } catch {
@@ -347,7 +382,9 @@ function BookPage() {
 
       setSuccessBooking({ id: created.id, trackingCode: created.trackingCode });
     } catch {
-      setSubmissionError("We couldn’t save your booking. Please check your connection and try again, or use WhatsApp.");
+      setSubmissionError(
+        "We couldn’t save your booking. Please check your connection and try again, or use WhatsApp.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -380,7 +417,10 @@ function BookPage() {
     <div className="min-h-screen bg-[#f4f7f8] px-4 pb-32 pt-32 md:px-8 md:pt-40">
       <div className="mx-auto max-w-5xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium text-[#185b78] hover:underline">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#185b78] hover:underline"
+          >
             <ArrowLeft className="h-4 w-4" /> Back to home
           </Link>
           {step > 1 && (
@@ -395,9 +435,15 @@ function BookPage() {
         </div>
 
         <div className="mt-5">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#b88424]">Book your chauffeur</p>
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#b88424]">
+            Book your chauffeur
+          </p>
           <h1 className="mt-2 text-3xl text-[#13292e] md:text-[2.6rem]">
-            {step === 1 ? "Tell us about your trip" : step === 2 ? "Choose your vehicle" : "Review & confirm booking"}
+            {step === 1
+              ? "Tell us about your trip"
+              : step === 2
+                ? "Choose your vehicle"
+                : "Review & confirm booking"}
           </h1>
         </div>
 
@@ -411,19 +457,29 @@ function BookPage() {
                 key={label}
                 aria-current={active ? "step" : undefined}
                 className={`flex min-w-0 items-center gap-1.5 rounded-2xl border px-2 py-2.5 sm:gap-2.5 sm:px-4 sm:py-3 ${
-                  active ? "border-[#185b78] bg-white shadow-[0_8px_24px_rgba(24,91,120,.12)]" : "border-[#185b78]/15 bg-white/70"
+                  active
+                    ? "border-[#185b78] bg-white shadow-[0_8px_24px_rgba(24,91,120,.12)]"
+                    : "border-[#185b78]/15 bg-white/70"
                 }`}
               >
                 <span
                   className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold sm:h-8 sm:w-8 sm:text-sm ${
-                    done ? "bg-[#1f8a5b] text-white" : active ? "bg-[#185b78] text-white" : "bg-[#e3ecef] text-[#53666d]"
+                    done
+                      ? "bg-[#1f8a5b] text-white"
+                      : active
+                        ? "bg-[#185b78] text-white"
+                        : "bg-[#e3ecef] text-[#53666d]"
                   }`}
                 >
                   {done ? <Check className="h-3.5 w-3.5" /> : n}
                 </span>
                 <span className="min-w-0">
-                  <span className="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-[#7b8d93] sm:block">Step {n}</span>
-                  <span className="block truncate text-[10px] font-bold text-[#13292e] sm:text-xs sm:font-semibold sm:text-sm">{label}</span>
+                  <span className="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-[#7b8d93] sm:block">
+                    Step {n}
+                  </span>
+                  <span className="block truncate text-[10px] font-bold text-[#13292e] sm:text-xs sm:font-semibold sm:text-sm">
+                    {label}
+                  </span>
                 </span>
               </li>
             );
@@ -434,7 +490,7 @@ function BookPage() {
           <form
             onSubmit={goNext}
             noValidate
-            className="mt-5 space-y-6 rounded-3xl border border-[#185b78]/15 bg-white p-4 shadow-[0_18px_50px_rgba(19,41,46,.08)] sm:p-6 md:p-9"
+            className="mt-5 space-y-6 rounded-3xl border border-[#185b78]/20 bg-white p-4 shadow-[0_22px_60px_rgba(19,41,46,.10)] sm:p-6 md:p-9"
           >
             {preselected && (
               <div className="flex items-center gap-4 rounded-2xl border border-[#185b78]/15 bg-[#edf4f5] p-3">
@@ -444,7 +500,9 @@ function BookPage() {
                   className="h-16 w-24 shrink-0 rounded-xl object-cover"
                 />
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#185b78]">Pre-selected car</div>
+                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#185b78]">
+                    Pre-selected car
+                  </div>
                   <div className="truncate font-semibold text-[#13292e]">
                     {preselected.brand} {preselected.name}
                   </div>
@@ -456,7 +514,7 @@ function BookPage() {
             )}
 
             {/* Section 1: Service & Route */}
-            <div className="rounded-2xl border border-[#185b78]/20 bg-[#f9fbfb] p-4 sm:p-5">
+            <div className="rounded-2xl border border-[#185b78]/20 bg-gradient-to-br from-[#f8fbfc] to-white p-4 shadow-sm sm:p-5">
               <div className="inline-flex items-center rounded-full bg-[#185b78] px-3.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white">
                 1. Service &amp; Route
               </div>
@@ -569,7 +627,7 @@ function BookPage() {
             </div>
 
             {/* Section 2: Capacity & Flight */}
-            <div className="rounded-2xl border border-[#b88424]/25 bg-[#f9fbfb] p-4 sm:p-5">
+            <div className="rounded-2xl border border-[#b88424]/30 bg-gradient-to-br from-[#fffdf8] to-white p-4 shadow-sm sm:p-5">
               <div className="inline-flex items-center rounded-full bg-[#b88424] px-3.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white">
                 2. Passengers, Luggage &amp; Flight
               </div>
@@ -593,7 +651,12 @@ function BookPage() {
                 />
               </div>
               <div className="mt-4">
-                <Field label="Flight number" optional error={errors.flight} icon={<Plane className="h-4 w-4" />}>
+                <Field
+                  label="Flight number"
+                  optional
+                  error={errors.flight}
+                  icon={<Plane className="h-4 w-4" />}
+                >
                   <input
                     name="flight"
                     value={form.flight}
@@ -608,7 +671,7 @@ function BookPage() {
             </div>
 
             {/* Section 3: Passenger Contact */}
-            <div className="rounded-2xl border border-[#1f8a5b]/25 bg-[#f9fbfb] p-4 sm:p-5">
+            <div className="rounded-2xl border border-[#1f8a5b]/25 bg-gradient-to-br from-[#f8fcf9] to-white p-4 shadow-sm sm:p-5">
               <div className="inline-flex items-center rounded-full bg-[#1f8a5b] px-3.5 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white">
                 3. Contact Details
               </div>
@@ -687,13 +750,21 @@ function BookPage() {
                 </button>
                 <div className="min-w-0 flex-1 text-center">
                   <div className="truncate text-xs font-bold text-[#13292e] sm:text-sm">
-                    {form.pickup || "Pickup"} <span className="text-[#b88424]">→</span> {form.dropoff || "Drop-off"}
+                    {form.pickup || "Pickup"} <span className="text-[#b88424]">→</span>{" "}
+                    {form.dropoff || "Drop-off"}
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-[#53666d]">
-                    <span>{form.date} · {form.time} · {form.passengers} pax</span>
+                    <span>
+                      {form.date} · {form.time} · {form.passengers} pax
+                    </span>
                     {routeInfo && (
                       <span className="rounded-full bg-[#edf4f5] px-2 py-0.5 font-bold text-[#185b78]">
-                        {routeInfo.distanceKm} km · ~{routeInfo.durationMin} min
+                        {routeInfo.distanceKm} km · ~{routeInfo.durationMin} min ·{" "}
+                        {routeInfo.source === "google"
+                          ? "Google route"
+                          : routeInfo.source === "osrm"
+                            ? "Road route"
+                            : "Estimated"}
                       </span>
                     )}
                   </div>
@@ -739,7 +810,11 @@ function BookPage() {
                 </span>
               </div>
 
-              <div role="radiogroup" aria-label="Choose your vehicle" className="grid min-w-0 gap-4">
+              <div
+                role="radiogroup"
+                aria-label="Choose your vehicle"
+                className="grid min-w-0 gap-4"
+              >
                 {visibleCars.map((car) => {
                   const selected = car.slug === carSlug;
                   const quote = getCarBookingQuote(car, form.service);
@@ -808,14 +883,17 @@ function BookPage() {
                             <Users className="h-3.5 w-3.5 text-[#185b78]" /> Up to {car.seats}
                           </span>
                           <span className="inline-flex items-center gap-1 font-semibold text-[#13292e]">
-                            <Briefcase className="h-3.5 w-3.5 text-[#185b78]" /> {quote.luggageCapacity}
+                            <Briefcase className="h-3.5 w-3.5 text-[#185b78]" />{" "}
+                            {quote.luggageCapacity}
                           </span>
                           <span className="inline-flex items-center gap-1 text-[#53666d]">
                             <Clock className="h-3.5 w-3.5 text-[#185b78]" /> 10 min free waiting
                           </span>
                         </div>
 
-                        <div className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold ${fits ? "text-[#185b78]" : "text-[#8a6316]"}`}>
+                        <div
+                          className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold ${fits ? "text-[#185b78]" : "text-[#8a6316]"}`}
+                        >
                           <Check className="h-3.5 w-3.5" />
                           {fits
                             ? `Fits your ${form.passengers} pax & ${form.luggage} bags`
@@ -832,7 +910,9 @@ function BookPage() {
                             className="inline-flex items-center gap-1 font-bold text-[#185b78] hover:underline"
                           >
                             {isExpanded ? "Hide included" : "Included"}
-                            <ChevronUp className={`h-3.5 w-3.5 transition-transform ${isExpanded ? "" : "rotate-180"}`} />
+                            <ChevronUp
+                              className={`h-3.5 w-3.5 transition-transform ${isExpanded ? "" : "rotate-180"}`}
+                            />
                           </button>
                         </div>
 
@@ -910,7 +990,8 @@ function BookPage() {
 
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#53666d]">
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-[#b88424]" /> Free cancellation up to 24h before pickup
+                  <ShieldCheck className="h-4 w-4 text-[#b88424]" /> Free cancellation up to 24h
+                  before pickup
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <UserCheck className="h-4 w-4 text-[#b88424]" /> Licensed UAE chauffeurs
@@ -939,12 +1020,27 @@ function BookPage() {
               {routeInfo && (
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   <div className="rounded-xl bg-[#f4f7f8] p-2.5">
-                    <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7b8d93]">Distance</div>
-                    <div className="mt-0.5 text-sm font-bold text-[#13292e]">{routeInfo.distanceKm} km</div>
+                    <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7b8d93]">
+                      Distance
+                    </div>
+                    <div className="mt-0.5 text-sm font-bold text-[#13292e]">
+                      {routeInfo.distanceKm} km
+                    </div>
+                    <div className="text-[10px] text-[#7b9099]">
+                      {routeInfo.source === "google"
+                        ? "Google driving route"
+                        : routeInfo.source === "osrm"
+                          ? "Road route estimate"
+                          : "Estimated from coordinates"}
+                    </div>
                   </div>
                   <div className="rounded-xl bg-[#f4f7f8] p-2.5">
-                    <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7b8d93]">Travel time</div>
-                    <div className="mt-0.5 text-sm font-bold text-[#13292e]">~{routeInfo.durationMin} min</div>
+                    <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7b8d93]">
+                      Travel time
+                    </div>
+                    <div className="mt-0.5 text-sm font-bold text-[#13292e]">
+                      ~{routeInfo.durationMin} min
+                    </div>
                   </div>
                 </div>
               )}
@@ -1001,19 +1097,30 @@ function BookPage() {
           <div className="mt-5 rounded-3xl border border-[#185b78]/15 bg-white p-5 shadow-[0_18px_50px_rgba(19,41,46,.08)] md:p-9">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5eef1] pb-4">
               <div>
-                <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#b88424]">Final Review</div>
-                <h2 className="mt-1 text-2xl font-bold text-[#13292e]">Confirm all booking details</h2>
+                <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#b88424]">
+                  Final Review
+                </div>
+                <h2 className="mt-1 text-2xl font-bold text-[#13292e]">
+                  Confirm all booking details
+                </h2>
               </div>
               {selectedDistancePrice && routeInfo ? (
                 <div className="text-right">
                   <div className="text-xs font-medium text-[#68777b]">
-                    {routeInfo.distanceKm} km · ~{routeInfo.durationMin} min
+                    {routeInfo.distanceKm} km · ~{routeInfo.durationMin} min ·{" "}
+                    {routeInfo.source === "google"
+                      ? "Google route"
+                      : routeInfo.source === "osrm"
+                        ? "Road route"
+                        : "Estimated"}
                   </div>
                   <div className="text-2xl font-extrabold text-[#185b78]">
                     {fmt(selectedDistancePrice.totalAed)}
                   </div>
                   {currency.code !== "AED" && (
-                    <div className="text-[11px] text-[#7b8d93]">≈ AED {selectedDistancePrice.totalAed}</div>
+                    <div className="text-[11px] text-[#7b8d93]">
+                      ≈ AED {selectedDistancePrice.totalAed}
+                    </div>
                   )}
                 </div>
               ) : (
@@ -1039,7 +1146,8 @@ function BookPage() {
                       {selectedCar.brand} {selectedCar.name}
                     </div>
                     <div className="text-xs text-[#53666d]">
-                      {selectedCar.category} · {selectedCar.seats} seats · {selectedQuote?.unitLabel}
+                      {selectedCar.category} · {selectedCar.seats} seats ·{" "}
+                      {selectedQuote?.unitLabel}
                     </div>
                   </div>
                 </div>
@@ -1063,7 +1171,10 @@ function BookPage() {
                   <Row label="Pickup" value={form.pickup} />
                   <Row label="Drop-off" value={form.dropoff} />
                   <Row label="Date & Time" value={`${form.date} · ${form.time}`} />
-                  <Row label="Capacity" value={`${form.passengers} passengers · ${form.luggage} bags`} />
+                  <Row
+                    label="Capacity"
+                    value={`${form.passengers} passengers · ${form.luggage} bags`}
+                  />
                   {form.flight && <Row label="Flight" value={form.flight} />}
                 </dl>
               </div>
@@ -1086,7 +1197,8 @@ function BookPage() {
                 role="status"
                 className="mt-4 rounded-xl border border-[#b88424]/40 bg-[#fbf4e4] px-3 py-2 text-xs text-[#7a5a14]"
               >
-                This car seats {selectedCar.seats}. For {form.passengers} passengers, choose a larger car or we&apos;ll arrange an extra vehicle.
+                This car seats {selectedCar.seats}. For {form.passengers} passengers, choose a
+                larger car or we&apos;ll arrange an extra vehicle.
               </p>
             )}
 
@@ -1142,14 +1254,19 @@ function BookPage() {
                 Booking received
               </h2>
               <p className="mt-2 text-sm leading-6 text-[#68777b]">
-                Your booking is securely saved and awaiting admin approval. Keep these details to track your ride anytime:
+                Your booking is securely saved and awaiting admin approval. Keep these details to
+                track your ride anytime:
               </p>
 
               <div className="mt-5 space-y-2.5 rounded-2xl border border-[#185b78]/15 bg-[#f4f7f8] p-4 text-left">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7b8d93]">Booking ID</div>
-                    <div className="font-mono text-base font-bold text-[#13292e]">{successBooking.id}</div>
+                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7b8d93]">
+                      Booking ID
+                    </div>
+                    <div className="font-mono text-base font-bold text-[#13292e]">
+                      {successBooking.id}
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -1167,7 +1284,9 @@ function BookPage() {
                     <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7b8d93]">
                       Security Tracking PIN
                     </div>
-                    <div className="font-mono text-base font-bold text-[#b88424]">{successBooking.trackingCode}</div>
+                    <div className="font-mono text-base font-bold text-[#b88424]">
+                      {successBooking.trackingCode}
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -1227,14 +1346,18 @@ function Field({
       <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#53666d]">
         {label}
         {optional ? (
-          <span className="ml-1 font-medium normal-case tracking-normal text-[#9aabb0]">(optional)</span>
+          <span className="ml-1 font-medium normal-case tracking-normal text-[#9aabb0]">
+            (optional)
+          </span>
         ) : (
           <span className="text-[#c0392b]"> *</span>
         )}
       </span>
       <span className={`relative mt-2 block ${error ? "[&_input]:border-[#c0392b]" : ""}`}>
         {icon && (
-          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#185b78]">{icon}</span>
+          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#185b78]">
+            {icon}
+          </span>
         )}
         {children}
       </span>

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Users, Gauge, Zap, Cog, Check } from "lucide-react";
-import { cars, waCar, TEL } from "@/lib/cars";
+import { cars, waCarWithRates, TEL } from "@/lib/cars";
 import { CarCard, useReveal } from "@/components/site";
 import { buildPageMeta, getCarSchema } from "@/lib/seo";
 
@@ -119,6 +119,17 @@ function CarPage() {
               );
             })}
           </div>
+          <div className="reveal mt-12 rounded-2xl border border-[#185b78]/15 bg-[#f7fafb] p-6 sm:p-8">
+            <div className="eyebrow">Available journeys</div>
+            <h2 className="mt-2 text-2xl font-bold text-[#13292e]">
+              City-to-city transfers available
+            </h2>
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-[#53666d]">
+              Book this vehicle for airport transfers, Dubai city rides, Dubai–Abu Dhabi journeys,
+              and private sightseeing. Share your pickup, destination, and schedule to confirm
+              availability and the final route price.
+            </p>
+          </div>
           <div className="reveal mt-12">
             <div className="eyebrow">Included</div>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -149,24 +160,45 @@ function CarPage() {
           </div>
         </div>
 
-        <aside className="reveal h-fit border bg-card p-8 shadow-gold lg:sticky lg:top-28">
+        <aside className="reveal h-fit border bg-card p-6 shadow-gold sm:p-8 lg:sticky lg:top-28">
           <div className="eyebrow">Book this vehicle</div>
-          <div className="mt-4 font-display text-4xl">Personal quote</div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            From airport transfers to private sightseeing and executive city travel, we create the
-            right luxury itinerary for you.
+          <div className="mt-4 font-display text-4xl">Vehicle rates</div>
+          <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+            {[
+              ["Hourly", car.rates?.hourly],
+              ["Half day", car.rates?.halfDay],
+              ["Full day", car.rates?.fullDay],
+            ].map(([label, amount]) => (
+              <div key={label as string} className="rounded-xl border p-3">
+                <div className="text-sm font-bold">
+                  {typeof amount === "number" ? `AED ${amount.toLocaleString()}` : "Ask"}
+                </div>
+                <div className="mt-1 text-[10px] text-muted-foreground">{label as string}</div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-sm leading-6 text-muted-foreground">
+            Choose online booking to enter your trip details and reserve this vehicle, or message us
+            on WhatsApp. The WhatsApp message is prefilled and can be edited before you send it.
           </p>
+          <Link
+            to="/book"
+            search={{ car: car.slug }}
+            className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#185b78] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#2a91ad]"
+          >
+            Book now <span aria-hidden="true">→</span>
+          </Link>
           <a
-            href={waCar(full, car.category)}
+            href={waCarWithRates(car)}
             target="_blank"
             rel="noreferrer"
-            className="mt-8 block bg-gold-gradient py-4 text-center text-xs font-semibold uppercase tracking-[0.3em] text-primary-foreground transition-transform hover:-translate-y-0.5"
+            className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0b8043] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#086b38]"
           >
-            Get a Quote
+            WhatsApp inquiry
           </a>
           <a
             href={TEL}
-            className="mt-3 block border py-4 text-center text-xs uppercase tracking-[0.3em] hover:border-gold hover:text-gold"
+            className="mt-3 block border py-3 text-center text-xs font-semibold uppercase tracking-[0.2em] hover:border-gold hover:text-gold"
           >
             Call now
           </a>

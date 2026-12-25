@@ -1,4 +1,5 @@
 import bmw7 from "@/assets/car-bmw7.jpg";
+import bmw5 from "@/assets/car-bmw7.jpg";
 import g63 from "@/assets/car-g63.jpg";
 import cullinan from "@/assets/car-cullinan.jpg";
 import huracan from "@/assets/car-huracan.jpg";
@@ -80,6 +81,19 @@ Type: ${category}
 
 Please confirm availability and the price. Thank you!`);
 
+export const waCarWithRates = (car: Car) => {
+  const rates = car.rates;
+  const rateLines = [
+    rates?.hourly ? `Hourly: AED ${rates.hourly}` : null,
+    rates?.halfDay ? `Half day: AED ${rates.halfDay}` : null,
+    rates?.fullDay ? `Full day: AED ${rates.fullDay}` : null,
+  ].filter(Boolean);
+
+  return raw(
+    `Hello LIMOVIA TOURISM 👋\n\n🚘 *Chauffeur Booking Request*\nVehicle: ${car.brand} ${car.name}\n${rateLines.join("\\n")}\n\nPlease confirm availability and booking details.`,
+  );
+};
+
 export const waExperience = (title: string) =>
   raw(`Hello LIMOVIA TOURISM 👋
 
@@ -98,6 +112,12 @@ export const SOCIAL = {
   tiktok: "https://www.tiktok.com/@fddubaitraveltourism",
 };
 
+export type CarRates = {
+  hourly?: number;
+  halfDay?: number;
+  fullDay?: number;
+};
+
 export type Car = {
   slug: string;
   brand: string;
@@ -109,6 +129,7 @@ export type Car = {
   speed: string;
   engine: string;
   tagline: string;
+  rates?: CarRates;
 };
 
 export const cars: Car[] = [
@@ -117,6 +138,7 @@ export const cars: Car[] = [
     brand: "Mercedes-Benz",
     name: "V-Class / Viano",
     category: "VIP Van",
+    rates: { hourly: 150, halfDay: 700, fullDay: 1200 },
     image: "/vclass.jpg",
     seats: 7,
     hp: 211,
@@ -129,6 +151,7 @@ export const cars: Car[] = [
     brand: "Cadillac",
     name: "Escalade",
     category: "VIP Airport SUV",
+    rates: { hourly: 240, halfDay: 1000, fullDay: 1800 },
     image: "/fleet-cadillac.jpg",
     seats: 7,
     hp: 420,
@@ -141,6 +164,7 @@ export const cars: Car[] = [
     brand: "BMW",
     name: "7 Series",
     category: "VIP Chauffeur",
+    rates: { hourly: 260, halfDay: 1000, fullDay: 1800 },
     image: bmw7,
     seats: 4,
     hp: 375,
@@ -153,6 +177,7 @@ export const cars: Car[] = [
     brand: "GMC",
     name: "Yukon XL",
     category: "Family SUV",
+    rates: { hourly: 150, halfDay: 700, fullDay: 1200 },
     image: "/gmc.jpg",
     seats: 7,
     hp: 420,
@@ -165,6 +190,7 @@ export const cars: Car[] = [
     brand: "Kia",
     name: "Carnival",
     category: "Luxury MPV",
+    rates: { hourly: 120, halfDay: 600, fullDay: 1000 },
     image: "/kia.jpg  ",
     seats: 8,
     hp: 287,
@@ -201,6 +227,7 @@ export const cars: Car[] = [
     brand: "Mercedes-AMG",
     name: "G 63",
     category: "Luxury SUV",
+    rates: { fullDay: 2500 },
     image: g63,
     seats: 5,
     hp: 577,
@@ -213,6 +240,7 @@ export const cars: Car[] = [
     brand: "Mercedes-Benz",
     name: "S-Class",
     category: "VIP Chauffeur",
+    rates: { hourly: 250, halfDay: 1200, fullDay: 2000 },
     image: sclass,
     seats: 4,
     hp: 496,
@@ -403,8 +431,9 @@ export const cars: Car[] = [
   {
     slug: "lexus-lx600",
     brand: "Lexus",
-    name: "LX 600",
-    category: "Luxury SUV",
+    name: "ES 300",
+    category: "Executive Sedan",
+    rates: { hourly: 120, halfDay: 600, fullDay: 1000 },
     image: lexus,
     seats: 7,
     hp: 409,
@@ -417,12 +446,39 @@ export const cars: Car[] = [
     brand: "Mercedes-Benz",
     name: "EQS 580",
     category: "Electric Luxury",
+    rates: { hourly: 240, halfDay: 800, fullDay: 1400 },
     image: "/fleet-eqs.jpg",
     seats: 4,
     hp: 516,
     speed: "4.1s",
     engine: "Dual-motor electric",
     tagline: "Silent, electric first class.",
+  },
+  {
+    slug: "bmw-5-series",
+    brand: "BMW",
+    name: "5 Series",
+    category: "Executive Sedan",
+    rates: { hourly: 200, halfDay: 800, fullDay: 1400 },
+    image: bmw5,
+    seats: 4,
+    hp: 255,
+    speed: "6.0s",
+    engine: "2.0L Turbo",
+    tagline: "Refined executive travel with BMW comfort.",
+  },
+  {
+    slug: "mercedes-sprinter",
+    brand: "Mercedes-Benz",
+    name: "Sprinter 16 Seater",
+    category: "Group Van",
+    rates: { halfDay: 1200, fullDay: 2000 },
+    image: "/fleet-zentro/c10-fleet.png",
+    seats: 16,
+    hp: 190,
+    speed: "—",
+    engine: "Diesel",
+    tagline: "Spacious 16-seat group transport.",
   },
   {
     slug: "bmw-x7",
@@ -441,6 +497,7 @@ export const cars: Car[] = [
     brand: "Nissan",
     name: "Patrol",
     category: "Desert-ready SUV",
+    rates: { halfDay: 1000, fullDay: 1600 },
     image: "/fleet-patrol.jpg",
     seats: 7,
     hp: 425,
@@ -453,6 +510,7 @@ export const cars: Car[] = [
     brand: "Exeed",
     name: "VX 7 Seater",
     category: "Family SUV",
+    rates: { hourly: 120, halfDay: 600, fullDay: 1000 },
     image: "/fleet-exeed.jpg",
     seats: 7,
     hp: 261,

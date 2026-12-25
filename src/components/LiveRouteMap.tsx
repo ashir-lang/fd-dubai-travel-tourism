@@ -1,9 +1,5 @@
 import { useEffect, useRef } from "react";
-import {
-  isGoogleMapsConfigured,
-  loadGoogleMapsSdk,
-  type RouteInfo,
-} from "@/lib/location-pricing";
+import { isGoogleMapsConfigured, loadGoogleMapsSdk, type RouteInfo } from "@/lib/location-pricing";
 
 const LEAFLET_CSS_ID = "leaflet-css-cdn";
 
@@ -195,7 +191,7 @@ export function LiveRouteMap({
           {loading
             ? "Calculating route…"
             : route
-              ? `${route.distanceKm} km · ~${route.durationMin} min${route.source === "google" ? " · Google" : ""}`
+              ? `${route.distanceKm} km · ~${route.durationMin} min · ${route.source === "google" ? "Google route" : route.source === "osrm" ? "Road route" : "Estimated"}`
               : "Live route preview"}
         </span>
       </div>

@@ -161,7 +161,9 @@ export function loadGoogleMapsSdk(): Promise<boolean> {
     googleMapsPromise = new Promise<boolean>((resolve) => {
       const existing = document.getElementById("limovia-google-maps-sdk");
       if (existing) {
-        existing.addEventListener("load", () => resolve(Boolean((window as GoogleMapsWindow).google?.maps)));
+        existing.addEventListener("load", () =>
+          resolve(Boolean((window as GoogleMapsWindow).google?.maps)),
+        );
         existing.addEventListener("error", () => resolve(false));
         return;
       }
@@ -178,9 +180,7 @@ export function loadGoogleMapsSdk(): Promise<boolean> {
   return googleMapsPromise;
 }
 
-export async function resolveGooglePlaceCoords(
-  place: PlaceSuggestion,
-): Promise<PlaceSuggestion> {
+export async function resolveGooglePlaceCoords(place: PlaceSuggestion): Promise<PlaceSuggestion> {
   if (!place.placeId) return place;
 
   // 1. Prefer server-side Google Places Details (uses VITE_GOOGLE_PLACES_API_KEY directly)
@@ -319,7 +319,9 @@ export async function searchUaePlaces(query: string): Promise<PlaceSuggestion[]>
         }>;
       };
       return (data.features ?? [])
-        .filter((f) => !f.properties?.countrycode || f.properties.countrycode.toUpperCase() === "AE")
+        .filter(
+          (f) => !f.properties?.countrycode || f.properties.countrycode.toUpperCase() === "AE",
+        )
         .map((f): PlaceSuggestion | null => {
           const coords = f.geometry?.coordinates;
           if (!coords || coords.length < 2) return null;
@@ -416,7 +418,13 @@ export async function fetchDrivingRoute(
             resolve({
               distanceKm: Math.max(1, Math.round((leg.distance.value / 1000) * 10) / 10),
               durationMin: Math.max(5, Math.round(leg.duration.value / 60)),
-              coordinates: path.length >= 2 ? path : [[from.lat, from.lng], [to.lat, to.lng]],
+              coordinates:
+                path.length >= 2
+                  ? path
+                  : [
+                      [from.lat, from.lng],
+                      [to.lat, to.lng],
+                    ],
               source: "google",
             });
           },
@@ -426,7 +434,7 @@ export async function fetchDrivingRoute(
     }
   }
 
-  // 2. Fallback: Free OSRM routing
+  // 2. Free OSRM routing: a real road route, unlike the straight-line fallback below.
   try {
     const url = `https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`;
     const response = await fetch(url);
@@ -448,15 +456,21 @@ export async function fetchDrivingRoute(
     return {
       distanceKm: Math.max(1, Math.round((route.distance / 1000) * 10) / 10),
       durationMin: Math.max(5, Math.round(route.duration / 60)),
-      coordinates: coords.length >= 2 ? coords : [[from.lat, from.lng], [to.lat, to.lng]],
+      coordinates:
+        coords.length >= 2
+          ? coords
+          : [
+              [from.lat, from.lng],
+              [to.lat, to.lng],
+            ],
       source: "osrm",
     };
   } catch {
     const straightKm = haversineKm(from, to);
-    const roadEstimateKm = Math.max(2, Math.round(straightKm * 1.28 * 10) / 10);
+    const estimateKm = Math.max(1, Math.round(straightKm * 1.2 * 10) / 10);
     return {
-      distanceKm: roadEstimateKm,
-      durationMin: Math.max(8, Math.round(roadEstimateKm * 1.2)),
+      distanceKm: estimateKm,
+      durationMin: Math.max(5, Math.round(estimateKm * 1.2)),
       coordinates: [
         [from.lat, from.lng],
         [to.lat, to.lng],

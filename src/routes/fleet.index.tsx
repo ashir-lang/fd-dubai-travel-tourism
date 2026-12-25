@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
+  Briefcase,
   Bus,
   Car,
   Check,
@@ -8,16 +9,17 @@ import {
   Gem,
   Search,
   Settings2,
+  MessageCircle,
+  Eye,
   Users,
   X,
-  Briefcase,
   Zap,
 } from "lucide-react";
-import { cars, type Car as CarType } from "@/lib/cars";
-import { useReveal, useReveal as _useReveal } from "@/components/site";
+import { cars, waCarWithRates, type Car as CarType } from "@/lib/cars";
+import { useReveal } from "@/components/site";
 import { buildPageMeta } from "@/lib/seo";
 import { useCurrency } from "@/context/CurrencyContext";
-import { getCarBookingQuote } from "@/lib/booking";
+import { FEATURED_CAR_SLUGS } from "@/lib/booking";
 
 export const Route = createFileRoute("/fleet/")({
   head: () =>
@@ -39,137 +41,134 @@ export const Route = createFileRoute("/fleet/")({
   component: Fleet,
 });
 
-/* ─────────────────────────────────────────────
-   Classification helpers
-───────────────────────────────────────────── */
-
+/* ─── Types ─── */
 type VehicleClass = "Executive" | "First Class" | "VIP";
-type VehicleType  = "Sedan" | "SUV" | "Van" | "Supercar";
+type VehicleType = "Sedan" | "SUV" | "Van" | "Supercar";
 
 function getVehicleClass(car: CarType): VehicleClass {
-  const cat = car.category.toLowerCase();
+  const c = car.category.toLowerCase();
   if (
-    cat.includes("ultra") ||
-    cat.includes("super luxury") ||
-    cat.includes("supercar") ||
-    cat.includes("grand tourer") ||
-    cat.includes("convertible") ||
-    cat.includes("sports")
-  ) return "VIP";
+    c.includes("ultra") ||
+    c.includes("supercar") ||
+    c.includes("grand tourer") ||
+    c.includes("convertible") ||
+    c.includes("sports") ||
+    c.includes("super suv")
+  )
+    return "VIP";
   if (
-    cat.includes("vip") ||
-    cat.includes("luxury") ||
-    cat.includes("electric") ||
-    cat.includes("chauffeur") ||
-    cat.includes("desert")
-  ) return "First Class";
+    c.includes("vip") ||
+    c.includes("luxury") ||
+    c.includes("electric") ||
+    c.includes("chauffeur") ||
+    c.includes("desert")
+  )
+    return "First Class";
   return "Executive";
 }
 
+function getLuggage(car: CarType) {
+  return car.seats >= 10 ? 20 : car.seats >= 7 ? 6 : car.seats >= 4 ? 3 : 2;
+}
+
 function getVehicleType(car: CarType): VehicleType {
-  const cat = car.category.toLowerCase();
-  if (cat.includes("van") || cat.includes("mpv") || cat.includes("coach") || cat.includes("group")) return "Van";
-  if (cat.includes("suv") || cat.includes("cruiser") || cat.includes("patrol")) return "SUV";
-  if (cat.includes("supercar") || cat.includes("grand tourer") || cat.includes("convertible") || cat.includes("sports")) return "Supercar";
+  const c = car.category.toLowerCase();
+  if (c.includes("van") || c.includes("mpv") || c.includes("coach") || c.includes("group"))
+    return "Van";
+  if (c.includes("suv") || c.includes("cruiser") || c.includes("patrol")) return "SUV";
+  if (
+    c.includes("supercar") ||
+    c.includes("grand tourer") ||
+    c.includes("convertible") ||
+    c.includes("sports")
+  )
+    return "Supercar";
   return "Sedan";
 }
 
-const CLASS_ORDER: VehicleClass[] = ["Executive", "First Class", "VIP"];
-const CLASS_DESC: Record<VehicleClass, string> = {
-  Executive: "Comfortable, professional chauffeur vehicles",
-  "First Class": "Premium luxury with elevated comfort",
-  VIP:          "Ultra-exclusive supercars & flagship models",
-};
-
-/* ─────────────────────────────────────────────
-   Filter state
-───────────────────────────────────────────── */
+/* ─── Filters ─── */
 interface Filters {
-  classes:    Set<VehicleClass>;
-  types:      Set<VehicleType>;
-  minSeats:   number | null;   // 5 or 6
-  minLuggage: number | null;   // 4 or 8
+  classes: Set<VehicleClass>;
+  types: Set<VehicleType>;
+}
+const EMPTY: Filters = { classes: new Set(), types: new Set() };
+
+function countF(f: Filters) {
+  return f.classes.size + f.types.size;
 }
 
-const EMPTY_FILTERS: Filters = {
-  classes:    new Set(),
-  types:      new Set(),
-  minSeats:   null,
-  minLuggage: null,
-};
-
-function countFilters(f: Filters) {
-  return f.classes.size + f.types.size + (f.minSeats ? 1 : 0) + (f.minLuggage ? 1 : 0);
-}
-
-function passesFilter(car: CarType, f: Filters, search: string): boolean {
-  if (search.trim()) {
-    const q = search.toLowerCase();
+function passes(car: CarType, f: Filters, q: string) {
+  if (q) {
+    const s = q.toLowerCase();
     if (
-      !car.brand.toLowerCase().includes(q) &&
-      !car.name.toLowerCase().includes(q) &&
-      !car.category.toLowerCase().includes(q) &&
-      !car.tagline.toLowerCase().includes(q)
-    ) return false;
+      !car.brand.toLowerCase().includes(s) &&
+      !car.name.toLowerCase().includes(s) &&
+      !car.category.toLowerCase().includes(s) &&
+      !car.tagline.toLowerCase().includes(s)
+    )
+      return false;
   }
   if (f.classes.size > 0 && !f.classes.has(getVehicleClass(car))) return false;
-  if (f.types.size  > 0 && !f.types.has(getVehicleType(car))) return false;
-  if (f.minSeats    !== null && car.seats < f.minSeats) return false;
-  if (f.minLuggage  !== null) {
-    // Estimate luggage from seats
-    const lug = car.seats >= 10 ? 20 : car.seats >= 7 ? 6 : car.seats >= 4 ? 3 : 2;
-    if (lug < f.minLuggage) return false;
-  }
+  if (f.types.size > 0 && !f.types.has(getVehicleType(car))) return false;
+
   return true;
 }
 
-/* ─────────────────────────────────────────────
-   Filter Modal
-───────────────────────────────────────────── */
+/* ─── Top featured order ─── */
+const FEATURED_SLUGS: readonly string[] = FEATURED_CAR_SLUGS;
+
+function sortCars(list: CarType[]): CarType[] {
+  return [...list].sort((a, b) => {
+    const ai = FEATURED_SLUGS.indexOf(a.slug);
+    const bi = FEATURED_SLUGS.indexOf(b.slug);
+    if (ai !== -1 && bi !== -1) return ai - bi;
+    if (ai !== -1) return -1;
+    if (bi !== -1) return 1;
+    return 0;
+  });
+}
+
+/* ════════════════════════════════════════════
+   Filter Modal — compact, exactly like screenshot
+════════════════════════════════════════════ */
 function FilterModal({
   filters,
   onChange,
   onClose,
-  totalMatches,
 }: {
   filters: Filters;
   onChange: (f: Filters) => void;
   onClose: () => void;
-  totalMatches: number;
 }) {
   const [local, setLocal] = useState<Filters>({
-    classes:    new Set(filters.classes),
-    types:      new Set(filters.types),
-    minSeats:   filters.minSeats,
-    minLuggage: filters.minLuggage,
+    classes: new Set(filters.classes),
+    types: new Set(filters.types),
   });
 
-  const count = countFilters(local);
-
-  function toggleSet<T>(set: Set<T>, val: T): Set<T> {
-    const next = new Set(set);
-    next.has(val) ? next.delete(val) : next.add(val);
-    return next;
+  function selectOne<T>(set: Set<T>, value: T): Set<T> {
+    return set.has(value) ? new Set() : new Set([value]);
   }
 
-  const apply = () => { onChange(local); onClose(); };
-  const clear  = () => setLocal({ classes: new Set(), types: new Set(), minSeats: null, minLuggage: null });
+  const matches = useMemo(() => cars.filter((c) => passes(c, local, "")).length, [local]);
+  const count = countF(local);
 
-  const localMatches = useMemo(
-    () => cars.filter((c) => passesFilter(c, local, "")).length,
-    [local],
-  );
-
-  const ChipToggle = ({
-    active, onClick, children,
-  }: { active: boolean; onClick: () => void; children: React.ReactNode }) => (
+  /* Chip button */
+  const Chip = ({
+    active,
+    onClick,
+    children,
+  }: {
+    active: boolean;
+    onClick: () => void;
+    children: React.ReactNode;
+  }) => (
     <button
       type="button"
       onClick={onClick}
-      className={`flex flex-1 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
+      className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border py-2.5 text-[13px] font-semibold transition select-none ${
         active
           ? "border-[#1f8a5b] bg-[#f0fbf5] text-[#1f8a5b]"
-          : "border-[#e3ecf0] bg-white text-[#13292e] hover:border-[#1f8a5b]/40"
+          : "border-[#dde8ec] bg-white text-[#13292e] hover:border-[#1f8a5b]/50"
       }`}
     >
       {active && <Check className="h-3.5 w-3.5 shrink-0" />}
@@ -179,322 +178,380 @@ function FilterModal({
 
   return (
     <>
-      <div className="fixed inset-0 z-[300] bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="fixed inset-x-3 bottom-3 top-3 z-[301] mx-auto flex max-w-md flex-col overflow-hidden rounded-3xl bg-white shadow-2xl sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:h-auto sm:max-h-[90vh] sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2">
-        {/* Header */}
-        <div className="flex items-start justify-between border-b border-[#e8f0f2] px-5 py-4">
-          <div>
-            <h2 className="text-xl font-bold text-[#13292e]">Filters</h2>
-            {count > 0 && <p className="mt-0.5 text-xs text-[#7b9099]">{count} filter{count !== 1 ? "s" : ""} selected</p>}
-          </div>
-          <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full border border-[#e3ecf0] text-[#53666d] hover:bg-[#f4f7f8]">
-            <X className="h-4.5 w-4.5" />
-          </button>
-        </div>
+      {/* Backdrop */}
+      <div className="fixed inset-0 z-300 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-
-          {/* Vehicle class */}
-          <div>
-            <p className="mb-2.5 text-sm font-bold text-[#13292e]">Vehicle class</p>
-            <div className="flex gap-2">
-              {(["Executive", "First Class", "VIP"] as VehicleClass[]).map((cls) => (
-                <ChipToggle
-                  key={cls}
-                  active={local.classes.has(cls)}
-                  onClick={() => setLocal({ ...local, classes: toggleSet(local.classes, cls) })}
-                >
-                  {cls}
-                </ChipToggle>
-              ))}
+      {/* Centered dialog on mobile and desktop */}
+      <div className="fixed inset-0 z-301 flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="fleet-filter-title"
+          className="flex max-h-[min(90dvh,680px)] w-full max-w-[440px] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
+        >
+          {/* Header */}
+          <div className="flex items-start justify-between px-5 pb-3 pt-4">
+            <div>
+              <h2 id="fleet-filter-title" className="text-[18px] font-bold text-[#13292e]">
+                Filters
+              </h2>
+              {count > 0 && (
+                <p className="text-xs text-[#7b9099]">
+                  {count} filter{count !== 1 ? "s" : ""} selected
+                </p>
+              )}
             </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="grid h-8 w-8 place-items-center rounded-full border border-[#dde8ec] text-[#53666d] hover:bg-[#f4f7f8]"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
-          {/* Vehicle type */}
-          <div>
-            <p className="mb-2.5 text-sm font-bold text-[#13292e]">Vehicle type</p>
-            <div className="flex gap-2">
-              {([
-                ["Sedan",    <Car className="h-3.5 w-3.5" />],
-                ["SUV",      <Zap className="h-3.5 w-3.5" />],
-                ["Van",      <Bus className="h-3.5 w-3.5" />],
-                ["Supercar", <Gem className="h-3.5 w-3.5" />],
-              ] as [VehicleType, React.ReactNode][]).map(([type, icon]) => (
-                <ChipToggle
-                  key={type}
-                  active={local.types.has(type)}
-                  onClick={() => setLocal({ ...local, types: toggleSet(local.types, type) })}
-                >
-                  {icon} {type}
-                </ChipToggle>
-              ))}
-            </div>
-          </div>
+          <div className="h-px bg-[#edf2f4]" />
 
-          {/* Passenger capacity */}
-          <div>
-            <p className="mb-0.5 text-sm font-bold text-[#13292e]">Passenger capacity</p>
-            <p className="mb-2.5 text-xs text-[#7b9099]">Minimum space required.</p>
-            <div className="flex gap-2">
-              {([
-                [5,  <><Users className="h-3.5 w-3.5" /> 5+ passengers</>],
-                [6,  <><Users className="h-3.5 w-3.5" /> 6+ passengers</>],
-              ] as [number, React.ReactNode][]).map(([n, label]) => (
-                <ChipToggle
-                  key={n}
-                  active={local.minSeats === n}
-                  onClick={() => setLocal({ ...local, minSeats: local.minSeats === n ? null : n })}
-                >
-                  {label}
-                </ChipToggle>
-              ))}
-            </div>
-          </div>
-
-          {/* Luggage capacity */}
-          <div>
-            <p className="mb-0.5 text-sm font-bold text-[#13292e]">Luggage capacity</p>
-            <p className="mb-2.5 text-xs text-[#7b9099]">Minimum space required.</p>
-            <div className="flex gap-2">
-              {([
-                [4, <><Briefcase className="h-3.5 w-3.5" /> 4+ suitcases</>],
-                [8, <><Briefcase className="h-3.5 w-3.5" /> 8+ suitcases</>],
-              ] as [number, React.ReactNode][]).map(([n, label]) => (
-                <ChipToggle
-                  key={n}
-                  active={local.minLuggage === n}
-                  onClick={() => setLocal({ ...local, minLuggage: local.minLuggage === n ? null : n })}
-                >
-                  {label}
-                </ChipToggle>
-              ))}
-            </div>
-          </div>
-
-          {/* No match warning */}
-          {localMatches === 0 && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-[#f6d860] bg-[#fbf8ea] px-3.5 py-3 text-xs text-[#7a5a14]">
-              <span className="mt-0.5 text-sm">⚠️</span>
-              <div>
-                <p className="font-bold">No vehicles match these filters</p>
-                <p className="mt-0.5">Change a capacity or body type, or clear all to see the full fleet.</p>
+          {/* Scrollable body */}
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
+            {/* Vehicle class */}
+            <div>
+              <p className="mb-2 text-[13px] font-bold text-[#13292e]">Vehicle class</p>
+              <div className="flex gap-2">
+                {(["Executive", "First Class", "VIP"] as VehicleClass[]).map((cls) => (
+                  <Chip
+                    key={cls}
+                    active={local.classes.has(cls)}
+                    onClick={() => setLocal({ ...local, classes: selectOne(local.classes, cls) })}
+                  >
+                    {cls}
+                  </Chip>
+                ))}
               </div>
             </div>
-          )}
-        </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-between gap-3 border-t border-[#e8f0f2] px-5 py-4">
-          <button type="button" onClick={clear} className="text-sm font-semibold text-[#13292e] underline underline-offset-2">
-            Clear all
-          </button>
-          <button
-            type="button"
-            onClick={apply}
-            disabled={localMatches === 0}
-            className="flex-1 rounded-full bg-[#13292e] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#185b78] disabled:cursor-not-allowed disabled:bg-[#b9c7cb]"
-          >
-            {localMatches === 0 ? "No vehicles match these filters" : `Show ${localMatches} vehicle${localMatches !== 1 ? "s" : ""}`}
-          </button>
+            {/* Vehicle type */}
+            <div>
+              <p className="mb-2 text-[13px] font-bold text-[#13292e]">Vehicle type</p>
+              <div className="flex gap-2">
+                {(
+                  [
+                    ["Sedan", <Car key="c" className="h-3.5 w-3.5" />],
+                    ["SUV", <Zap key="z" className="h-3.5 w-3.5" />],
+                    ["Van", <Bus key="b" className="h-3.5 w-3.5" />],
+                    ["Supercar", <Gem key="g" className="h-3.5 w-3.5" />],
+                  ] as [VehicleType, React.ReactNode][]
+                ).map(([t, icon]) => (
+                  <Chip
+                    key={t}
+                    active={local.types.has(t)}
+                    onClick={() => setLocal({ ...local, types: selectOne(local.types, t) })}
+                  >
+                    {icon} {t}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+
+            {/* No match warning */}
+            {matches === 0 && (
+              <div className="flex items-start gap-2 rounded-xl border border-[#f6d860] bg-[#fffbea] px-3 py-2.5 text-xs text-[#7a5a14]">
+                <span>⚠️</span>
+                <div>
+                  <p className="font-bold">No vehicles match these filters</p>
+                  <p className="mt-0.5 text-[#9a7a34]">
+                    Change your vehicle class or type, or clear all to see the full fleet.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="h-px bg-[#edf2f4]" />
+
+          {/* Footer */}
+          <div className="flex items-center justify-between gap-3 px-5 py-4">
+            <button
+              type="button"
+              onClick={() => setLocal({ classes: new Set(), types: new Set() })}
+              className="shrink-0 text-sm font-semibold text-[#13292e] underline underline-offset-2"
+            >
+              Clear all
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onChange(local);
+                onClose();
+              }}
+              disabled={matches === 0}
+              className="flex-1 rounded-full bg-[#13292e] py-3 text-sm font-bold text-white transition hover:bg-[#185b78] disabled:cursor-not-allowed disabled:bg-[#b9c7cb]"
+            >
+              {matches === 0
+                ? "No vehicles match"
+                : `Show ${matches} vehicle${matches !== 1 ? "s" : ""}`}
+            </button>
+          </div>
         </div>
       </div>
     </>
   );
 }
 
-/* ─────────────────────────────────────────────
-   Car Card
-───────────────────────────────────────────── */
-function FleetCard({ car }: { car: CarType }) {
-  const { fmt } = useCurrency();
-  const quote = getCarBookingQuote(car, "Airport transfer");
-  const cls = getVehicleClass(car);
-  const clsBg =
-    cls === "VIP" ? "bg-[#fbf4e4] text-[#8a6316]"
-    : cls === "First Class" ? "bg-[#edf4f5] text-[#185b78]"
-    : "bg-[#f4f4f4] text-[#53666d]";
+/* ════════════════════════════════════════════
+   Vehicle row
+   Car Row — horizontal, like the screenshot
+════════════════════════════════════════════ */
+function CarRow({ car, featured }: { car: CarType; featured: boolean }) {
+  const type = getVehicleType(car);
+  const rates = car.rates;
+  const price = (amount?: number) => (amount ? `AED ${amount.toLocaleString()}` : "Ask rate");
 
   return (
-    <Link
-      to="/book"
-      search={{ car: car.slug }}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-[#e3ecf0] bg-white shadow-sm transition hover:-translate-y-1 hover:border-[#185b78]/40 hover:shadow-[0_12px_30px_rgba(24,91,120,.13)]"
-    >
-      {/* Image */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-[#edf4f5]">
-        <img
-          src={car.image}
-          alt={`${car.brand} ${car.name}`}
-          loading="lazy"
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-        />
-        <span className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${clsBg}`}>
-          {cls}
-        </span>
-        <span className="absolute right-2.5 top-2.5 rounded-full border border-white/30 bg-white/85 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#185b78] backdrop-blur-sm">
-          {car.category}
-        </span>
-      </div>
-
-      {/* Info */}
-      <div className="flex flex-1 flex-col p-3.5">
-        <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b88424]">{car.brand}</div>
-        <h3 className="mt-0.5 text-base font-bold leading-tight text-[#13292e]">{car.name}</h3>
-        <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#68777b]">{car.tagline}</p>
-
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#53666d]">
-          <span className="flex items-center gap-1 font-semibold text-[#13292e]">
-            <Users className="h-3 w-3 text-[#185b78]" /> {car.seats} seats
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#d7e2e8] bg-white p-[6px] shadow-[0_12px_30px_rgba(20,35,45,.08)] transition hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(20,35,45,.13)]">
+      <Link to="/fleet/$slug" params={{ slug: car.slug }} className="block">
+        <div className="relative h-36 overflow-hidden bg-[#f3f5f5] sm:h-[148px]">
+          <img
+            src={car.image.trim()}
+            alt={`${car.brand} ${car.name}`}
+            loading="lazy"
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+          />
+          <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-full border border-[#dce6eb] bg-white/95 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-[#28617a] shadow-sm">
+            {car.category}
           </span>
-          <span>{car.hp} HP</span>
-          {car.speed !== "—" && <span>0–100 in {car.speed}</span>}
+          {featured && (
+            <span className="absolute bottom-2 right-2 rounded-full bg-[#d7b66a] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-[#13292e]">
+              Featured
+            </span>
+          )}
         </div>
+      </Link>
 
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#f0f4f6] pt-3">
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#7b9099]">From</div>
-            <div className="text-sm font-extrabold text-[#185b78]">{fmt(quote.priceAed)}</div>
+      <div className="mt-3 grid grid-cols-3 gap-1.5 px-2">
+        {[
+          { label: "Hourly", amount: rates?.hourly },
+          { label: "Half day", amount: rates?.halfDay },
+          { label: "Full day", amount: rates?.fullDay },
+        ].map(({ label, amount }) => (
+          <div
+            key={label}
+            className="flex min-h-[62px] min-w-0 flex-col items-center justify-center rounded-2xl border border-[#d7e2e8] bg-[#fbfcfd] px-0.5 py-2 text-center"
+          >
+            <div className="w-full whitespace-nowrap text-[clamp(9px,2.6vw,12px)] font-bold leading-4 tracking-[-0.035em] text-[#27373d]">
+              {price(amount)}
+            </div>
+            <div className="mt-0.5 text-[10px] leading-3 text-[#788990] sm:text-[11px]">
+              {label}
+            </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#185b78] px-3 py-1.5 text-[11px] font-bold text-white transition group-hover:bg-[#2a91ad]">
-            Book <ChevronRight className="h-3 w-3" />
-          </span>
-        </div>
+        ))}
       </div>
-    </Link>
+
+      <div className="px-2 pt-3 text-center">
+        <h3 className="min-h-[48px] text-base font-bold leading-6 tracking-tight text-[#202d32] sm:text-[17px]">
+          {car.brand} {car.name}
+        </h3>
+        <p className="mt-0.5 text-xs text-[#788990]">
+          {car.seats} seats · {type}
+        </p>
+      </div>
+
+      <div className="mt-auto grid grid-cols-2 gap-2 px-2 pb-2 pt-4">
+        <a
+          href={waCarWithRates(car)}
+          target="_blank"
+          rel="noreferrer"
+          onClick={(event) => event.stopPropagation()}
+          className="inline-flex min-h-10 items-center justify-center gap-1 rounded-full bg-[#078744] px-2 text-xs font-bold text-white transition hover:bg-[#066f38]"
+        >
+          <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+        </a>
+        <Link
+          to="/fleet/$slug"
+          params={{ slug: car.slug }}
+          className="inline-flex min-h-10 items-center justify-center gap-1 rounded-full bg-[#f0f2f5] px-2 text-xs font-bold text-[#2467a8] transition hover:bg-[#e5eaf0]"
+        >
+          <Eye className="h-3.5 w-3.5" /> View More
+        </Link>
+      </div>
+    </article>
   );
 }
 
-/* ─────────────────────────────────────────────
-   Main Fleet page
-───────────────────────────────────────────── */
+/* ════════════════════════════════════════════
+   Main Fleet Page
+════════════════════════════════════════════ */
 function Fleet() {
   useReveal();
-  const [search,      setSearch]      = useState("");
-  const [filters,     setFilters]     = useState<Filters>(EMPTY_FILTERS);
-  const [modalOpen,   setModalOpen]   = useState(false);
+  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState<Filters>(EMPTY);
+  const [modalOpen, setModalOpen] = useState(false);
   const [activeClass, setActiveClass] = useState<"All" | VehicleClass>("All");
 
-  /* Quick-class pill also updates filters */
-  const handleClassPill = (cls: "All" | VehicleClass) => {
+  const handlePill = (cls: "All" | VehicleClass) => {
     setActiveClass(cls);
-    if (cls === "All") {
-      setFilters((f) => ({ ...f, classes: new Set() }));
-    } else {
-      setFilters((f) => ({ ...f, classes: new Set([cls]) }));
-    }
+    setFilters((f) => ({ ...f, classes: cls === "All" ? new Set() : new Set([cls]) }));
   };
 
-  const filterCount = countFilters(filters);
+  const filterCount = countF(filters);
 
-  /* Filtered & grouped cars */
-  const grouped = useMemo(() => {
-    const matched = cars.filter((c) => passesFilter(c, filters, search));
-    if (matched.length === 0) return [];
+  /* Build display list */
+  const { showAll, sections } = useMemo(() => {
+    const matched = cars.filter((c) => passes(c, filters, search));
+    const isAllView =
+      filters.classes.size === 0 && filterCount - filters.classes.size === 0 && !search;
 
-    // If a class filter is active, only show that class section
-    const sections: VehicleClass[] =
+    if (isAllView) {
+      // "All" tab: flat sorted list, featured first
+      return {
+        showAll: true,
+        sections: [] as { cls: VehicleClass; list: CarType[] }[],
+        flatList: sortCars(matched),
+      };
+    }
+
+    // Filtered view: group by section
+    const order: VehicleClass[] =
       filters.classes.size > 0
-        ? [...filters.classes].sort((a, b) => CLASS_ORDER.indexOf(a) - CLASS_ORDER.indexOf(b))
-        : CLASS_ORDER;
+        ? (["Executive", "First Class", "VIP"] as VehicleClass[]).filter((c) =>
+            filters.classes.has(c),
+          )
+        : ["Executive", "First Class", "VIP"];
 
-    return sections
-      .map((cls) => ({ cls, cars: matched.filter((c) => getVehicleClass(c) === cls) }))
-      .filter((g) => g.cars.length > 0);
-  }, [filters, search]);
+    return {
+      showAll: false,
+      sections: order
+        .map((cls) => ({ cls, list: sortCars(matched.filter((c) => getVehicleClass(c) === cls)) }))
+        .filter((s) => s.list.length > 0),
+      flatList: [] as CarType[],
+    };
+  }, [filters, search, filterCount]);
 
-  const totalMatches = grouped.reduce((s, g) => s + g.cars.length, 0);
+  // Extra extraction for flatList
+  const flatList = useMemo(() => {
+    if (!showAll) return [];
+    return sortCars(cars.filter((c) => passes(c, filters, search)));
+  }, [filters, search, showAll]);
+
+  const totalMatches = showAll ? flatList.length : sections.reduce((s, g) => s + g.list.length, 0);
+
+  const CLASS_DESC: Record<VehicleClass, string> = {
+    Executive: "Comfortable, professional chauffeur vehicles",
+    "First Class": "Premium luxury with elevated comfort",
+    VIP: "Ultra-exclusive supercars & flagship models",
+  };
 
   return (
     <section className="mx-auto max-w-7xl px-4 pb-24 pt-28 md:px-6 md:pt-36">
-      {/* Page heading */}
+      {/* Heading */}
       <div className="eyebrow animate-reveal">The Collection</div>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <h1 className="animate-reveal text-4xl md:text-6xl">Our Fleet</h1>
-        <p className="text-sm text-[#68777b]">{cars.length} premium vehicles · Dubai &amp; Abu Dhabi</p>
+        <p className="text-sm text-[#68777b]">{cars.length} vehicles · Dubai &amp; Abu Dhabi</p>
       </div>
 
-      {/* ── Filter bar ── */}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        {/* Filters button */}
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${
-            filterCount > 0
-              ? "border-[#1f8a5b] bg-[#f0fbf5] text-[#1f8a5b]"
-              : "border-[#d3e2e7] bg-white text-[#13292e] hover:border-[#185b78]"
-          }`}
-        >
-          <Settings2 className="h-4 w-4" />
-          Filters
-          {filterCount > 0 && (
-            <span className="grid h-4 w-4 place-items-center rounded-full bg-[#1f8a5b] text-[9px] font-bold text-white">
-              {filterCount}
-            </span>
-          )}
-        </button>
-
-        {/* Class quick pills */}
-        {(["All", "Executive", "First Class", "VIP"] as const).map((cls) => (
+      {/* ── Filter + search bar ── */}
+      <div className="mt-5 space-y-3">
+        {/* Row 1: Filters button + class pills */}
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            key={cls}
             type="button"
-            onClick={() => handleClassPill(cls)}
-            className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-              activeClass === cls
-                ? "border-[#13292e] bg-[#13292e] text-white"
+            onClick={() => setModalOpen(true)}
+            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition ${
+              filterCount > 0
+                ? "border-[#1f8a5b] bg-[#f0fbf5] text-[#1f8a5b]"
                 : "border-[#d3e2e7] bg-white text-[#13292e] hover:border-[#185b78]"
             }`}
           >
-            {cls}
+            <Settings2 className="h-4 w-4" />
+            Filters
+            {filterCount > 0 && (
+              <span className="grid h-4 w-4 place-items-center rounded-full bg-[#1f8a5b] text-[9px] font-bold text-white">
+                {filterCount}
+              </span>
+            )}
           </button>
-        ))}
 
-        {/* Clear filters */}
-        {filterCount > 0 && (
-          <button
-            type="button"
-            onClick={() => { setFilters(EMPTY_FILTERS); setActiveClass("All"); }}
-            className="ml-1 inline-flex items-center gap-1 rounded-full border border-red-200 px-3 py-2 text-xs font-bold text-red-500 hover:bg-red-50"
-          >
-            <X className="h-3 w-3" /> Clear
-          </button>
-        )}
+          {(["All", "Executive", "First Class", "VIP"] as const).map((cls) => (
+            <button
+              key={cls}
+              type="button"
+              onClick={() => handlePill(cls)}
+              className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                activeClass === cls
+                  ? "border-[#13292e] bg-[#13292e] text-white"
+                  : "border-[#d3e2e7] bg-white text-[#13292e] hover:border-[#185b78]"
+              }`}
+            >
+              {cls}
+            </button>
+          ))}
+
+          {filterCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setFilters(EMPTY);
+                setActiveClass("All");
+              }}
+              className="inline-flex items-center gap-1 rounded-full border border-red-200 px-3 py-2 text-xs font-bold text-red-500 hover:bg-red-50"
+            >
+              <X className="h-3 w-3" /> Clear
+            </button>
+          )}
+        </div>
+
+        {/* Row 2: Search */}
+        <div className="flex items-center gap-2.5 rounded-xl border border-[#d3e2e7] bg-white px-4 py-2.5 shadow-sm focus-within:border-[#185b78] focus-within:ring-2 focus-within:ring-[#185b78]/10">
+          <Search className="h-4 w-4 shrink-0 text-[#7b9099]" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search brand, model, category…"
+            className="w-full bg-transparent text-sm text-[#13292e] outline-none placeholder:text-[#9aabb0]"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              className="shrink-0 text-[#7b9099] hover:text-[#13292e]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* ── Search bar ── */}
-      <div className="mt-3 flex items-center gap-3 rounded-2xl border border-[#d3e2e7] bg-white px-4 py-2.5 shadow-sm focus-within:border-[#185b78] focus-within:ring-2 focus-within:ring-[#185b78]/10">
-        <Search className="h-4 w-4 shrink-0 text-[#7b9099]" />
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by brand, model, category or feature…"
-          className="w-full bg-transparent text-sm text-[#13292e] outline-none placeholder:text-[#9aabb0]"
-        />
-        {search && (
-          <button type="button" onClick={() => setSearch("")} className="shrink-0 text-[#7b9099] hover:text-[#13292e]">
-            <X className="h-4 w-4" />
-          </button>
-        )}
-      </div>
-
-      {/* ── Results summary ── */}
+      {/* Results count */}
       {(search || filterCount > 0) && (
-        <p className="mt-3 text-xs text-[#7b9099]">
-          {totalMatches === 0 ? "No vehicles match." : `${totalMatches} vehicle${totalMatches !== 1 ? "s" : ""} found`}
-          {search && <span> for "<strong className="text-[#13292e]">{search}</strong>"</span>}
+        <p className="mt-2 text-xs text-[#7b9099]">
+          {totalMatches === 0
+            ? "No vehicles match."
+            : `${totalMatches} vehicle${totalMatches !== 1 ? "s" : ""} found`}
+          {search && (
+            <>
+              {" "}
+              for "<strong className="text-[#13292e]">{search}</strong>"
+            </>
+          )}
         </p>
       )}
 
       {/* ── Empty state ── */}
       {totalMatches === 0 && (
-        <div className="mt-10 rounded-2xl border border-[#f6d860] bg-[#fbf8ea] p-8 text-center">
-          <p className="text-sm font-bold text-[#7a5a14]">No vehicles match your filters</p>
-          <p className="mt-1 text-xs text-[#7b9099]">Try adjusting your filters or clearing the search.</p>
+        <div className="mt-8 rounded-2xl border border-[#f6d860] bg-[#fbf8ea] p-8 text-center">
+          <p className="font-bold text-[#7a5a14]">No vehicles match your filters</p>
+          <p className="mt-1 text-xs text-[#7b9099]">
+            Try adjusting filters or clearing the search.
+          </p>
           <button
             type="button"
-            onClick={() => { setFilters(EMPTY_FILTERS); setSearch(""); setActiveClass("All"); }}
+            onClick={() => {
+              setFilters(EMPTY);
+              setSearch("");
+              setActiveClass("All");
+            }}
             className="mt-4 rounded-full bg-[#13292e] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#185b78]"
           >
             Clear all filters
@@ -502,42 +559,47 @@ function Fleet() {
         </div>
       )}
 
-      {/* ── Sectioned grid ── */}
-      {grouped.map(({ cls, cars: sectionCars }) => (
-        <div key={cls} className="mt-10">
-          {/* Section header */}
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${
-                    cls === "VIP" ? "bg-[#fbf4e4] text-[#8a6316]"
-                    : cls === "First Class" ? "bg-[#edf4f5] text-[#185b78]"
-                    : "bg-[#f4f4f4] text-[#53666d]"
-                  }`}
-                >
-                  {cls === "VIP" ? "👑" : cls === "First Class" ? "⭐" : "✦"}
-                </span>
-                <h2 className="text-xl font-bold text-[#13292e] md:text-2xl">{cls}</h2>
-                <span className="rounded-full border border-[#e3ecf0] bg-white px-2.5 py-0.5 text-xs font-bold text-[#53666d]">
-                  {sectionCars.length}
-                </span>
+      {/* ── ALL view: flat sorted list, featured on top ── */}
+      {showAll && flatList.length > 0 && (
+        <div className="mt-6 grid grid-cols-1 items-stretch gap-4 min-[520px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {flatList.map((car) => (
+            <CarRow key={car.slug} car={car} featured={FEATURED_SLUGS.includes(car.slug)} />
+          ))}
+        </div>
+      )}
+
+      {/* ── Filtered view: sectioned ── */}
+      {!showAll &&
+        sections.map(({ cls, list }) => (
+          <div key={cls} className="mt-5 scroll-mt-24">
+            {/* Section header */}
+            <div className="mb-3 flex items-center gap-2.5">
+              <span
+                className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs ${
+                  cls === "VIP"
+                    ? "bg-[#fbf4e4] text-[#8a6316]"
+                    : cls === "First Class"
+                      ? "bg-[#edf4f5] text-[#185b78]"
+                      : "bg-[#f4f4f4] text-[#53666d]"
+                }`}
+              >
+                {cls === "VIP" ? "👑" : cls === "First Class" ? "⭐" : "✦"}
+              </span>
+              <div>
+                <h2 className="text-lg font-bold text-[#13292e]">{cls}</h2>
+                <p className="text-xs text-[#7b9099]">
+                  {CLASS_DESC[cls]} · {list.length} vehicle{list.length !== 1 ? "s" : ""}
+                </p>
               </div>
-              <p className="mt-0.5 pl-9 text-xs text-[#7b9099]">{CLASS_DESC[cls]}</p>
+            </div>
+            <div className="mb-5 h-px bg-gradient-to-r from-[#e3ecf0] via-[#d7b66a]/30 to-transparent" />
+            <div className="grid grid-cols-1 items-stretch gap-4 min-[520px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              {list.map((car) => (
+                <CarRow key={car.slug} car={car} featured={FEATURED_SLUGS.includes(car.slug)} />
+              ))}
             </div>
           </div>
-
-          {/* Divider */}
-          <div className="mb-5 h-px bg-gradient-to-r from-[#e3ecf0] via-[#d7b66a]/30 to-transparent" />
-
-          {/* Cards grid */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {sectionCars.map((car) => (
-              <FleetCard key={car.slug} car={car} />
-            ))}
-          </div>
-        </div>
-      ))}
+        ))}
 
       {/* Filter Modal */}
       {modalOpen && (
@@ -545,12 +607,9 @@ function Fleet() {
           filters={filters}
           onChange={(f) => {
             setFilters(f);
-            // Sync class pill
-            if (f.classes.size === 1) setActiveClass([...f.classes][0]!);
-            else setActiveClass("All");
+            setActiveClass(f.classes.size === 1 ? [...f.classes][0]! : "All");
           }}
           onClose={() => setModalOpen(false)}
-          totalMatches={totalMatches}
         />
       )}
     </section>
