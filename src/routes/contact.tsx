@@ -107,16 +107,21 @@ function Contact() {
               <textarea required name="message" value={formData.message} onChange={handleChange} rows={4} className="mt-2 w-full resize-y rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground outline-none focus:border-gold" />
             </label>
           </div>
-          <button type="submit" className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#1f8a5b] px-6 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-white">
-            <MessageCircle className="h-4 w-4" /> Send feedback on WhatsApp
-          </button>
           <a
             href="https://g.page/r/CdXNpDu0w1r3EAI/review"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#185b78]/25 bg-white px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#185b78] transition hover:border-[#185b78] hover:bg-[#edf4f5]"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#185b78] px-6 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#2a91ad]"
           >
-            <Star className="h-4 w-4 fill-[#b88424] text-[#b88424]" /> Leave a review on Google
+            <Star className="h-4 w-4 fill-[#d7b66a] text-[#d7b66a]" /> Leave a review on Google
+          </a>
+          <a
+            href="https://www.trustpilot.com/evaluate/limoviatourism.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#00b67a] px-6 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#009e69]"
+          >
+            <Star className="h-4 w-4 fill-white text-white" /> Review us on Trustpilot
           </a>
         </form>
 
