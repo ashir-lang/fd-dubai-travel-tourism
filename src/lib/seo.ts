@@ -30,7 +30,16 @@ export function getOrganizationSchema() {
       addressLocality: "Dubai",
       addressCountry: "AE",
     },
-    areaServed: ["Dubai", "Abu Dhabi", "United Arab Emirates"],
+    areaServed: [
+      "Dubai",
+      "Abu Dhabi",
+      "Sharjah",
+      "Ajman",
+      "Ras Al Khaimah",
+      "Fujairah",
+      "Al Ain",
+      "United Arab Emirates",
+    ],
     contactPoint: {
       "@type": "ContactPoint",
       telephone: "+971545243668",
@@ -41,6 +50,8 @@ export function getOrganizationSchema() {
     sameAs: [
       "https://www.instagram.com/limovia_tourism/",
       "https://www.facebook.com/profile.php?id=61594229963160",
+      "https://g.page/r/CdXNpDu0w1r3EAI/review",
+      "https://www.trustpilot.com/evaluate/limoviatourism.com",
     ],
   };
 }
@@ -116,6 +127,14 @@ export function getHomeFaqSchema() {
           text: "Yes. We provide direct door-to-door Dubai to Abu Dhabi private chauffeur transfers for business trips, airport runs, and full-day tours.",
         },
       },
+      {
+        "@type": "Question",
+        name: "Do you offer hourly chauffeur hire and city-to-city transfers in Dubai?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. Book hourly chauffeur service starting from 2 hours, half day, or full day, or request a city-to-city transfer anywhere in the UAE with transparent pricing.",
+        },
+      },
     ],
   };
 }
@@ -154,9 +173,11 @@ export function buildPageMeta({
           : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
       },
       { name: "googlebot", content: noIndex ? "noindex, nofollow" : "index, follow" },
+      { name: "author", content: SITE_NAME },
       { name: "geo.region", content: "AE-DU" },
       { name: "geo.placename", content: "Dubai" },
       { property: "og:type", content: "website" },
+      { property: "og:locale", content: "en_AE" },
       { property: "og:site_name", content: SITE_NAME },
       { property: "og:title", content: resolvedTitle },
       { property: "og:description", content: description },
