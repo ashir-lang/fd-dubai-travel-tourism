@@ -241,7 +241,7 @@ export const cars: Car[] = [
     name: "S-Class",
     category: "VIP Chauffeur",
     rates: { hourly: 250, halfDay: 1200, fullDay: 2000 },
-    image: sclass,
+    image: "/s-class.webp",
     seats: 4,
     hp: 496,
     speed: "4.4s",

@@ -91,8 +91,9 @@ function BookPage() {
   const { fmt, currency } = useCurrency();
   const preselected = cars.find((c) => c.slug === search.car);
 
-  // If car already chosen from fleet page, go straight to step 3 (review)
-  const [step, setStep] = useState<1 | 2 | 3>(preselected ? 3 : 1);
+  // Always start on Step 1 so user enters trip details; skip Step 2 if car is preselected
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [hourlyDuration, setHourlyDuration] = useState<string>("2"); // "2".."12", "half-day", "full-day"
   const [carSlug, setCarSlug] = useState<string | undefined>(
     preselected?.slug ?? featured[0]?.slug,
   );
@@ -166,22 +167,66 @@ function BookPage() {
   }, [pickupPlace, dropoffPlace]);
 
   const selectedCar = useMemo(() => cars.find((c) => c.slug === carSlug), [carSlug]);
+  const isHourly = form.service === "Hourly chauffeur";
+  const getHourlyRate = (car: Car): number | null => {
+    if (!car.rates) return null;
+    if (hourlyDuration === "full-day") return car.rates.fullDay ?? null;
+    if (hourlyDuration === "half-day") return car.rates.halfDay ?? null;
+    const hrs = Number(hourlyDuration);
+    return Number.isFinite(hrs) && hrs >= 2 && car.rates.hourly ? car.rates.hourly * hrs : null;
+  };
+
   const visibleCars = useMemo(() => {
     const base = showAll ? [...featured, ...otherCars] : featured;
-    if (vehicleFilter === "All") return base;
-    return base.filter((c) => {
-      const cat = c.category.toLowerCase();
-      if (vehicleFilter === "SUV") return cat.includes("suv");
-      if (vehicleFilter === "Van")
-        return cat.includes("van") || cat.includes("mpv") || cat.includes("coach");
-      return (
-        !cat.includes("suv") &&
-        !cat.includes("van") &&
-        !cat.includes("mpv") &&
-        !cat.includes("coach")
-      );
+    const filtered =
+      vehicleFilter === "All"
+        ? base
+        : base.filter((c) => {
+            const cat = c.category.toLowerCase();
+            if (vehicleFilter === "SUV") return cat.includes("suv");
+            if (vehicleFilter === "Van")
+              return cat.includes("van") || cat.includes("mpv") || cat.includes("coach");
+            return (
+              !cat.includes("suv") &&
+              !cat.includes("van") &&
+              !cat.includes("mpv") &&
+              !cat.includes("coach")
+            );
+          });
+
+    const TOP_ORDER =
+      isHourly && (hourlyDuration === "full-day" || hourlyDuration === "half-day")
+        ? [
+            "mercedes-v-class",
+            "mercedes-sprinter",
+            "mercedes-s-class",
+            "cadillac-escalade",
+            "gmc-yukon-xl",
+            "bmw-7-series",
+          ]
+        : [
+            "mercedes-v-class",
+            "mercedes-s-class",
+            "cadillac-escalade",
+            "gmc-yukon-xl",
+            "bmw-7-series",
+          ];
+
+    return [...filtered].sort((a, b) => {
+      const topA = TOP_ORDER.indexOf(a.slug);
+      const topB = TOP_ORDER.indexOf(b.slug);
+      if (topA !== -1 || topB !== -1) {
+        if (topA !== -1 && topB !== -1) return topA - topB;
+        return topA !== -1 ? -1 : 1;
+      }
+      const rateA = isHourly ? getHourlyRate(a) : a.rates?.hourly ?? a.rates?.halfDay ?? a.rates?.fullDay ?? null;
+      const rateB = isHourly ? getHourlyRate(b) : b.rates?.hourly ?? b.rates?.halfDay ?? b.rates?.fullDay ?? null;
+      if (rateA !== null && rateB !== null) return rateA - rateB;
+      if (rateA !== null) return -1;
+      if (rateB !== null) return 1;
+      return 0;
     });
-  }, [showAll, vehicleFilter]);
+  }, [showAll, vehicleFilter, isHourly, hourlyDuration]);
   const selectedQuote = useMemo(
     () => (selectedCar ? getCarBookingQuote(selectedCar, form.service) : null),
     [selectedCar, form.service],
@@ -218,8 +263,29 @@ function BookPage() {
     });
   };
 
+  const hourlyPriceAed = useMemo(() => {
+    if (!selectedCar?.rates || !isHourly) return null;
+    if (hourlyDuration === "full-day") return selectedCar.rates.fullDay ?? null;
+    if (hourlyDuration === "half-day") return selectedCar.rates.halfDay ?? null;
+    const hrs = Number(hourlyDuration);
+    if (Number.isFinite(hrs) && hrs >= 2 && selectedCar.rates.hourly) {
+      return selectedCar.rates.hourly * hrs;
+    }
+    return null;
+  }, [selectedCar, isHourly, hourlyDuration]);
+  const hourlyDurationLabel =
+    hourlyDuration === "full-day"
+      ? "Full Day"
+      : hourlyDuration === "half-day"
+        ? "Half Day"
+        : `${hourlyDuration} hours`;
+
   const validate = (): Trip | null => {
-    const result = tripSchema.safeParse(form);
+    const candidate =
+      isHourly && !form.dropoff.trim()
+        ? { ...form, dropoff: `As directed (${hourlyDurationLabel})` }
+        : form;
+    const result = tripSchema.safeParse(candidate);
     if (result.success) {
       setErrors({});
       return result.data;
@@ -249,7 +315,11 @@ function BookPage() {
         return;
       }
     }
-    setStep(2);
+    if (preselected) {
+      setStep(3);
+    } else {
+      setStep(2);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -529,26 +599,50 @@ function BookPage() {
               </div>
               <fieldset className="mt-3">
                 <legend className="sr-only">Service</legend>
-                <div className="flex flex-wrap gap-2">
-                  {SERVICES.map((s) => (
+                <div className="grid grid-cols-2 gap-2.5">
+                  {([
+                    { value: "Hourly chauffeur", label: "Hourly" },
+                    { value: "City to City", label: "City to City Transfer" },
+                  ] as const).map((opt) => (
                     <button
-                      key={s}
+                      key={opt.value}
                       type="button"
-                      aria-pressed={form.service === s}
-                      onClick={() => set("service", s)}
-                      className={`rounded-full border px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
-                        form.service === s
+                      aria-pressed={form.service === opt.value}
+                      onClick={() => set("service", opt.value)}
+                      className={`rounded-xl border px-4 py-3 text-xs font-bold transition sm:text-sm ${
+                        form.service === opt.value
                           ? "border-[#185b78] bg-[#185b78] text-white shadow-xs"
                           : "border-[#cfe0e6] bg-white text-[#13292e] hover:border-[#185b78]"
                       }`}
                     >
-                      {s}
+                      {opt.label}
                     </button>
                   ))}
                 </div>
               </fieldset>
 
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
+              {isHourly && (
+                <div className="mt-4">
+                  <label className="text-xs font-bold uppercase tracking-[0.16em] text-[#53666d]">
+                    Duration (min 2 hours, Half Day or Full Day)
+                  </label>
+                  <select
+                    value={hourlyDuration}
+                    onChange={(e) => setHourlyDuration(e.target.value)}
+                    className={`${inputClass} mt-2 !pl-4`}
+                  >
+                    {Array.from({ length: 11 }, (_, i) => i + 2).map((hrs) => (
+                      <option key={hrs} value={String(hrs)}>
+                        {hrs} hours
+                      </option>
+                    ))}
+                    <option value="half-day">Half Day</option>
+                    <option value="full-day">Full Day</option>
+                  </select>
+                </div>
+              )}
+
+              <div className={`mt-5 grid gap-4 ${isHourly ? "md:grid-cols-1" : "md:grid-cols-2"}`}>
                 <div>
                   <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#53666d]">
                     Pickup location <span className="text-[#c0392b]">*</span>
@@ -557,7 +651,7 @@ function BookPage() {
                     <LocationPicker
                       name="pickup"
                       value={form.pickup}
-                      placeholder="Search airport, hotel or district"
+                      placeholder="Type or search any pickup location"
                       error={errors.pickup}
                       icon={<MapPin className="h-4 w-4" />}
                       onChangeText={(text) => {
@@ -576,33 +670,35 @@ function BookPage() {
                     </span>
                   )}
                 </div>
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#53666d]">
-                    Drop-off location <span className="text-[#c0392b]">*</span>
-                  </span>
-                  <div className="mt-2">
-                    <LocationPicker
-                      name="dropoff"
-                      value={form.dropoff}
-                      placeholder="Search destination in the UAE"
-                      error={errors.dropoff}
-                      icon={<Navigation className="h-4 w-4" />}
-                      onChangeText={(text) => {
-                        set("dropoff", text);
-                        setDropoffPlace(null);
-                      }}
-                      onSelectPlace={(place) => {
-                        set("dropoff", place.label);
-                        setDropoffPlace(place);
-                      }}
-                    />
-                  </div>
-                  {errors.dropoff && (
-                    <span role="alert" className="mt-1.5 block text-xs font-medium text-[#c0392b]">
-                      {errors.dropoff}
+                {!isHourly && (
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#53666d]">
+                      Drop-off location <span className="text-[#c0392b]">*</span>
                     </span>
-                  )}
-                </div>
+                    <div className="mt-2">
+                      <LocationPicker
+                        name="dropoff"
+                        value={form.dropoff}
+                        placeholder="Type or search any drop-off location"
+                        error={errors.dropoff}
+                        icon={<Navigation className="h-4 w-4" />}
+                        onChangeText={(text) => {
+                          set("dropoff", text);
+                          setDropoffPlace(null);
+                        }}
+                        onSelectPlace={(place) => {
+                          set("dropoff", place.label);
+                          setDropoffPlace(place);
+                        }}
+                      />
+                    </div>
+                    {errors.dropoff && (
+                      <span role="alert" className="mt-1.5 block text-xs font-medium text-[#c0392b]">
+                        {errors.dropoff}
+                      </span>
+                    )}
+                  </div>
+                )}
                 <Field label="Date" error={errors.date} icon={<CalendarDays className="h-4 w-4" />}>
                   <input
                     name="date"
@@ -757,7 +853,7 @@ function BookPage() {
               type="submit"
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#173f50] px-6 py-4 text-sm font-bold text-white shadow-[0_10px_24px_rgba(19,41,46,.18)] transition hover:bg-[#185b78] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#185b78]"
             >
-              Next: Choose your car <ArrowRight className="h-4 w-4" />
+              {preselected ? "Review & Book" : "Next: Choose your car"} <ArrowRight className="h-4 w-4" />
             </button>
           </form>
         ) : step === 2 ? (
@@ -958,22 +1054,46 @@ function BookPage() {
 
                       {/* Right / Bottom: Price / Select Column */}
                       <div className="flex flex-row items-center justify-between border-t border-[#edf2f4] bg-[#fafcfd] px-4 py-3 sm:flex-col sm:justify-center sm:border-l sm:border-t-0 sm:text-center">
-                        {dp && routeInfo ? (
-                          <div>
-                            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#b88424]">
-                              {form.service}
-                            </div>
-                            <div className="mt-0.5 text-xl font-extrabold text-[#185b78]">
-                              {fmt(dp.totalAed)}
-                            </div>
-                            <div className="text-[11px] font-medium text-[#53666d]">
-                              All fees included
-                            </div>
-                          </div>
+                        {isHourly ? (
+                          (() => {
+                            const rate =
+                              hourlyDuration === "full-day"
+                                ? car.rates?.fullDay ?? null
+                                : hourlyDuration === "half-day"
+                                  ? car.rates?.halfDay ?? null
+                                  : car.rates?.hourly
+                                    ? car.rates.hourly * Number(hourlyDuration)
+                                    : null;
+                            return rate !== null ? (
+                              <div>
+                                <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#b88424]">
+                                  {hourlyDurationLabel}
+                                </div>
+                                <div className="mt-0.5 text-xl font-extrabold text-[#185b78]">
+                                  {fmt(rate)}
+                                </div>
+                                <div className="text-[11px] font-medium text-[#53666d]">
+                                  All fees included
+                                </div>
+                              </div>
+                            ) : (
+                              <div>
+                                <div className="text-xs font-bold text-[#185b78]">
+                                  Contact us for rates
+                                </div>
+                                <div className="text-[11px] text-[#7b8d93]">Chauffeur included</div>
+                              </div>
+                            );
+                          })()
                         ) : (
                           <div>
-                            <div className="text-xs font-bold text-[#185b78]">Quote on review</div>
-                            <div className="text-[11px] text-[#7b8d93]">Chauffeur included</div>
+                            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#b88424]">
+                              City to City
+                            </div>
+                            <div className="mt-0.5 text-xs font-bold text-[#185b78]">
+                              Price confirmed by team
+                            </div>
+                            <div className="text-[11px] text-[#7b8d93]">Admin will contact you</div>
                           </div>
                         )}
                         <button
@@ -1097,8 +1217,12 @@ function BookPage() {
                     {selectedDistancePrice ? "Includes all fees" : "Confirmed by concierge"}
                   </div>
                 </div>
-                <div className="text-xl font-extrabold text-[#185b78]">
-                  {selectedDistancePrice ? fmt(selectedDistancePrice.totalAed) : "—"}
+                <div className="text-right text-xl font-extrabold text-[#185b78]">
+                  {isHourly
+                    ? hourlyPriceAed !== null
+                      ? fmt(hourlyPriceAed)
+                      : <span className="text-sm font-bold">Contact us for rates</span>
+                    : <span className="text-sm font-bold">Confirmed by team</span>}
                 </div>
               </div>
 
@@ -1129,30 +1253,9 @@ function BookPage() {
                   Confirm all booking details
                 </h2>
               </div>
-              {selectedDistancePrice && routeInfo ? (
-                <div className="text-right">
-                  <div className="text-xs font-medium text-[#68777b]">
-                    {routeInfo.distanceKm} km · ~{routeInfo.durationMin} min ·{" "}
-                    {routeInfo.source === "google"
-                      ? "Google route"
-                      : routeInfo.source === "osrm"
-                        ? "Road route"
-                        : "Estimated"}
-                  </div>
-                  <div className="text-2xl font-extrabold text-[#185b78]">
-                    {fmt(selectedDistancePrice.totalAed)}
-                  </div>
-                  {currency.code !== "AED" && (
-                    <div className="text-[11px] text-[#7b8d93]">
-                      ≈ AED {selectedDistancePrice.totalAed}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dff3e7] px-3.5 py-1.5 text-xs font-bold text-[#1f8a5b]">
-                  <ShieldCheck className="h-4 w-4" /> Free 24h cancellation
-                </span>
-              )}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dff3e7] px-3.5 py-1.5 text-xs font-bold text-[#1f8a5b]">
+                <ShieldCheck className="h-4 w-4" /> Free 24h cancellation
+              </span>
             </div>
 
             {selectedCar && (
@@ -1214,6 +1317,34 @@ function BookPage() {
                   <Row label="Phone" value={form.phone} />
                   {form.notes && <Row label="Notes" value={form.notes} />}
                 </dl>
+              </div>
+            </div>
+
+            {/* Payment & Rate Summary */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#185b78]/20 bg-[#edf4f5] px-5 py-4">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#185b78]">
+                  Payment
+                </div>
+                <div className="text-sm font-semibold text-[#13292e]">
+                  {isHourly ? `${hourlyDurationLabel} rate` : "City to City Transfer"}
+                </div>
+                {!isHourly && (
+                  <p className="mt-0.5 text-xs text-[#53666d]">
+                    Our team will contact you shortly with the exact price based on your pickup &amp; drop-off locations.
+                  </p>
+                )}
+              </div>
+              <div className="text-right">
+                {isHourly ? (
+                  hourlyPriceAed !== null ? (
+                    <div className="text-2xl font-extrabold text-[#185b78]">{fmt(hourlyPriceAed)}</div>
+                  ) : (
+                    <div className="text-base font-bold text-[#185b78]">Contact us for rates</div>
+                  )
+                ) : (
+                  <div className="text-sm font-bold text-[#185b78]">Price confirmed by team</div>
+                )}
               </div>
             </div>
 
