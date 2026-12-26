@@ -94,18 +94,9 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-2 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
           <LanguageSwitcher />
           <CurrencySelector />
-          <a
-            href={wa()}
-            target="_blank"
-            rel="noreferrer"
-            className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#d7b66a]/25 bg-[#343730] px-4 text-xs font-semibold text-white transition-colors hover:border-[#d7b66a]/70"
-          >
-            <Languages className="h-4 w-4 shrink-0 text-[#d7b66a]" />
-            <span>Live Chat</span>
-          </a>
           <SearchButton />
           <Link
             to="/book"
