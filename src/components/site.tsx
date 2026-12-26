@@ -94,22 +94,22 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
           <LanguageSwitcher />
           <CurrencySelector />
           <a
             href={wa()}
             target="_blank"
             rel="noreferrer"
-            className="flex h-10 items-center gap-2 rounded-full border border-[#d7b66a]/25 bg-[#343730] px-4 text-xs text-white transition-colors hover:border-[#d7b66a]/70"
+            className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#d7b66a]/25 bg-[#343730] px-4 text-xs font-semibold text-white transition-colors hover:border-[#d7b66a]/70"
           >
-            <Languages className="h-4 w-4 text-[#d7b66a]" />
+            <Languages className="h-4 w-4 shrink-0 text-[#d7b66a]" />
             <span>Live Chat</span>
           </a>
           <SearchButton />
           <Link
             to="/book"
-            className="rounded-full bg-gold-gradient px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-primary-foreground shadow-gold"
+            className="flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-gold-gradient px-5 text-xs font-bold uppercase tracking-[0.16em] text-primary-foreground shadow-gold transition hover:opacity-95"
           >
             Book VIP
           </Link>
