@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { Search, X, Car as CarIcon, Ticket, Palmtree } from "lucide-react";
 import { cars, tickets, experiences, waTicket, waExperience } from "@/lib/cars";
 
@@ -154,16 +155,19 @@ export function SearchButton() {
       >
         <Search className="h-4 w-4" />
       </button>
-      {open && (
-        <div
-          className="fixed inset-0 z-[60] bg-foreground/40 px-4 pt-24 backdrop-blur-sm"
-          onClick={() => setOpen(false)}
-        >
-          <div className="animate-fade-in mx-auto max-w-2xl" onClick={(e) => e.stopPropagation()}>
-            <SearchBox autoFocus onPick={() => setOpen(false)} />
-          </div>
-        </div>
-      )}
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[120] bg-foreground/45 px-4 pt-24 backdrop-blur-sm"
+            onClick={() => setOpen(false)}
+          >
+            <div className="animate-fade-in mx-auto max-w-2xl" onClick={(e) => e.stopPropagation()}>
+              <SearchBox autoFocus onPick={() => setOpen(false)} />
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
