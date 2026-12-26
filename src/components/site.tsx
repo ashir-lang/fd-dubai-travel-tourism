@@ -48,6 +48,7 @@ const nav = [
 ] as const;
 
 export function SiteHeader() {
+  const { t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const f = () => setScrolled(window.scrollY > 40);
