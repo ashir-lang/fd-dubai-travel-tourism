@@ -378,13 +378,15 @@ function BookPage() {
 
     const url = bookingWhatsAppUrl(
       buildBookingMessage(
-        trip,
+        isHourly
+          ? { ...trip, service: "Hourly chauffeur", dropoff: `As directed (${hourlyDurationLabel})` }
+          : trip,
         selectedCar,
         lang.toUpperCase(),
-        selectedDistancePrice
+        isHourly && hourlyPriceAed !== null
           ? {
-              aed: selectedDistancePrice.totalAed,
-              formatted: fmt(selectedDistancePrice.totalAed),
+              aed: hourlyPriceAed,
+              formatted: fmt(hourlyPriceAed),
               currencyCode: currency.code,
             }
           : undefined,
