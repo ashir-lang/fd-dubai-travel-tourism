@@ -53,6 +53,32 @@ export function getOrganizationSchema() {
       "https://g.page/r/CdXNpDu0w1r3EAI/review",
       "https://www.trustpilot.com/evaluate/limoviatourism.com",
     ],
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Luxury Chauffeur & Transfer Services",
+      itemListElement: [
+        { "@type": "Offer", itemOffered: { "@type": "Service", name: "Hourly Chauffeur Hire Dubai (Min. 2 Hours, Half Day, Full Day)" } },
+        { "@type": "Offer", itemOffered: { "@type": "Service", name: "City-to-City Transfers Across UAE" } },
+        { "@type": "Offer", itemOffered: { "@type": "Service", name: "24/7 Dubai (DXB) & Abu Dhabi (AUH) Airport Transfers" } },
+        { "@type": "Offer", itemOffered: { "@type": "Service", name: "VIP Executive & Luxury Group Van Transfers" } },
+      ],
+    },
+    potentialAction: {
+      "@type": "ReserveAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${SITE_URL}/book`,
+        inLanguage: "en-AE",
+        actionPlatform: [
+          "http://schema.org/DesktopWebPlatform",
+          "http://schema.org/MobileWebPlatform",
+        ],
+      },
+      result: {
+        "@type": "Reservation",
+        name: "Chauffeur Booking",
+      },
+    },
   };
 }
 
