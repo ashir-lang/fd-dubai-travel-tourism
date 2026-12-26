@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { CalendarCheck, MessageCircle, Phone, SearchCheck } from "lucide-react";
+import { CalendarCheck, MessageCircle, Phone, SearchCheck, Star } from "lucide-react";
 import { PHONE, TEL, wa, cars } from "@/lib/cars";
 import { SocialIcons } from "@/components/site";
 import { buildPageMeta } from "@/lib/seo";
@@ -110,6 +110,14 @@ function Contact() {
           <button type="submit" className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#1f8a5b] px-6 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-white">
             <MessageCircle className="h-4 w-4" /> Send feedback on WhatsApp
           </button>
+          <a
+            href="https://g.page/r/CdXNpDu0w1r3EAI/review"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#185b78]/25 bg-white px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#185b78] transition hover:border-[#185b78] hover:bg-[#edf4f5]"
+          >
+            <Star className="h-4 w-4 fill-[#b88424] text-[#b88424]" /> Leave a review on Google
+          </a>
         </form>
 
         <div className="mt-8 grid grid-cols-2 gap-3 md:gap-6">

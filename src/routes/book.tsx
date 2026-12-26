@@ -706,8 +706,15 @@ function BookPage() {
                     name="date"
                     type="date"
                     required
+                    min={today || undefined}
                     value={form.date}
-                    onChange={(e) => set("date", e.target.value)}
+                    onChange={(e) => {
+                      const nextDate = e.target.value;
+                      set("date", nextDate);
+                      if (nextDate === today && form.time && currentTime && form.time < currentTime) {
+                        set("time", "");
+                      }
+                    }}
                     className={inputClass}
                   />
                 </Field>
@@ -716,8 +723,19 @@ function BookPage() {
                     name="time"
                     type="time"
                     required
+                    min={form.date === today ? currentTime : undefined}
                     value={form.time}
-                    onChange={(e) => set("time", e.target.value)}
+                    onChange={(e) => {
+                      const nextTime = e.target.value;
+                      if (form.date === today && currentTime && nextTime && nextTime < currentTime) {
+                        setErrors((prev) => ({
+                          ...prev,
+                          time: "Choose a future time for today",
+                        }));
+                        return;
+                      }
+                      set("time", nextTime);
+                    }}
                     className={inputClass}
                   />
                 </Field>
