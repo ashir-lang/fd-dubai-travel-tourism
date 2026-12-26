@@ -86,10 +86,10 @@ export function SiteHeader() {
               key={n.to}
               to={n.to}
               activeOptions={{ exact: n.to === "/" }}
-              className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#5c5a54] transition-colors hover:text-[#141413]"
+              className="whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.18em] text-[#5c5a54] transition-colors hover:text-[#141413]"
               activeProps={{ className: "!text-[#141413]" }}
             >
-              {n.to === "/" ? "home" : n.to.slice(1)}
+              {t(n.to === "/" ? "home" : n.to.slice(1))}
             </Link>
           ))}
         </nav>

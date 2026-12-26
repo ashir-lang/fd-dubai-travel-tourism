@@ -4,17 +4,17 @@ export function LanguageSwitcher() {
   const { lang, setLang } = useLanguage();
 
   return (
-    <div className="flex items-center rounded-full border border-[#185b78]/20 bg-white px-2 py-1 text-[11px] font-bold shadow-sm">
-      <span className="mr-1 text-[#185b78]" aria-hidden="true">🌐</span>
+    <div className="flex h-10 shrink-0 items-center rounded-full border border-[#185b78]/20 bg-white px-3 text-xs font-bold shadow-sm transition hover:border-[#185b78]/50">
+      <span className="mr-1.5 text-[#185b78]" aria-hidden="true">🌐</span>
       <select
         aria-label="Select language"
         value={lang}
         onChange={(event) => setLang(event.target.value as LangCode)}
-        className="max-w-[78px] cursor-pointer bg-transparent text-[#17262b] outline-none"
+        className="cursor-pointer bg-transparent text-[#17262b] outline-none"
       >
         {LANGUAGES.map((item) => (
           <option key={item.code} value={item.code}>
-            {item.label}
+            {item.label} · {item.native}
           </option>
         ))}
       </select>
