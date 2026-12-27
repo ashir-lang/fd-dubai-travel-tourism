@@ -90,7 +90,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     });
 
     return {
-      ...pageMeta,
+      // Canonical, hreflang and JSON-LD belong to each page, not the shared root,
+      // otherwise inner pages also point at the homepage.
       meta: [
         ...pageMeta.meta,
         { charSet: "utf-8" },
@@ -104,7 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         },
       ],
       links: [
-        ...pageMeta.links,
+        ...pageMeta.links.filter((l) => l.rel !== "canonical" && l.rel !== "alternate"),
         { rel: "preconnect", href: "https://fonts.googleapis.com" },
         { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
         {

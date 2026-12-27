@@ -11,9 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AirportTransferDubaiRouteImport } from './routes/airport-transfer-dubai'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DubaiToAbuDhabiChauffeurRouteImport } from './routes/dubai-to-abu-dhabi-chauffeur'
 import { Route as ExperiencesRouteImport } from './routes/experiences'
+import { Route as HourlyChauffeurDubaiRouteImport } from './routes/hourly-chauffeur-dubai'
 import { Route as QuoteRouteImport } from './routes/quote'
 import { Route as TicketsRouteImport } from './routes/tickets'
 import { Route as TrackRouteImport } from './routes/track'
@@ -31,6 +34,11 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AirportTransferDubaiRoute = AirportTransferDubaiRouteImport.update({
+  id: '/airport-transfer-dubai',
+  path: '/airport-transfer-dubai',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BookRoute = BookRouteImport.update({
   id: '/book',
   path: '/book',
@@ -41,9 +49,20 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DubaiToAbuDhabiChauffeurRoute =
+  DubaiToAbuDhabiChauffeurRouteImport.update({
+    id: '/dubai-to-abu-dhabi-chauffeur',
+    path: '/dubai-to-abu-dhabi-chauffeur',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ExperiencesRoute = ExperiencesRouteImport.update({
   id: '/experiences',
   path: '/experiences',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HourlyChauffeurDubaiRoute = HourlyChauffeurDubaiRouteImport.update({
+  id: '/hourly-chauffeur-dubai',
+  path: '/hourly-chauffeur-dubai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuoteRoute = QuoteRouteImport.update({
@@ -80,9 +99,12 @@ const FleetSlugRoute = FleetSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/airport-transfer-dubai': typeof AirportTransferDubaiRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/dubai-to-abu-dhabi-chauffeur': typeof DubaiToAbuDhabiChauffeurRoute
   '/experiences': typeof ExperiencesRoute
+  '/hourly-chauffeur-dubai': typeof HourlyChauffeurDubaiRoute
   '/quote': typeof QuoteRoute
   '/tickets': typeof TicketsRoute
   '/track': typeof TrackRoute
@@ -93,9 +115,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/airport-transfer-dubai': typeof AirportTransferDubaiRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/dubai-to-abu-dhabi-chauffeur': typeof DubaiToAbuDhabiChauffeurRoute
   '/experiences': typeof ExperiencesRoute
+  '/hourly-chauffeur-dubai': typeof HourlyChauffeurDubaiRoute
   '/quote': typeof QuoteRoute
   '/tickets': typeof TicketsRoute
   '/track': typeof TrackRoute
@@ -107,9 +132,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/airport-transfer-dubai': typeof AirportTransferDubaiRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/dubai-to-abu-dhabi-chauffeur': typeof DubaiToAbuDhabiChauffeurRoute
   '/experiences': typeof ExperiencesRoute
+  '/hourly-chauffeur-dubai': typeof HourlyChauffeurDubaiRoute
   '/quote': typeof QuoteRoute
   '/tickets': typeof TicketsRoute
   '/track': typeof TrackRoute
@@ -122,9 +150,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/airport-transfer-dubai'
     | '/book'
     | '/contact'
+    | '/dubai-to-abu-dhabi-chauffeur'
     | '/experiences'
+    | '/hourly-chauffeur-dubai'
     | '/quote'
     | '/tickets'
     | '/track'
@@ -135,9 +166,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/airport-transfer-dubai'
     | '/book'
     | '/contact'
+    | '/dubai-to-abu-dhabi-chauffeur'
     | '/experiences'
+    | '/hourly-chauffeur-dubai'
     | '/quote'
     | '/tickets'
     | '/track'
@@ -148,9 +182,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/airport-transfer-dubai'
     | '/book'
     | '/contact'
+    | '/dubai-to-abu-dhabi-chauffeur'
     | '/experiences'
+    | '/hourly-chauffeur-dubai'
     | '/quote'
     | '/tickets'
     | '/track'
@@ -162,9 +199,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AirportTransferDubaiRoute: typeof AirportTransferDubaiRoute
   BookRoute: typeof BookRoute
   ContactRoute: typeof ContactRoute
+  DubaiToAbuDhabiChauffeurRoute: typeof DubaiToAbuDhabiChauffeurRoute
   ExperiencesRoute: typeof ExperiencesRoute
+  HourlyChauffeurDubaiRoute: typeof HourlyChauffeurDubaiRoute
   QuoteRoute: typeof QuoteRoute
   TicketsRoute: typeof TicketsRoute
   TrackRoute: typeof TrackRoute
@@ -189,6 +229,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/airport-transfer-dubai': {
+      id: '/airport-transfer-dubai'
+      path: '/airport-transfer-dubai'
+      fullPath: '/airport-transfer-dubai'
+      preLoaderRoute: typeof AirportTransferDubaiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/book': {
       id: '/book'
       path: '/book'
@@ -203,11 +250,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dubai-to-abu-dhabi-chauffeur': {
+      id: '/dubai-to-abu-dhabi-chauffeur'
+      path: '/dubai-to-abu-dhabi-chauffeur'
+      fullPath: '/dubai-to-abu-dhabi-chauffeur'
+      preLoaderRoute: typeof DubaiToAbuDhabiChauffeurRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/experiences': {
       id: '/experiences'
       path: '/experiences'
       fullPath: '/experiences'
       preLoaderRoute: typeof ExperiencesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hourly-chauffeur-dubai': {
+      id: '/hourly-chauffeur-dubai'
+      path: '/hourly-chauffeur-dubai'
+      fullPath: '/hourly-chauffeur-dubai'
+      preLoaderRoute: typeof HourlyChauffeurDubaiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/quote': {
@@ -258,9 +319,12 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AirportTransferDubaiRoute: AirportTransferDubaiRoute,
   BookRoute: BookRoute,
   ContactRoute: ContactRoute,
+  DubaiToAbuDhabiChauffeurRoute: DubaiToAbuDhabiChauffeurRoute,
   ExperiencesRoute: ExperiencesRoute,
+  HourlyChauffeurDubaiRoute: HourlyChauffeurDubaiRoute,
   QuoteRoute: QuoteRoute,
   TicketsRoute: TicketsRoute,
   TrackRoute: TrackRoute,
