@@ -50,8 +50,6 @@ export function getOrganizationSchema() {
     sameAs: [
       "https://www.instagram.com/limovia_tourism/",
       "https://www.facebook.com/profile.php?id=61594229963160",
-      "https://g.page/r/CdXNpDu0w1r3EAI/review",
-      "https://www.trustpilot.com/evaluate/limoviatourism.com",
     ],
     hasOfferCatalog: {
       "@type": "OfferCatalog",

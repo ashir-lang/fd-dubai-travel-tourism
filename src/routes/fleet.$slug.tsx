@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -21,6 +21,9 @@ import { useCurrency } from "@/context/CurrencyContext";
 
 export const Route = createFileRoute("/fleet/$slug")({
   loader: ({ params }) => {
+    if (params.slug === "lexus-lx600") {
+      throw redirect({ to: "/fleet/$slug", params: { slug: "lexus-es-350" }, statusCode: 301 });
+    }
     const car = cars.find((c) => c.slug === params.slug);
     if (!car) throw notFound();
     return { car };

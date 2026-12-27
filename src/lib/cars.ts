@@ -429,7 +429,7 @@ export const cars: Car[] = [
     tagline: "Space and comfort for the whole family.",
   },
   {
-    slug: "lexus-lx600",
+    slug: "lexus-es-350",
     brand: "Lexus",
     name: "ES 350",
     category: "Executive Sedan",

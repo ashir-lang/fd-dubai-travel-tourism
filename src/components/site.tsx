@@ -261,7 +261,7 @@ function MobileMenu() {
 export function SiteFooter() {
   return (
     <footer className="border-t bg-card">
-      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-3">
+      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-3">
             <img
@@ -275,6 +275,18 @@ export function SiteFooter() {
             Luxury chauffeur service, airport transfers and private tours across Dubai and Abu
             Dhabi.
           </p>
+        </div>
+        <div className="text-sm">
+          <div className="eyebrow mb-4">Services</div>
+          <Link to="/airport-transfer-dubai" className="block py-1 hover:text-gold">
+            Airport transfer Dubai
+          </Link>
+          <Link to="/dubai-to-abu-dhabi-chauffeur" className="block py-1 hover:text-gold">
+            Dubai to Abu Dhabi
+          </Link>
+          <Link to="/hourly-chauffeur-dubai" className="block py-1 hover:text-gold">
+            Hourly chauffeur Dubai
+          </Link>
         </div>
         <div className="text-sm">
           <div className="eyebrow mb-4">Contact</div>
